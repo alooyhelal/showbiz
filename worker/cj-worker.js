@@ -8,6 +8,8 @@
 //   GET  ?pid=...                تفاصيل منتج واحد
 //   POST ?action=freight         طرق الشحن وأسعارها بعملة الدولة (تكلفة CJ، بدون مخاطرة)
 //        body: { "country": "BH", "items": [ { "vid": "...", "qty": 2 } ] }
+//   POST ?action=unit            شحن كل منتج (USD) للدولة، يُستخدم لإضافة نصيب من الشحن على سعر المنتج (حتى 10 منتجات، 6 ساعات)
+//        body: { "country": "BH", "vids": [ "..." ] }  ->  { "usd": { "vid": 1.23 } }
 //   POST ?action=avail           هل كل منتج يتشحن للدولة (حتى 10 منتجات، نتيجة كل منتج 6 ساعات)
 //        body: { "country": "BH", "vids": [ "..." ] }  ->  { "available": { "vid": true|false } }
 //
@@ -18,6 +20,8 @@ const CJ_BASE = "https://developers.cjdropshipping.com/api2.0/v1";
 const DETAIL_TTL = 60 * 60 * 1000; // تفاصيل كل منتج تنحفظ ساعة، وقائمة المنتجات تنجلب من CJ كل مرة
 const FREIGHT_TTL = 10 * 60 * 1000;
 const FREIGHT_CACHE_MAX = 500;
+const SHIP_SHARE = 0.5; // نسبة شحن المنتج اللي تنضاف على سعره، والباقي يظهر شحن عند الدفع (نفس الرقم في الموقع)
+const UNIT_TTL_S = 6 * 60 * 60;
 
 // قواعد السعر (متفق عليها):
 //   السعر النهائي = أكبر قيمة بين (الحد الأدنى للدولة) و(تكلفة CJ)، بدون أي هامش مخاطرة
@@ -280,10 +284,18 @@ async function handleFreight(request, env) {
     return jsonResponse({ error: "cj: " + (d.message || "no freight data") }, 502);
   }
 
+  // نصيب الشحن اللي انضاف على أسعار المنتجات ينطرح من الشحن الظاهر
+  let addUsd = 0;
+  for (const l of lines) {
+    const u = await unitUsdFor(env, country, l.vid).catch(() => 0);
+    addUsd += SHIP_SHARE * u * l.quantity;
+  }
+
   // التكلفة الداخلية ما تنرجع للعميل، ينرجع السعر النهائي بس
   const methods = d.data
     .map((m) => {
-      const cost = (Number(m.logisticPrice) || 0) * rate;
+      const costUsd = Math.max(0, (Number(m.logisticPrice) || 0) - addUsd);
+      const cost = costUsd * rate;
       const price = Math.max(minFee, cost);
       return {
         carrier: m.logisticName || "",
@@ -325,6 +337,52 @@ async function availFor(env, country, vid) {
   return ok;
 }
 
+// شحن منتج واحد للدولة بالدولار (أرخص طريقة)، ينحفظ 6 ساعات
+async function unitUsdFor(env, country, vid) {
+  const cacheKey = new Request("https://unit.internal/" + country + "/" + encodeURIComponent(vid));
+  const cache = caches.default;
+  const hit = await cache.match(cacheKey);
+  if (hit) return (await hit.json()).usd;
+
+  const origin = env.CJ_ORIGIN || "CN";
+  const d = await cjPost(env, "/logistic/freightCalculate", {
+    startCountryCode: origin,
+    endCountryCode: country,
+    products: [{ vid: vid, quantity: 1 }],
+  });
+  if (!Array.isArray(d.data)) throw new Error("cj: " + (d.message || "no freight data"));
+  const prices = d.data.map((m) => Number(m.logisticPrice)).filter((n) => !isNaN(n) && n >= 0);
+  const usd = prices.length ? Math.min(...prices) : 0;
+  await cache.put(cacheKey, new Response(JSON.stringify({ usd: usd }), {
+    headers: { "Content-Type": "application/json", "Cache-Control": "max-age=" + UNIT_TTL_S },
+  }));
+  return usd;
+}
+
+async function handleUnit(request, env) {
+  let body;
+  try {
+    body = await request.json();
+  } catch (e) {
+    return jsonResponse({ error: "bad json" }, 400);
+  }
+  const country = String(body.country || "").toUpperCase();
+  if (!COUNTRY_CURRENCY[country]) return jsonResponse({ error: "unsupported country" }, 400);
+  const vids = Array.isArray(body.vids) ? body.vids.map(String).filter(Boolean) : [];
+  if (!vids.length || vids.length > AVAIL_MAX_VIDS) return jsonResponse({ error: "bad vids" }, 400);
+
+  const usd = {};
+  for (let i = 0; i < vids.length; i++) {
+    if (i > 0) await sleep(CJ_GAP_MS);
+    try {
+      usd[vids[i]] = await unitUsdFor(env, country, vids[i]);
+    } catch (e) {
+      // منتج ما انجلب شحنه، يرجع بدونه
+    }
+  }
+  return jsonResponse({ country, usd });
+}
+
 async function handleAvail(request, env) {
   let body;
   try {
@@ -357,6 +415,7 @@ export default {
       if (request.method === "POST") {
         if (url.searchParams.get("action") === "freight") return await handleFreight(request, env);
         if (url.searchParams.get("action") === "avail") return await handleAvail(request, env);
+        if (url.searchParams.get("action") === "unit") return await handleUnit(request, env);
         return jsonResponse({ error: "not found" }, 404);
       }
 
