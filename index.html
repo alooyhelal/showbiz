@@ -2243,6 +2243,14 @@
     handleAction("logout", {});
   });
 
+  // تبديل الصورة بدون وميض: نحمّل الصورة الجديدة أولاً ثم نبدّل الـ src
+  // (تغيير src مباشرة يفرّغ الصورة لحظة فيظهر الوميض)
+  function swapImgSmooth(img, src) {
+    if (!src || img.getAttribute("src") === src) return;
+    const pre = new Image();
+    pre.onload = () => { if (img.isConnected) img.src = src; };
+    pre.src = src;
+  }
   // تبديل الصور كل 5 ثواني
   setInterval(() => {
     if (modal && !modal.paused && !modal.details) {
@@ -2261,7 +2269,7 @@
       if (p.images.length > 1) {
         cardIdx[p.pid] = ((cardIdx[p.pid] || 0) + 1) % p.images.length;
         const img = document.getElementById("c-" + p.pid);
-        if (img) img.src = p.images[cardIdx[p.pid]];
+        if (img) swapImgSmooth(img, p.images[cardIdx[p.pid]]);
         document.querySelectorAll(`[data-cd="${p.pid}"]`).forEach((el, i) => el.classList.toggle("on", i === cardIdx[p.pid]));
       }
     });
