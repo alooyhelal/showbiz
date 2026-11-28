@@ -4,7 +4,7 @@
 //   CJ_ORIGIN    (اختياري، بلد الانطلاق، الافتراضي CN)
 //
 // الأوامر:
-//   GET  ?action=list            منتجات قائمة "منتجاتي" في CJ (مخزنة 5 دقايق)
+//   GET  ?action=list            منتجات قائمة "منتجاتي" في CJ (القائمة تتجدد كل مرة، وتفاصيل المنتج تنحفظ ساعة)
 //   GET  ?pid=...                تفاصيل منتج واحد
 //   POST ?action=freight         طرق الشحن وأسعارها بعملة الدولة (تكلفة CJ، بدون مخاطرة)
 //        body: { "country": "BH", "items": [ { "vid": "...", "qty": 2 } ] }
@@ -15,7 +15,7 @@
 
 const ALLOWED_ORIGIN = "https://alooyhelal.github.io";
 const CJ_BASE = "https://developers.cjdropshipping.com/api2.0/v1";
-const LIST_TTL = 5 * 60 * 1000;
+const DETAIL_TTL = 60 * 60 * 1000; // تفاصيل كل منتج تنحفظ ساعة، وقائمة المنتجات تنجلب من CJ كل مرة
 const FREIGHT_TTL = 10 * 60 * 1000;
 const FREIGHT_CACHE_MAX = 500;
 
@@ -37,7 +37,7 @@ const FX_URL = "https://open.er-api.com/v6/latest/USD";
 
 let cachedToken = null;
 let tokenExpiresAt = 0;
-let listCache = { at: 0, body: null };
+const detailCache = new Map(); // pid -> { at, detail }
 let fxCache = { at: 0, rates: null, date: null };
 const freightCache = new Map();
 
@@ -185,9 +185,7 @@ function normalize(item, detail) {
 }
 
 async function handleList(env) {
-  if (listCache.body && Date.now() - listCache.at < LIST_TTL) {
-    return jsonResponse(listCache.body);
-  }
+  // القائمة تنجلب من CJ كل مرة (أي منتج جديد يطلع مباشرة بعد الريفرش)
   const d = await cjGet(env, "/product/myProduct/query?pageNum=1&pageSize=50");
   const list = Array.isArray(d.data?.content)
     ? d.data.content
@@ -200,7 +198,10 @@ async function handleList(env) {
   for (const item of list) {
     const pid = item.productId || item.pid;
     let detail = null;
-    if (pid) {
+    const hit = pid ? detailCache.get(pid) : null;
+    if (hit && Date.now() - hit.at < DETAIL_TTL) {
+      detail = hit.detail;
+    } else if (pid) {
       // CJ يحدد عدد الطلبات بالثانية، فنستنى بين الطلبات، ونعيد المحاولة بوقت أطول
       for (let attempt = 0; attempt < 3 && !detail; attempt++) {
         await sleep(CJ_GAP_MS * (attempt + 1));
@@ -211,13 +212,12 @@ async function handleList(env) {
           // نعيد المحاولة
         }
       }
+      if (detail) detailCache.set(pid, { at: Date.now(), detail });
     }
     products.push(normalize(item, detail));
   }
 
-  const body = { products, count: products.length };
-  listCache = { at: Date.now(), body };
-  return jsonResponse(body);
+  return jsonResponse({ products, count: products.length });
 }
 
 async function handleProduct(env, pid) {

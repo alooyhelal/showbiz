@@ -1534,6 +1534,7 @@
   async function enterCj() {
     if (!cjMode) mainProducts = products;
     cjMode = true; filt.cat = null; catsGrid = false;
+    cjUrl(true);
     if (!cjProducts) {
       cjLoading = true; buildCatRoot(); refreshShop();
       try {
@@ -1552,7 +1553,16 @@
   function leaveCj() {
     cjMode = false;
     if (mainProducts) products = mainProducts;
+    cjUrl(false);
     buildCatRoot();
+  }
+  // الرابط يتذكر وضع CJ: index.html?cj=1، فالريفرش يرجعك لنفس الصفحة
+  function cjUrl(on) {
+    try {
+      const u = new URL(location.href);
+      if (on) u.searchParams.set("cj", "1"); else u.searchParams.delete("cj");
+      history.replaceState(null, "", u.pathname + u.search + u.hash);
+    } catch (e) {}
   }
   function setCat(c) {
     if (c === CJ_CAT) { closeMenus(); enterCj(); return; }
