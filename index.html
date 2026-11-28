@@ -529,16 +529,19 @@
     (async () => {
       const usd = {};
       let okAny = false;
-      for (let i = 0; i < reps.length; i += 10) {
+      // كل الدفعات بالتوازي بدل واحدة ورا الثانية
+      const batches = [];
+      for (let i = 0; i < reps.length; i += 10) batches.push(reps.slice(i, i + 10));
+      await Promise.all(batches.map(async (batch) => {
         try {
           const res = await fetch(CJ_WORKER + "?action=unit", {
             method: "POST", headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ country: c, vids: reps.slice(i, i + 10) }),
+            body: JSON.stringify({ country: c, vids: batch }),
           });
           const d = await res.json();
           if (d.usd) { Object.assign(usd, d.usd); okAny = true; }
         } catch (e) {}
-      }
+      }));
       cjProducts.forEach(p => {
         const ship = Number(usd[p.variants[0].vid]) || 0;
         p.variants.forEach(v => { v.price = +(v.cost * (1 + CJ_MARGIN) + SHIP_SHARE * ship).toFixed(2); });
@@ -2243,6 +2246,14 @@
     handleAction("logout", {});
   });
 
+  // تبديل الصورة بدون وميض: نحمّل الصورة الجديدة أولاً ثم نبدّل الـ src
+  // (تغيير src مباشرة يفرّغ الصورة لحظة فيظهر الوميض)
+  function swapImgSmooth(img, src) {
+    if (!src || img.getAttribute("src") === src) return;
+    const pre = new Image();
+    pre.onload = () => { if (img.isConnected) img.src = src; };
+    pre.src = src;
+  }
   // تبديل الصور كل 5 ثواني
   setInterval(() => {
     if (modal && !modal.paused && !modal.details) {
@@ -2260,14 +2271,8 @@
     products.forEach(p => {
       if (p.images.length > 1) {
         cardIdx[p.pid] = ((cardIdx[p.pid] || 0) + 1) % p.images.length;
-        const next = p.images[cardIdx[p.pid]];
-        // نحمّل الصورة الجاية في الخلفية، وبعدين نبدّلها، عشان البطاقة ما تومض أو تختفي
-        const pre = new Image();
-        pre.onload = () => {
-          const img = document.getElementById("c-" + p.pid);
-          if (img && img.getAttribute("src") !== next) img.src = next;
-        };
-        pre.src = next;
+        const img = document.getElementById("c-" + p.pid);
+        if (img) swapImgSmooth(img, p.images[cardIdx[p.pid]]);
         document.querySelectorAll(`[data-cd="${p.pid}"]`).forEach((el, i) => el.classList.toggle("on", i === cardIdx[p.pid]));
       }
     });
