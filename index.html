@@ -514,7 +514,7 @@
   let products = [], loaded = false, loadError = false, rawCount = 0, loadMsg = "";
   // منتجات CJ للتجربة: قسم منفصل، والمنتجات الوهمية تبقى كما هي
   const CJ_WORKER = "https://shrill-math-8abeshowbiz-api.alooyhelal.workers.dev/";
-  let mainProducts = null, cjProducts = null, cjLoading = false, cjMode = false;
+  let mainProducts = null, cjProducts = null, cjLoading = false, cjMode = false, cjErr = "";
   const CJ_MARGIN = 0.50; // هامش الربح على منتجات CJ
   // توفر منتجات CJ لكل دولة (تنحفظ بالذاكرة، والوسيط يحفظ النتيجة 6 ساعات)
   const cjAvail = {}, cjAvailBusy = {}, cjAvailErr = {};
@@ -1432,7 +1432,7 @@
     if (loadError) return `<p>${t("loadErr")}</p>`;
     if (cjMode) {
       if (cjLoading) return `<p class="muted">${esc(t("cjLoading"))}</p>`;
-      if (!cjProducts || !cjProducts.length) return `<p>${esc(t("cjEmpty"))}</p>`;
+      if (!cjProducts || !cjProducts.length) return `<p>${esc(t("cjEmpty"))}</p>${cjErr ? `<p class="muted">${esc(cjErr)}</p>` : ""}`;
       if (!cjAvail[state.country]) { checkCjAvail(); return `<p class="muted">${esc(t("cjLoading"))}</p>`; }
       const shown = cjAvailErr[state.country] ? cjProducts : cjForCountry();
       if (!shown.length) return `<p>${esc(t("cjNone"))}</p>`;
@@ -1541,10 +1541,12 @@
         const res = await fetch(CJ_WORKER + "?action=list", { cache: "no-store" });
         const d = await res.json();
         const list = Array.isArray(d.products) ? d.products : [];
+        // سبب الفشل من الوسيط (يظهر تحت رسالة التعذر، عشان نعرف وش المشكلة)
+        cjErr = list.length ? "" : String(d.error || d.message || "الرد ما فيه منتجات");
         // هامش ثابت 15% فوق سعر CJ (التكلفة تنحفظ في cost)، قبل تحويل العملة
         cjProducts = list.map(normalizeProduct).filter(p => p.variants.length > 0)
           .map(p => ({ ...p, test: true, cj: true, variants: p.variants.map(v => ({ ...v, cost: v.price, price: +(v.price * (1 + CJ_MARGIN)).toFixed(2) })) }));
-      } catch (e) { cjProducts = []; }
+      } catch (e) { cjProducts = []; cjErr = String(e && e.message || e); }
       cjLoading = false;
     }
     products = cjProducts;
