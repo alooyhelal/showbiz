@@ -446,7 +446,7 @@
   const T = {
     ar: {
       siteName:"Showbiz", welcome:"مرحبًا بك", cjLbl:"تجربة (منتجات CJ)", cjNote:"منتجات حقيقية من CJ للتجربة. الشحن يُحسب فعلياً، ولا يُرسل أي طلب إلى CJ.", cjLoading:"جاري تحميل منتجات CJ...", cjEmpty:"تعذر تحميل منتجات CJ الآن", cjNone:"ما في منتجات تتشحن لدولتك الحين",chooseCountry:"اختر الدولة", chooseLang:"اختر اللغة", go:"متابعة",
-      details:"التفاصيل", detailsTitle:"تفاصيل المنتج", chooseOpt:"اختر اللون / النمط", add:"إضافة للسلة", bannerSub:"تسوّق الآن", shopNow:"تسوّق الآن", specs:"المواصفات", reviews:"التقييمات", noReviews:"لا يوجد تقييمات لحد الآن", addReview:"إضافة تقييم", readMore:"قراءة المزيد", readLess:"إخفاء", sendReview:"إرسال التقييم", reviewOptional:"اكتب تعليقك (اختياري)", reviewPick:"اختر عدد النجوم أولاً", cancelBtn:"إلغاء", you:"أنت", choosePlaceholder:"يرجى الاختيار", outOfStock:"غير متوفر", someOut:"بعض المنتجات في سلتك غير متوفرة، أزلها للمتابعة إلى الدفع", scaleHint:"5 هو التقييم الأعلى، و1 هو الأدنى",
+      details:"التفاصيل", detailsTitle:"تفاصيل المنتج", chooseOpt:"اختر اللون / النمط", add:"إضافة للسلة", bannerSub:"تسوّق الآن", shopNow:"تسوّق الآن", specs:"المواصفات", reviews:"التقييمات", noReviews:"لا يوجد تقييم لحد الآن", addReview:"إضافة تقييم", readMore:"قراءة المزيد", readLess:"إخفاء", sendReview:"إرسال التقييم", reviewOptional:"اكتب تعليقك (اختياري)", reviewPick:"اختر عدد النجوم أولاً", cancelBtn:"إلغاء", you:"أنت", choosePlaceholder:"يرجى الاختيار", outOfStock:"غير متوفر", someOut:"بعض المنتجات في سلتك غير متوفرة، أزلها للمتابعة إلى الدفع", scaleHint:"5 هو التقييم الأعلى، و1 هو الأدنى",
       qty:"الكمية", cart:"السلة", cartTitle:"سلة المشتريات", empty:"السلة فارغة", grand:"الإجمالي",
       productsVal:"قيمة المنتجات", discount:"الخصم", shipping:"رسوم التوصيل", shipLater:"تُحدد بعد اختيار العنوان",
       shippingNote:"رسوم التوصيل تُضاف عند تحديد العنوان", coupon:"هل لديك كود خصم؟", apply:"تطبيق",
@@ -979,6 +979,8 @@
   function reviewsFor(p) {
     const en = state.lang === "en";
     const h = hashStr(p.pid);
+    // منتجات CJ: ما فيها تقييمات تجريبية، بس التقييمات اللي يضيفها الزائر
+    if (p.cj) return userReviews(p.pid).map(x => ({ ...x, name: t("you") }));
     const seeded = Array.from({ length: 10 }, (_, i) => {
       const k = (h + i * 7) % 10;
       return { name: (en ? RV_NAMES_EN : RV_NAMES_AR)[(h + i * 3) % 10], r: RV_RATES[(k + i) % 10], c: (en ? RV_TXT_EN : RV_TXT_AR)[k] };
@@ -994,8 +996,10 @@
   function reviewsHTML(p) {
     const list = reviewsFor(p);
     const avg = avgOf(list);
+    if (!list.length) {
+      return `<div class="rv-head"><span class="muted">${t("noReviews")}</span><button class="ghost" data-action="rvAdd" type="button">${t("addReview")}</button></div>`;
+    }
     const head = `<div class="rv-head"><strong>${avg.toFixed(1)}</strong>${starsHTML(avg)}<span class="muted">(${list.length})</span><button class="ghost" data-action="rvAdd" type="button">${t("addReview")}</button></div>`;
-    if (!list.length) return head + `<p class="muted">${t("noReviews")}</p>`;
     const cards = list.map((x, i) => {
       const long = x.c.length > 140;
       return `<div class="rv-card"><div class="rv-top"><strong>${esc(x.name)}</strong>${starsHTML(x.r)}</div>
@@ -1134,14 +1138,14 @@
         ${dots}
         <div style="padding:0 2px">
           <div class="mhead"><h3 class="mtitle">${esc(pName(p))}</h3><button class="mshare" type="button" data-action="share" aria-label="${t("shareBtn")}">${shareIcon}</button></div>
-          <div class="pp-rate">${starsHTML(avg)}<span class="muted">${avg.toFixed(1)}</span></div>
+          ${reviewsFor(p).length ? `<div class="pp-rate">${starsHTML(avg)}<span class="muted">${avg.toFixed(1)}</span></div>` : ""}
           ${short ? `<p class="pp-short">${esc(short)}${txt.length > 140 ? "…" : ""}</p>` : ""}
           ${buy}
           <section class="pp-sec"><h4>${t("detailsTitle")}</h4><p class="pp-long">${esc(txt.slice(0, 1500) || t("noDesc"))}</p></section>
           <section class="pp-sec"><h4>${t("specs")}</h4>
             <div class="row"><span class="muted">${t("dims")}</span><span>${dims}</span></div>
             <div class="row"><span class="muted">${t("weight")}</span><span>${w ? w + " g" : "—"}</span></div>
-            ${specRows(p).map(([k, val]) => `<div class="row"><span class="muted">${k}</span><span>${esc(val)}</span></div>`).join("")}
+            ${p.cj ? "" : specRows(p).map(([k, val]) => `<div class="row"><span class="muted">${k}</span><span>${esc(val)}</span></div>`).join("")}
           </section>
           <section class="pp-sec"><h4>${t("reviews")}</h4>${reviewsHTML(p)}</section>
         </div>
@@ -1538,7 +1542,7 @@
         const list = Array.isArray(d.products) ? d.products : [];
         // هامش ثابت 15% فوق سعر CJ (التكلفة تنحفظ في cost)، قبل تحويل العملة
         cjProducts = list.map(normalizeProduct).filter(p => p.variants.length > 0)
-          .map(p => ({ ...p, test: true, variants: p.variants.map(v => ({ ...v, cost: v.price, price: +(v.price * (1 + CJ_MARGIN)).toFixed(2) })) }));
+          .map(p => ({ ...p, test: true, cj: true, variants: p.variants.map(v => ({ ...v, cost: v.price, price: +(v.price * (1 + CJ_MARGIN)).toFixed(2) })) }));
       } catch (e) { cjProducts = []; }
       cjLoading = false;
     }
