@@ -1,1 +1,1 @@
-window.SHOWBIZ_BUILD = { version: "v84", updated: "2026-11-29 00:50" };
+window.SHOWBIZ_BUILD = { version: "v85", updated: "2026-11-29 01:00" };
