@@ -293,7 +293,7 @@
   .card { border-radius:var(--r-lg); transition:transform .25s ease, box-shadow .25s ease, border-color .25s ease; }
   .card:hover { transform:translateY(-3px); box-shadow:var(--shadow); border-color:#34476b; }
   .pimg { height:auto; aspect-ratio:1/1; background:radial-gradient(circle at 50% 35%, #223356, #111a2e); }
-  .pimg img { object-fit:contain; transition:transform .5s ease, opacity .4s; }
+  .pimg img { position:absolute; inset:0; width:100%; height:100%; object-fit:contain; transition:transform .5s ease, opacity .4s; }
   .card:hover .pimg img { transform:scale(1.05); }
   .badge { border-radius:999px; letter-spacing:.02em; box-shadow:0 4px 12px rgba(0,0,0,.28); }
   .badge.alt { background:var(--teal); color:#06231f; border:0; }
