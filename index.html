@@ -515,9 +515,39 @@
   // منتجات CJ للتجربة: قسم منفصل، والمنتجات الوهمية تبقى كما هي
   const CJ_WORKER = "https://shrill-math-8abeshowbiz-api.alooyhelal.workers.dev/";
   let mainProducts = null, cjProducts = null, cjLoading = false, cjMode = false, cjErr = "";
-  const CJ_MARGIN = 0.50; // هامش الربح على منتجات CJ
+  const CJ_MARGIN = 0; // هامش الربح على منتجات CJ (بدون ربح حالياً، يتحدد لاحقاً)
+  const SHIP_SHARE = 0.5; // نسبة شحن كل منتج اللي تنضاف على سعره، والباقي يظهر شحن عند الدفع
   // توفر منتجات CJ لكل دولة (تنحفظ بالذاكرة، والوسيط يحفظ النتيجة 6 ساعات)
   const cjAvail = {}, cjAvailBusy = {}, cjAvailErr = {};
+  // شحن كل منتج للدولة المختارة، ونصيبه ينضاف على سعر المنتج (يتحدث لكل دولة)
+  const cjShipBusy = {}, cjShipDone = {};
+  function loadCjShip() {
+    const c = state.country;
+    if (!c || !cjProducts || !cjProducts.length || cjShipDone[c] || cjShipBusy[c]) return;
+    cjShipBusy[c] = true;
+    const reps = cjProducts.map(p => p.variants[0].vid);
+    (async () => {
+      const usd = {};
+      let okAny = false;
+      for (let i = 0; i < reps.length; i += 10) {
+        try {
+          const res = await fetch(CJ_WORKER + "?action=unit", {
+            method: "POST", headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ country: c, vids: reps.slice(i, i + 10) }),
+          });
+          const d = await res.json();
+          if (d.usd) { Object.assign(usd, d.usd); okAny = true; }
+        } catch (e) {}
+      }
+      cjProducts.forEach(p => {
+        const ship = Number(usd[p.variants[0].vid]) || 0;
+        p.variants.forEach(v => { v.price = +(v.cost * (1 + CJ_MARGIN) + SHIP_SHARE * ship).toFixed(2); });
+      });
+      cjShipBusy[c] = false;
+      cjShipDone[c] = okAny;
+      if (cjMode) refreshShop();
+    })();
+  }
   function checkCjAvail() {
     const c = state.country;
     if (cjAvail[c] || cjAvailBusy[c] || !cjProducts || !cjProducts.length) return;
@@ -1435,6 +1465,7 @@
       if (!cjProducts || !cjProducts.length) return `<p>${esc(t("cjEmpty"))}</p>${cjErr ? `<p class="muted">${esc(cjErr)}</p>` : ""}`;
       if (!cjAvail[state.country]) { checkCjAvail(); return `<p class="muted">${esc(t("cjLoading"))}</p>`; }
       const shown = cjAvailErr[state.country] ? cjProducts : cjForCountry();
+      loadCjShip();
       if (!shown.length) return `<p>${esc(t("cjNone"))}</p>`;
       return `<div class="cjnote">${esc(t("cjNote"))}</div><div class="grid">${sortItems(shown).map(p => cardHTML(p)).join("")}</div>`;
     }
