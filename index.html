@@ -1466,8 +1466,10 @@
     if (cjMode) {
       if (cjLoading) return `<p class="muted">${esc(t("cjLoading"))}</p>`;
       if (!cjProducts || !cjProducts.length) return `<p>${esc(t("cjEmpty"))}</p>${cjErr ? `<p class="muted">${esc(cjErr)}</p>` : ""}`;
-      if (!cjAvail[state.country]) { checkCjAvail(); return `<p class="muted">${esc(t("cjLoading"))}</p>`; }
-      const shown = cjAvailErr[state.country] ? cjProducts : cjForCountry();
+      // المنتجات تطلع فوراً، وفحص التوفر يشتغل بالخلفية ويفلتر القائمة لما يخلص
+      const pending = !cjAvail[state.country];
+      if (pending) checkCjAvail();
+      const shown = (pending || cjAvailErr[state.country]) ? cjProducts : cjForCountry();
       loadCjShip();
       if (!shown.length) return `<p>${esc(t("cjNone"))}</p>`;
       return `<div class="cjnote">${esc(t("cjNote"))}</div><div class="grid">${sortItems(shown).map(p => cardHTML(p)).join("")}</div>`;
