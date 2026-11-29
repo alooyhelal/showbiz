@@ -16,10 +16,12 @@
   var T = {
     ar: { title: "طرق الشحن", loading: "جاري حساب الشحن...", err: "تعذر حساب الشحن الآن، حاول مرة ثانية", retry: "إعادة المحاولة",
           none: "أضف منتجات لحساب الشحن", pickHint: "اختر طريقة الشحن", aging: "المدة", days: "",
-          rates: "أسعار الصرف من Exchange Rate API" },
+          rates: "أسعار الصرف من Exchange Rate API",
+          taxUnknown: "ما قدرنا نتحقق من شمول الضريبة لطرق الشحن لهذه الدولة الحين، حاول لاحقاً أو تواصل معنا" },
     en: { title: "Shipping methods", loading: "Calculating shipping...", err: "Could not calculate shipping, try again", retry: "Retry",
           none: "Add products to calculate shipping", pickHint: "Choose a shipping method", aging: "Delivery", days: "",
-          rates: "Exchange rates by Exchange Rate API" }
+          rates: "Exchange rates by Exchange Rate API",
+          taxUnknown: "We could not verify VAT inclusion for shipping methods to this country right now. Please try later or contact us" }
   };
 
   function lang() {
@@ -60,7 +62,13 @@
       .then(function (r) { return r.json().then(function (d) { return { ok: r.ok, d: d }; }); })
       .then(function (res) {
         if (res.ok && res.d && Array.isArray(res.d.methods)) {
-          cache[k] = { state: "ok", data: res.d, at: Date.now() };
+          // السعودية: إذا CJ ما رجّع معلومة الضريبة، ما نعرض أي طريقة (ولا نخمّن)
+          var tax = res.d.taxInfo;
+          if (res.d.country === "SA" && tax && tax.status === "unavailable") {
+            cache[k] = { state: "tax", at: Date.now() };
+          } else {
+            cache[k] = { state: "ok", data: res.d, at: Date.now() };
+          }
         } else {
           cache[k] = { state: "err", at: Date.now() };
         }
@@ -76,7 +84,7 @@
     if (!country || !lines || !lines.length) return { state: "none", methods: [], pick: null };
     var k = keyOf(country, lines);
     var e = cache[k];
-    if (!e || (e.state === "err" && Date.now() - e.at > ERR_TTL)) {
+    if (!e || ((e.state === "err" || e.state === "tax") && Date.now() - e.at > ERR_TTL)) {
       fetchQuote(country, lines, k);
       e = cache[k];
     }
@@ -114,6 +122,7 @@
     if (s.state === "none") return '<p class="shipnote">' + esc(tr("none")) + "</p>";
     if (s.state === "loading") return '<p class="shipnote">' + esc(tr("loading")) + "</p>";
     if (s.state === "err") return '<div class="shipbox"><p class="shipnote">' + esc(tr("err")) + '</p><button type="button" class="shipopt" data-ship-retry="1">' + esc(tr("retry")) + "</button></div>";
+    if (s.state === "tax") return '<div class="shipbox"><p class="shipnote">' + esc(tr("taxUnknown")) + "</p></div>";
     var dec = s.decimals;
     var list = s.methods.map(function (m, i) {
       var on = s.pick && s.pick.carrier === m.carrier && s.pick.price === m.price;
