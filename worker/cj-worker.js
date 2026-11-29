@@ -283,6 +283,8 @@ async function handleFreight(request, env) {
   if (!Array.isArray(d.data)) {
     return jsonResponse({ error: "cj: " + (d.message || "no freight data") }, 502);
   }
+  // تشخيص: يطبع الحقول الخام اللي يرجعها CJ لكل طريقة (يظهر بس في Logs الخاص بـ Cloudflare، ما يوصل للعميل)
+  console.log("CJ_FREIGHT_RAW " + country + " " + JSON.stringify(d.data));
 
   // نصيب الشحن اللي انضاف على أسعار المنتجات ينطرح من الشحن الظاهر
   let addUsd = 0;
