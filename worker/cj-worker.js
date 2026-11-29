@@ -440,7 +440,21 @@ export default {
       }
 
       const action = url.searchParams.get("action");
-      if (action === "list") return await handleList(env);
+      if (action === "list") {
+        // قائمة المنتجات تنحفظ 5 دقايق في Cache API: التحميل الثاني يكون فوري بدل ما يعيد كل طلبات التفاصيل من CJ
+        const listKey = new Request("https://list.internal/products");
+        const cached = await caches.default.match(listKey);
+        if (cached) return cached;
+        const res = await handleList(env);
+        const body = await res.clone().json().catch(() => null);
+        if (body && Array.isArray(body.products) && body.products.length > 0) {
+          const toStore = new Response(JSON.stringify(body), {
+            headers: { ...corsHeaders(), "Cache-Control": "max-age=300" },
+          });
+          await caches.default.put(listKey, toStore);
+        }
+        return res;
+      }
 
       const pid = url.searchParams.get("pid");
       if (!pid) return jsonResponse({ error: "missing pid or action" }, 400);
