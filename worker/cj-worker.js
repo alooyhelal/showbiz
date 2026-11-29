@@ -283,6 +283,8 @@ async function handleFreight(request, env) {
   if (!Array.isArray(d.data)) {
     return jsonResponse({ error: "cj: " + (d.message || "no freight data") }, 502);
   }
+  // تشخيص: يطبع الحقول الخام اللي يرجعها CJ لكل طريقة (يظهر بس في Logs الخاص بـ Cloudflare، ما يوصل للعميل)
+  console.log("CJ_FREIGHT_RAW " + country + " " + JSON.stringify(d.data));
 
   // نصيب الشحن اللي انضاف على أسعار المنتجات ينطرح من الشحن الظاهر
   let addUsd = 0;
@@ -305,7 +307,21 @@ async function handleFreight(request, env) {
     })
     .sort((a, b) => a.price - b.price);
 
-  const result = { country, currency, decimals: dec, methods, rateDate: fx.date, at: Date.now() };
+  // فحص شمول الضريبة: نبحث في ردّ CJ عن أي حقل يتكلم عن الضريبة/الرسوم.
+  // إذا ما لقينا شي، الحالة تكون unavailable، والموقع لازم يعرض رسالة بدل ما يخمّن.
+  const TAX_FIELD = /tax|vat|duty|duties|customs|ضريب|رسوم/i;
+  const taxFields = [];
+  for (const m of d.data) {
+    for (const k of Object.keys(m || {})) {
+      if (TAX_FIELD.test(k) && !taxFields.includes(k)) taxFields.push(k);
+    }
+  }
+  const taxInfo = {
+    status: taxFields.length ? "found" : "unavailable",
+    fields: taxFields,
+  };
+
+  const result = { country, currency, decimals: dec, methods, taxInfo, rateDate: fx.date, at: Date.now() };
   if (freightCache.size >= FREIGHT_CACHE_MAX) freightCache.clear();
   freightCache.set(key, { at: Date.now(), body: result });
   return jsonResponse(result);
