@@ -229,13 +229,22 @@ async function handleProduct(env, pid) {
   return jsonResponse(normalize(d.data || {}, d.data || {}));
 }
 
-// فلترة الطرق حسب الدولة: السعودية تظهر فيها طريقة واحدة بس (CJPacket Sensitive)
-// إذا ما رجعت CJ هذي الطريقة للسلة، ترجع قائمة فاضية (بدون بدائل) ويطلع تحذير في السجل
-const SA_ONLY_CARRIER = "CJPacket Sensitive";
+// فلترة الطرق حسب الدولة: كل دولة تظهر فيها الطرق المعتمدة فقط
+// الدول غير الموجودة هنا ترجع كما هي
+// إذا ما رجعت CJ أي طريقة معتمدة للسلة، ترجع قائمة فاضية (بدون بدائل) ويطلع تحذير في السجل
+const ALLOWED_CARRIERS = {
+  SA: ["CJPacket Sensitive"],
+  OM: ["CJPacket Liquid Line", "DHL Official"],
+  BH: ["CJPacket Sensitive", "CJPacket Liquid Line"],
+  AE: ["CJPacket Ordinary", "CJPacket Sensitive", "CJPacket Liquid Line"],
+  QA: ["CJPacket Sensitive", "CJPacket Liquid Line"],
+  KW: ["CJPacket Sensitive"],
+};
 export function filterMethodsForCountry(country, methods) {
-  if (country !== "SA") return methods;
-  const kept = methods.filter((m) => m.carrier === SA_ONLY_CARRIER);
-  if (!kept.length) console.warn("SA: " + SA_ONLY_CARRIER + " not offered by CJ for this cart");
+  const allowed = ALLOWED_CARRIERS[country];
+  if (!allowed) return methods;
+  const kept = methods.filter((m) => allowed.includes(m.carrier));
+  if (!kept.length) console.warn(country + ": no approved carrier offered by CJ for this cart");
   return kept;
 }
 
