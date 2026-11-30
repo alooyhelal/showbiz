@@ -20,8 +20,8 @@ const CJ_BASE = "https://developers.cjdropshipping.com/api2.0/v1";
 const DETAIL_TTL = 60 * 60 * 1000; // تفاصيل كل منتج تنحفظ ساعة، وقائمة المنتجات تنجلب من CJ كل مرة
 const FREIGHT_TTL = 10 * 60 * 1000;
 const FREIGHT_CACHE_MAX = 500;
-const SHIP_SHARE = 0.5; // نسبة شحن المنتج اللي تنضاف على سعره، والباقي يظهر شحن عند الدفع (نفس الرقم في الموقع)
 const UNIT_TTL_S = 6 * 60 * 60;
+const DETAIL_CACHE_S = 60 * 60; // تفاصيل المنتج تنحفظ ساعة في Cache API (تبقى بين الطلبات، مو بس في نفس الـ isolate)
 
 // قواعد السعر (متفق عليها):
 //   السعر النهائي = أكبر قيمة بين (الحد الأدنى للدولة) و(تكلفة CJ)، بدون أي هامش مخاطرة
@@ -41,7 +41,6 @@ const FX_URL = "https://open.er-api.com/v6/latest/USD";
 
 let cachedToken = null;
 let tokenExpiresAt = 0;
-const detailCache = new Map(); // pid -> { at, detail }
 let fxCache = { at: 0, rates: null, date: null };
 const freightCache = new Map();
 
@@ -188,7 +187,32 @@ function normalize(item, detail) {
   };
 }
 
-async function handleList(env) {
+// تفاصيل المنتج: من Cache API إذا موجودة (ساعة)، وإلا من CJ
+// CJ يحدد عدد الطلبات بالثانية، فنستنى بين الطلبات، ونعيد المحاولة بوقت أطول
+async function getDetail(env, pid) {
+  const key = new Request("https://detail.internal/" + encodeURIComponent(pid));
+  const cache = caches.default;
+  const hit = await cache.match(key);
+  if (hit) return hit.json();
+  let detail = null;
+  for (let attempt = 0; attempt < 3 && !detail; attempt++) {
+    await sleep(CJ_GAP_MS * (attempt + 1));
+    try {
+      const dd = await cjGet(env, "/product/query?pid=" + encodeURIComponent(pid));
+      if (dd.data) detail = dd.data;
+    } catch (e) {
+      // نعيد المحاولة
+    }
+  }
+  if (detail) {
+    await cache.put(key, new Response(JSON.stringify(detail), {
+      headers: { "Content-Type": "application/json", "Cache-Control": "max-age=" + DETAIL_CACHE_S },
+    }));
+  }
+  return detail;
+}
+
+async function handleList(env, stream = false) {
   // القائمة تنجلب من CJ كل مرة (أي منتج جديد يطلع مباشرة بعد الريفرش)
   const d = await cjGet(env, "/product/myProduct/query?pageNum=1&pageSize=50");
   const list = Array.isArray(d.data?.content)
@@ -197,31 +221,42 @@ async function handleList(env) {
     ? d.data.list
     : [];
 
-  // بالتسلسل (واحد ورا الثاني) عشان CJ ما يرفض الطلبات المتزامنة
-  const products = [];
-  for (const item of list) {
-    const pid = item.productId || item.pid;
-    let detail = null;
-    const hit = pid ? detailCache.get(pid) : null;
-    if (hit && Date.now() - hit.at < DETAIL_TTL) {
-      detail = hit.detail;
-    } else if (pid) {
-      // CJ يحدد عدد الطلبات بالثانية، فنستنى بين الطلبات، ونعيد المحاولة بوقت أطول
-      for (let attempt = 0; attempt < 3 && !detail; attempt++) {
-        await sleep(CJ_GAP_MS * (attempt + 1));
-        try {
-          const dd = await cjGet(env, "/product/query?pid=" + encodeURIComponent(pid));
-          if (dd.data) detail = dd.data;
-        } catch (e) {
-          // نعيد المحاولة
-        }
-      }
-      if (detail) detailCache.set(pid, { at: Date.now(), detail });
+  if (!stream) {
+    // بالتسلسل (واحد ورا الثاني) عشان CJ ما يرفض الطلبات المتزامنة
+    const products = [];
+    for (const item of list) {
+      const pid = item.productId || item.pid;
+      const detail = pid ? await getDetail(env, pid) : null;
+      products.push(normalize(item, detail));
     }
-    products.push(normalize(item, detail));
+    return jsonResponse({ products, count: products.length });
   }
 
-  return jsonResponse({ products, count: products.length });
+  // وضع البث (NDJSON): كل منتج يُرسل فور ما تجهز تفاصيله، عشان الموقع يعرضه تدريجياً
+  const enc = new TextEncoder();
+  const body = new ReadableStream({
+    async start(controller) {
+      let count = 0;
+      try {
+        for (const item of list) {
+          const pid = item.productId || item.pid;
+          const detail = pid ? await getDetail(env, pid) : null;
+          const p = normalize(item, detail);
+          if (p.variants.length > 0) {
+            controller.enqueue(enc.encode(JSON.stringify({ product: p }) + "\n"));
+            count++;
+          }
+        }
+        controller.enqueue(enc.encode(JSON.stringify({ done: true, count }) + "\n"));
+      } catch (e) {
+        controller.enqueue(enc.encode(JSON.stringify({ error: String(e.message || e) }) + "\n"));
+      }
+      controller.close();
+    },
+  });
+  return new Response(body, {
+    headers: { ...corsHeaders(), "Content-Type": "application/x-ndjson; charset=utf-8" },
+  });
 }
 
 async function handleProduct(env, pid) {
@@ -305,17 +340,11 @@ async function handleFreight(request, env) {
   // تشخيص: يطبع الحقول الخام اللي يرجعها CJ لكل طريقة (يظهر بس في Logs الخاص بـ Cloudflare، ما يوصل للعميل)
   console.log("CJ_FREIGHT_RAW " + country + " " + JSON.stringify(d.data));
 
-  // نصيب الشحن اللي انضاف على أسعار المنتجات ينطرح من الشحن الظاهر
-  let addUsd = 0;
-  for (const l of lines) {
-    const u = await unitUsdFor(env, country, l.vid).catch(() => 0);
-    addUsd += SHIP_SHARE * u * l.quantity;
-  }
-
+  // أسعار المنتجات بالموقع هي سعر CJ الأصلي (بدون إضافة شحن)، فالشحن يظهر كامل عند الدفع
   // التكلفة الداخلية ما تنرجع للعميل، ينرجع السعر النهائي بس
   const methods = filterMethodsForCountry(country, d.data
     .map((m) => {
-      const costUsd = Math.max(0, (Number(m.logisticPrice) || 0) - addUsd);
+      const costUsd = Number(m.logisticPrice) || 0;
       const cost = costUsd * rate;
       const price = Math.max(minFee, cost);
       return {
@@ -340,7 +369,7 @@ async function handleFreight(request, env) {
     fields: taxFields,
   };
 
-  const result = { country, currency, decimals: dec, methods, taxInfo, rateDate: fx.date, at: Date.now() };
+  const result = { country, currency, decimals: dec, rate, methods, taxInfo, rateDate: fx.date, at: Date.now() };
   if (freightCache.size >= FREIGHT_CACHE_MAX) freightCache.clear();
   freightCache.set(key, { at: Date.now(), body: result });
   return jsonResponse(result);
@@ -461,6 +490,7 @@ export default {
       const action = url.searchParams.get("action");
       if (action === "list") {
         // قائمة المنتجات تنحفظ 5 دقايق في Cache API: التحميل الثاني يكون فوري بدل ما يعيد كل طلبات التفاصيل من CJ
+        if (url.searchParams.get("stream") === "1") return await handleList(env, true);
         const listKey = new Request("https://list.internal/products");
         const cached = await caches.default.match(listKey);
         if (cached) return cached;

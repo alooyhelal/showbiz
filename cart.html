@@ -274,10 +274,12 @@
   const esc = (s) => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
   const digits = (s) => String(s || "").replace(/\D/g, "");
   const flagImg = (code) => ShowbizFlags.img(code, "flagimg");
-  const localPrice = (usd) => usd * COUNTRIES[state.country].rate;
+  const localPrice = (usd) => state.cur === "USD" ? usd : usd * COUNTRIES[state.country].rate;
   const shipLocal = (bhd) => bhd * (COUNTRIES[state.country].rate / RATE_BHD);
   const pName = (p) => ShowbizUI.pName(p);
   function fmtFor(code, amount) {
+    // الدولار: المبلغ يجي بالدولار أصلاً (سعر CJ)، فما نحوله
+    if (state.cur === "USD") { const u = Number(amount).toFixed(2); return state.lang === "ar" ? `${u} $` : `$${u}`; }
     const c = COUNTRIES[code] || COUNTRIES[state.country];
     const n = Number(amount).toFixed(c.dec);
     return state.lang === "ar" ? `${n} ${c.sym.ar}` : `${c.sym.en} ${n}`;
