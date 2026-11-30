@@ -229,6 +229,16 @@ async function handleProduct(env, pid) {
   return jsonResponse(normalize(d.data || {}, d.data || {}));
 }
 
+// فلترة الطرق حسب الدولة: السعودية تظهر فيها طريقة واحدة بس (CJPacket Sensitive)
+// إذا ما رجعت CJ هذي الطريقة للسلة، ترجع قائمة فاضية (بدون بدائل) ويطلع تحذير في السجل
+const SA_ONLY_CARRIER = "CJPacket Sensitive";
+export function filterMethodsForCountry(country, methods) {
+  if (country !== "SA") return methods;
+  const kept = methods.filter((m) => m.carrier === SA_ONLY_CARRIER);
+  if (!kept.length) console.warn("SA: " + SA_ONLY_CARRIER + " not offered by CJ for this cart");
+  return kept;
+}
+
 async function handleFreight(request, env) {
   let body;
   try {
@@ -294,7 +304,7 @@ async function handleFreight(request, env) {
   }
 
   // التكلفة الداخلية ما تنرجع للعميل، ينرجع السعر النهائي بس
-  const methods = d.data
+  const methods = filterMethodsForCountry(country, d.data
     .map((m) => {
       const costUsd = Math.max(0, (Number(m.logisticPrice) || 0) - addUsd);
       const cost = costUsd * rate;
@@ -305,7 +315,7 @@ async function handleFreight(request, env) {
         price: ceilTo(price, dec),
       };
     })
-    .sort((a, b) => a.price - b.price);
+    .sort((a, b) => a.price - b.price));
 
   // فحص شمول الضريبة: نبحث في ردّ CJ عن أي حقل يتكلم عن الضريبة/الرسوم.
   // إذا ما لقينا شي، الحالة تكون unavailable، والموقع لازم يعرض رسالة بدل ما يخمّن.
