@@ -30,6 +30,15 @@
   }
   function tr(k) { return T[lang()][k]; }
 
+  // إذا المستخدم اختار الدولار، الشحن يظهر بالدولار (CJ يعطي الشحن بالدولار، والتحويل يصير لعملة الدولة فقط)
+  function usdMode() {
+    try { return JSON.parse(localStorage.getItem("showbiz_state") || "{}").cur === "USD"; } catch (e) { return false; }
+  }
+  // السعر المعروض: بالدولار إذا اختاره المستخدم، وإلا بعملة الدولة (rate = وحدات العملة لكل دولار)
+  function shown(price, rate) {
+    return usdMode() && rate ? price / rate : price;
+  }
+
   function esc(s) {
     return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) {
       return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
@@ -96,13 +105,14 @@
       rateDate: e.state === "ok" ? e.data.rateDate : null,
       decimals: e.state === "ok" ? e.data.decimals : 2,
       currency: e.state === "ok" ? e.data.currency : null,
+      rate: e.state === "ok" ? e.data.rate : null,
       pick: pick
     };
   }
 
   function amount(country, lines) {
     var s = status(country, lines);
-    return s.pick ? s.pick.price : null;
+    return s.pick ? shown(s.pick.price, s.pick.rate) : null;
   }
 
   function choose(country, lines, index) {
@@ -112,7 +122,7 @@
     writePick({
       k: keyOf(country, lines),
       carrier: m.carrier, aging: m.aging, price: m.price,
-      currency: s.currency, decimals: s.decimals
+      currency: s.currency, decimals: s.decimals, rate: s.rate
     });
     notify();
   }
@@ -123,13 +133,14 @@
     if (s.state === "loading") return '<p class="shipnote">' + esc(tr("loading")) + "</p>";
     if (s.state === "err") return '<div class="shipbox"><p class="shipnote">' + esc(tr("err")) + '</p><button type="button" class="shipopt" data-ship-retry="1">' + esc(tr("retry")) + "</button></div>";
     if (s.state === "tax") return '<div class="shipbox"><p class="shipnote">' + esc(tr("taxUnknown")) + "</p></div>";
-    var dec = s.decimals;
+    var dec = usdMode() ? 2 : s.decimals;
+    var label = usdMode() ? "$" : s.currency;
     var list = s.methods.map(function (m, i) {
       var on = s.pick && s.pick.carrier === m.carrier && s.pick.price === m.price;
       return '<button type="button" class="shipopt' + (on ? " on" : "") + '" data-ship="' + i + '">' +
         '<span class="shipname">' + esc(m.carrier) + '</span>' +
         (m.aging ? '<span class="shipaging">' + esc(tr("aging")) + ": " + esc(m.aging) + "</span>" : "") +
-        '<strong class="shipprice">' + Number(m.price).toFixed(dec) + " " + esc(s.currency) + "</strong>" +
+        '<strong class="shipprice">' + Number(shown(m.price, s.rate)).toFixed(dec) + " " + esc(label) + "</strong>" +
         "</button>";
     }).join("");
     if (!s.methods.length) return '<div class="shipbox"><p class="shipnote">' + esc(tr("err")) + '</p><button type="button" class="shipopt" data-ship-retry="1">' + esc(tr("retry")) + "</button></div>";
