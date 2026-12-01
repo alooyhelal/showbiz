@@ -1,0 +1,210 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>لوحة التحكم التجريبية</title>
+<style>
+  body{margin:0;font-family:system-ui,Tahoma,sans-serif;background:#0f1729;color:#e8edf7}
+  .wrap{max-width:900px;margin:0 auto;padding:16px}
+  h1{font-size:20px;margin:8px 0}
+  .warn{background:#3a2a10;border:1px solid #f59e4b;border-radius:10px;padding:10px;font-size:13px;margin-bottom:12px;line-height:1.7}
+  .bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px}
+  select,button,input{font:inherit;border-radius:8px;border:1px solid #2c4168;background:#16213a;color:inherit;padding:8px}
+  button{background:#f59e4b;color:#111;border:0;cursor:pointer;font-weight:700}
+  button.ghost{background:transparent;color:inherit;border:1px solid #2c4168;font-weight:400}
+  #status{font-size:13px;color:#9aa7bd}
+  .card{display:grid;grid-template-columns:120px 1fr;gap:12px;background:#16213a;border-radius:12px;padding:12px;margin-bottom:12px}
+  .card img{width:120px;height:120px;object-fit:cover;border-radius:8px;background:#0b1220}
+  .fields{display:grid;grid-template-columns:1fr 1fr;gap:8px;min-width:0}
+  .fields label{display:flex;flex-direction:column;font-size:12px;color:#9aa7bd;gap:4px;min-width:0}
+  .fields input{width:100%;box-sizing:border-box}
+  .full{grid-column:1/-1}
+  .en{direction:ltr;text-align:left}
+  .calc{grid-column:1/-1;font-size:13px;background:#0f1729;border-radius:8px;padding:8px;line-height:1.8}
+  @media (max-width:560px){
+    .wrap{padding:16px}
+    .card{grid-template-columns:1fr}
+    .card img{width:100%;height:180px}
+    .fields{grid-template-columns:1fr}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>لوحة التحكم التجريبية</h1>
+  <div class="warn">
+    هذي نسخة تجريبية للتجربة فقط: التعديلات تنحفظ على هذا المتصفح، وما فيها حماية. لا تنشر الرابط، وما تنربط من الموقع.
+    الحماية والحفظ في السيرفر يجون في المرحلة الجاية.
+  </div>
+
+  <div class="bar">
+    <label>دولة حساب الشحن:
+      <select id="country">
+        <option value="BH">البحرين (BH)</option>
+        <option value="SA">السعودية (SA)</option>
+        <option value="AE">الإمارات (AE)</option>
+        <option value="KW">الكويت (KW)</option>
+        <option value="QA">قطر (QA)</option>
+        <option value="OM">عمان (OM)</option>
+      </select>
+    </label>
+    <button id="saveBtn">حفظ التعديلات</button>
+    <button id="resetBtn" class="ghost">مسح التعديلات</button>
+    <span id="status"></span>
+  </div>
+
+  <div id="list"></div>
+</div>
+
+<script>
+const WORKER = "https://shrill-math-8abeshowbiz-api.alooyhelal.workers.dev/";
+const KEY = "showbiz_admin_overrides"; // نفس الاسم في index.html
+let products = [], unit = {}, overrides = {};
+
+function esc(s) {
+  return String(s == null ? "" : s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+}
+function status(msg) { document.getElementById("status").textContent = msg; }
+function loadOv() { try { return JSON.parse(localStorage.getItem(KEY) || "{}"); } catch (e) { return {}; } }
+// نفس المعادلة في index.html: تكلفة CJ + مبلغ الشحن المضاف + نسبة الربح
+function adminPrice(cost, ov) {
+  return +(cost + (Number(ov.shipAdd) || 0) + cost * (Number(ov.marginPct) || 0) / 100).toFixed(2);
+}
+const cheapest = p => p.variants.reduce((m, v) => (v.price < m.price ? v : m), p.variants[0]);
+
+async function fetchProducts() {
+  const r = await fetch(WORKER + "?action=list", { cache: "no-store" });
+  const d = await r.json();
+  return (d.products || []).filter(p => p.variants && p.variants.length);
+}
+
+// شحن كل منتج للدولة المختارة (دفعات من 10، حسب حد الوسيط)
+async function fetchUnit(country, vids) {
+  const out = {};
+  for (let i = 0; i < vids.length; i += 10) {
+    const r = await fetch(WORKER + "?action=unit", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ country, vids: vids.slice(i, i + 10) })
+    });
+    const d = await r.json();
+    Object.assign(out, d.usd || {});
+  }
+  return out;
+}
+
+function cardHTML(p) {
+  const ov = overrides[String(p.pid)] || {};
+  const c = cheapest(p);
+  const img = ov.image || p.image || "";
+  return `<div class="card" data-pid="${esc(p.pid)}">
+    <img src="${esc(img)}" alt="" onerror="this.style.opacity=.3">
+    <div class="fields">
+      <div class="full en" style="font-size:13px;color:#9aa7bd">CJ: ${esc(p.nameEn)} · سعر CJ: $${c.price.toFixed(2)}</div>
+      <label>الاسم بالعربي<input data-f="nameAr" value="${esc(ov.nameAr || "")}"></label>
+      <label>الاسم بالإنجليزي<input class="en" data-f="nameEn" value="${esc(ov.nameEn || "")}"></label>
+      <label class="full">رابط الصورة (https)<input class="en" data-f="image" value="${esc(ov.image || "")}"></label>
+      <label>مبلغ الشحن المضاف على المنتج (دولار)<input type="number" step="0.01" min="0" data-f="shipAdd" value="${ov.shipAdd != null ? ov.shipAdd : ""}"></label>
+      <label>نسبة الربح %<input type="number" step="0.5" min="0" max="200" data-f="marginPct" value="${ov.marginPct != null ? ov.marginPct : ""}"></label>
+      <div class="calc" data-calc></div>
+    </div>
+  </div>`;
+}
+
+function calcHTML(p, vals) {
+  const c = cheapest(p);
+  const cost = c.price;
+  const shipAdd = Number(vals.shipAdd) || 0;
+  const margin = Number(vals.marginPct) || 0;
+  const ship = unit[c.vid];
+  const cover = ship ? (shipAdd / ship * 100) : null;
+  const final = adminPrice(cost, { shipAdd, marginPct: margin });
+  const profit = final - cost - shipAdd;
+  const country = document.getElementById("country").value;
+  return `شحن CJ المقدّر لـ ${country}: ${ship != null ? "$" + ship.toFixed(2) : "—"}<br>
+    الشحن المضاف يغطي: ${cover != null ? cover.toFixed(0) + "%" : "—"}<br>
+    فائدتك: $${profit.toFixed(2)}<br>
+    <strong>السعر النهائي في الموقع: $${final.toFixed(2)}</strong>`;
+}
+
+function readVals(card) {
+  const vals = {};
+  card.querySelectorAll("[data-f]").forEach(i => vals[i.dataset.f] = i.value.trim());
+  return vals;
+}
+
+function updateCard(card) {
+  const p = products.find(x => String(x.pid) === card.dataset.pid);
+  if (!p) return;
+  card.querySelector("[data-calc]").innerHTML = calcHTML(p, readVals(card));
+}
+
+function updateAll() {
+  document.querySelectorAll(".card").forEach(updateCard);
+}
+
+function save() {
+  const ov = loadOv();
+  document.querySelectorAll(".card").forEach(card => {
+    const pid = card.dataset.pid;
+    const vals = readVals(card);
+    const hasAny = Object.values(vals).some(v => v !== "");
+    if (!hasAny) { delete ov[pid]; return; }
+    ov[pid] = {
+      nameAr: vals.nameAr,
+      nameEn: vals.nameEn,
+      image: vals.image,
+      shipAdd: Number(vals.shipAdd) || 0,
+      marginPct: Number(vals.marginPct) || 0
+    };
+  });
+  try {
+    localStorage.setItem(KEY, JSON.stringify(ov));
+    overrides = ov;
+    status("تم الحفظ. حدّث صفحة الموقع عشان تشوف التغيير.");
+  } catch (e) {
+    status("تعذر الحفظ على هذا المتصفح.");
+  }
+}
+
+async function refreshUnit() {
+  const country = document.getElementById("country").value;
+  status("جاري حساب شحن " + country + "...");
+  unit = await fetchUnit(country, products.map(p => cheapest(p).vid));
+  updateAll();
+  status("جاهز. عدّل ثم اضغط حفظ.");
+}
+
+async function init() {
+  overrides = loadOv();
+  status("جاري تحميل المنتجات...");
+  try {
+    products = await fetchProducts();
+  } catch (e) {
+    status("تعذر تحميل المنتجات: " + e.message);
+    return;
+  }
+  document.getElementById("list").innerHTML = products.map(cardHTML).join("");
+  await refreshUnit();
+}
+
+document.getElementById("list").addEventListener("input", e => {
+  const card = e.target.closest(".card");
+  if (card) updateCard(card);
+});
+document.getElementById("country").addEventListener("change", refreshUnit);
+document.getElementById("saveBtn").addEventListener("click", save);
+document.getElementById("resetBtn").addEventListener("click", () => {
+  try { localStorage.removeItem(KEY); } catch (e) {}
+  overrides = {};
+  document.getElementById("list").innerHTML = products.map(cardHTML).join("");
+  refreshUnit();
+  status("تم مسح التعديلات.");
+});
+
+init();
+</script>
+</body>
+</html>
