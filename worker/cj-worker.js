@@ -221,7 +221,8 @@ async function loadAdminMaps(env) {
   if (adminMapsCache.data && Date.now() - adminMapsCache.at < ADMIN_TTL) return adminMapsCache.data;
   const key = env.SUPABASE_SERVICE_ROLE_KEY;
   const base = env.SUPABASE_URL + "/rest/v1/";
-  const headers = { apikey: key, Authorization: "Bearer " + key };
+  // المفاتيح الجديدة (sb_secret_) تنرسل بـ apikey بس، ومفاتيح JWT القديمة تحتاج Authorization كمان
+  const headers = { apikey: key, ...(key.startsWith("eyJ") ? { Authorization: "Bearer " + key } : {}) };
   const [ovRes, prRes] = await Promise.all([
     fetch(base + "product_overrides?select=*", { headers }),
     fetch(base + "product_pricing?select=*", { headers }),
