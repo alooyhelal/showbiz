@@ -4,12 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
-<title>لوحة التحكم التجريبية</title>
+<title>لوحة التحكم</title>
 <style>
   body{margin:0;font-family:system-ui,Tahoma,sans-serif;background:#0f1729;color:#e8edf7}
   .wrap{max-width:900px;margin:0 auto;padding:16px}
   h1{font-size:20px;margin:8px 0}
-  .warn{background:#3a2a10;border:1px solid #f59e4b;border-radius:10px;padding:10px;font-size:13px;margin-bottom:12px;line-height:1.7}
+  .note{background:#16213a;border:1px solid #2c4168;border-radius:10px;padding:10px;font-size:13px;margin-bottom:12px;line-height:1.7;color:#9aa7bd}
   .bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px}
   select,button,input{font:inherit;border-radius:8px;border:1px solid #2c4168;background:#16213a;color:inherit;padding:8px}
   button{background:#f59e4b;color:#111;border:0;cursor:pointer;font-weight:700}
@@ -23,8 +23,11 @@
   .full{grid-column:1/-1}
   .en{direction:ltr;text-align:left}
   .calc{grid-column:1/-1;font-size:13px;background:#0f1729;border-radius:8px;padding:8px;line-height:1.8}
+  .gate-box{max-width:360px;margin:40px auto;display:grid;gap:10px;padding:16px}
+  .gate-box label{display:flex;flex-direction:column;gap:4px;font-size:13px;color:#9aa7bd}
+  .gate-box input{width:100%;box-sizing:border-box}
+  .gate-msg{color:#f59e4b;font-size:13px;min-height:1em}
   @media (max-width:560px){
-    .wrap{padding:16px}
     .card{grid-template-columns:1fr}
     .card img{width:100%;height:180px}
     .fields{grid-template-columns:1fr}
@@ -32,11 +35,18 @@
 </style>
 </head>
 <body>
-<div class="wrap">
-  <h1>لوحة التحكم التجريبية</h1>
-  <div class="warn">
-    هذي نسخة تجريبية للتجربة فقط: التعديلات تنحفظ على هذا المتصفح، وما فيها حماية. لا تنشر الرابط، وما تنربط من الموقع.
-    الحماية والحفظ في السيرفر يجون في المرحلة الجاية.
+<div id="gate" class="gate-box" hidden>
+  <h1>دخول الأدمن</h1>
+  <label>الإيميل<input id="email" type="email" autocomplete="username"></label>
+  <label>كلمة السر<input id="pass" type="password" autocomplete="current-password"></label>
+  <button id="loginBtn">دخول</button>
+  <p id="gateMsg" class="gate-msg"></p>
+</div>
+
+<div class="wrap" id="panel" hidden>
+  <h1>لوحة التحكم</h1>
+  <div class="note">
+    التعديلات تنحفظ في قاعدة البيانات، والدخول محمي بحسابك. الأرباح ومبالغ الشحن ما تظهر للزبائن.
   </div>
 
   <div class="bar">
@@ -51,28 +61,46 @@
       </select>
     </label>
     <button id="saveBtn">حفظ التعديلات</button>
-    <button id="resetBtn" class="ghost">مسح التعديلات</button>
+    <button id="logoutBtn" class="ghost">خروج</button>
     <span id="status"></span>
   </div>
 
   <div id="list"></div>
 </div>
 
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.50.0/dist/umd/supabase.js"></script>
 <script>
+const SB_URL = "https://fgfteqzwmtxiluqvtrak.supabase.co";
+const SB_KEY = "sb_publishable_yjE5H3v--wTK29FCi57xSA_TS3NOc5V"; // المفتاح العام، آمن للمتصفح (الصلاحيات من RLS)
+const sb = window.supabase.createClient(SB_URL, SB_KEY);
+
 const WORKER = "https://shrill-math-8abeshowbiz-api.alooyhelal.workers.dev/";
-const KEY = "showbiz_admin_overrides"; // نفس الاسم في index.html
-let products = [], unit = {}, overrides = {};
+let products = [], unit = {}, ovMap = {}, prMap = {};
 
 function esc(s) {
   return String(s == null ? "" : s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 }
 function status(msg) { document.getElementById("status").textContent = msg; }
-function loadOv() { try { return JSON.parse(localStorage.getItem(KEY) || "{}"); } catch (e) { return {}; } }
-// نفس المعادلة في index.html: تكلفة CJ + مبلغ الشحن المضاف + نسبة الربح
-function adminPrice(cost, ov) {
-  return +(cost + (Number(ov.shipAdd) || 0) + cost * (Number(ov.marginPct) || 0) / 100).toFixed(2);
+
+// تكلفة CJ الأصلية لكل خيار (الوسيط يرجعها في cost)
+const costOf = v => (v.cost != null ? v.cost : v.price);
+const cheapest = p => p.variants.reduce((m, v) => (costOf(v) < costOf(m) ? v : m), p.variants[0]);
+
+// نفس المعادلة اللي يطبقها الوسيط: تكلفة CJ + مبلغ الشحن المضاف + نسبة الربح
+function finalPrice(cost, shipAdd, margin) {
+  return +(cost + shipAdd + cost * margin / 100).toFixed(2);
 }
-const cheapest = p => p.variants.reduce((m, v) => (v.price < m.price ? v : m), p.variants[0]);
+
+async function loadDb() {
+  const [ov, pr] = await Promise.all([
+    sb.from("product_overrides").select("*"),
+    sb.from("product_pricing").select("*"),
+  ]);
+  if (ov.error) throw ov.error;
+  if (pr.error) throw pr.error;
+  ovMap = Object.fromEntries((ov.data || []).map(r => [String(r.product_id), r]));
+  prMap = Object.fromEntries((pr.data || []).map(r => [String(r.product_id), r]));
+}
 
 async function fetchProducts() {
   const r = await fetch(WORKER + "?action=list", { cache: "no-store" });
@@ -96,18 +124,19 @@ async function fetchUnit(country, vids) {
 }
 
 function cardHTML(p) {
-  const ov = overrides[String(p.pid)] || {};
+  const ov = ovMap[String(p.pid)] || {};
+  const pr = prMap[String(p.pid)] || {};
   const c = cheapest(p);
-  const img = ov.image || p.image || "";
+  const img = ov.image_url || p.image || "";
   return `<div class="card" data-pid="${esc(p.pid)}">
     <img src="${esc(img)}" alt="" onerror="this.style.opacity=.3">
     <div class="fields">
-      <div class="full en" style="font-size:13px;color:#9aa7bd">CJ: ${esc(p.nameEn)} · سعر CJ: $${c.price.toFixed(2)}</div>
-      <label>الاسم بالعربي<input data-f="nameAr" value="${esc(ov.nameAr || "")}"></label>
-      <label>الاسم بالإنجليزي<input class="en" data-f="nameEn" value="${esc(ov.nameEn || "")}"></label>
-      <label class="full">رابط الصورة (https)<input class="en" data-f="image" value="${esc(ov.image || "")}"></label>
-      <label>مبلغ الشحن المضاف على المنتج (دولار)<input type="number" step="0.01" min="0" data-f="shipAdd" value="${ov.shipAdd != null ? ov.shipAdd : ""}"></label>
-      <label>نسبة الربح %<input type="number" step="0.5" min="0" max="200" data-f="marginPct" value="${ov.marginPct != null ? ov.marginPct : ""}"></label>
+      <div class="full en" style="font-size:13px;color:#9aa7bd">CJ: ${esc(p.cjNameEn || p.nameEn)} · سعر CJ: $${costOf(c).toFixed(2)}</div>
+      <label>الاسم بالعربي<input data-f="nameAr" value="${esc(ov.name_ar || "")}"></label>
+      <label>الاسم بالإنجليزي<input class="en" data-f="nameEn" value="${esc(ov.name_en || "")}"></label>
+      <label class="full">رابط الصورة (https)<input class="en" data-f="image" value="${esc(ov.image_url || "")}"></label>
+      <label>مبلغ الشحن المضاف على المنتج (دولار)<input type="number" step="0.01" min="0" max="500" data-f="shipAdd" value="${esc(pr.ship_add ?? "")}"></label>
+      <label>نسبة الربح %<input type="number" step="0.5" min="0" max="200" data-f="marginPct" value="${esc(pr.margin_pct ?? "")}"></label>
       <div class="calc" data-calc></div>
     </div>
   </div>`;
@@ -115,12 +144,12 @@ function cardHTML(p) {
 
 function calcHTML(p, vals) {
   const c = cheapest(p);
-  const cost = c.price;
+  const cost = costOf(c);
   const shipAdd = Number(vals.shipAdd) || 0;
   const margin = Number(vals.marginPct) || 0;
   const ship = unit[c.vid];
   const cover = ship ? (shipAdd / ship * 100) : null;
-  const final = adminPrice(cost, { shipAdd, marginPct: margin });
+  const final = finalPrice(cost, shipAdd, margin);
   const profit = final - cost - shipAdd;
   const country = document.getElementById("country").value;
   return `شحن CJ المقدّر لـ ${country}: ${ship != null ? "$" + ship.toFixed(2) : "—"}<br>
@@ -145,28 +174,45 @@ function updateAll() {
   document.querySelectorAll(".card").forEach(updateCard);
 }
 
-function save() {
-  const ov = loadOv();
-  document.querySelectorAll(".card").forEach(card => {
+async function save() {
+  const ovUpsert = [], ovDelete = [], prUpsert = [];
+  for (const card of document.querySelectorAll(".card")) {
     const pid = card.dataset.pid;
-    const vals = readVals(card);
-    const hasAny = Object.values(vals).some(v => v !== "");
-    if (!hasAny) { delete ov[pid]; return; }
-    ov[pid] = {
-      nameAr: vals.nameAr,
-      nameEn: vals.nameEn,
-      image: vals.image,
-      shipAdd: Number(vals.shipAdd) || 0,
-      marginPct: Number(vals.marginPct) || 0
-    };
-  });
-  try {
-    localStorage.setItem(KEY, JSON.stringify(ov));
-    overrides = ov;
-    status("تم الحفظ. حدّث صفحة الموقع عشان تشوف التغيير.");
-  } catch (e) {
-    status("تعذر الحفظ على هذا المتصفح.");
+    const v = readVals(card);
+    const shipAdd = Number(v.shipAdd) || 0;
+    const margin = Number(v.marginPct) || 0;
+    if (shipAdd < 0 || shipAdd > 500 || margin < 0 || margin > 200) {
+      return status("مبلغ الشحن بين 0 و500، ونسبة الربح بين 0 و200.");
+    }
+    if (v.image && !/^https:\/\//.test(v.image)) {
+      return status("رابط الصورة لازم يبدأ بـ https://");
+    }
+    prUpsert.push({ product_id: pid, ship_add: shipAdd, margin_pct: margin });
+    if (v.nameAr || v.nameEn || v.image) {
+      ovUpsert.push({ product_id: pid, name_ar: v.nameAr || null, name_en: v.nameEn || null, image_url: v.image || null });
+    } else {
+      ovDelete.push(pid);
+    }
   }
+
+  status("جاري الحفظ...");
+  const errs = [];
+  if (ovDelete.length) {
+    const r = await sb.from("product_overrides").delete().in("product_id", ovDelete);
+    if (r.error) errs.push(r.error.message);
+  }
+  if (ovUpsert.length) {
+    const r = await sb.from("product_overrides").upsert(ovUpsert, { onConflict: "product_id" });
+    if (r.error) errs.push(r.error.message);
+  }
+  if (prUpsert.length) {
+    const r = await sb.from("product_pricing").upsert(prUpsert, { onConflict: "product_id" });
+    if (r.error) errs.push(r.error.message);
+  }
+  if (errs.length) return status("تعذر الحفظ: " + errs.join(" | "));
+
+  await loadDb();
+  status("تم الحفظ. المتجر يتحدث خلال دقيقة تقريباً.");
 }
 
 async function refreshUnit() {
@@ -178,33 +224,64 @@ async function refreshUnit() {
 }
 
 async function init() {
-  overrides = loadOv();
-  status("جاري تحميل المنتجات...");
+  status("جاري تحميل البيانات...");
   try {
+    await loadDb();
     products = await fetchProducts();
   } catch (e) {
-    status("تعذر تحميل المنتجات: " + e.message);
-    return;
+    return status("تعذر التحميل: " + (e.message || e));
   }
   document.getElementById("list").innerHTML = products.map(cardHTML).join("");
   await refreshUnit();
 }
 
+// ===== بوابة الدخول: لازم تسجيل دخول + أن الحساب موجود في جدول admins =====
+async function isAdmin() {
+  const { data, error } = await sb.rpc("is_admin");
+  return !error && data === true;
+}
+function showGate(msg) {
+  document.getElementById("panel").hidden = true;
+  document.getElementById("gate").hidden = false;
+  document.getElementById("gateMsg").textContent = msg || "";
+}
+function showPanel() {
+  document.getElementById("gate").hidden = true;
+  document.getElementById("panel").hidden = false;
+  init();
+}
+async function boot() {
+  const { data } = await sb.auth.getSession();
+  if (data && data.session) {
+    if (await isAdmin()) return showPanel();
+    await sb.auth.signOut();
+  }
+  showGate();
+}
+document.getElementById("loginBtn").addEventListener("click", async () => {
+  const email = document.getElementById("email").value.trim();
+  const pass = document.getElementById("pass").value;
+  if (!email || !pass) return showGate("اكتب الإيميل وكلمة السر");
+  const { error } = await sb.auth.signInWithPassword({ email, password: pass });
+  if (error) return showGate("بيانات الدخول غير صحيحة");
+  if (await isAdmin()) return showPanel();
+  await sb.auth.signOut();
+  showGate("هذا الحساب ما عنده صلاحية أدمن");
+});
+document.getElementById("pass").addEventListener("keydown", e => { if (e.key === "Enter") document.getElementById("loginBtn").click(); });
+document.getElementById("logoutBtn").addEventListener("click", async () => {
+  await sb.auth.signOut();
+  products = [];
+  showGate("تم الخروج");
+});
 document.getElementById("list").addEventListener("input", e => {
   const card = e.target.closest(".card");
   if (card) updateCard(card);
 });
 document.getElementById("country").addEventListener("change", refreshUnit);
 document.getElementById("saveBtn").addEventListener("click", save);
-document.getElementById("resetBtn").addEventListener("click", () => {
-  try { localStorage.removeItem(KEY); } catch (e) {}
-  overrides = {};
-  document.getElementById("list").innerHTML = products.map(cardHTML).join("");
-  refreshUnit();
-  status("تم مسح التعديلات.");
-});
 
-init();
+boot();
 </script>
 </body>
 </html>

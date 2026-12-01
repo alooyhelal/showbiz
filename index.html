@@ -516,10 +516,6 @@
   const CJ_WORKER = "https://shrill-math-8abeshowbiz-api.alooyhelal.workers.dev/";
   let mainProducts = null, cjProducts = null, cjLoading = false, cjMode = false, cjErr = "";
   const CJ_MARGIN = 0; // هامش الربح على منتجات CJ (بدون ربح حالياً، يتحدد لاحقاً)
-  // تعديلات الأدمن (تجريبي): admin.html يكتبها على نفس المتصفح
-  const ADMIN_KEY = "showbiz_admin_overrides";
-  function adminOverrides() { try { return JSON.parse(localStorage.getItem(ADMIN_KEY) || "{}"); } catch (e) { return {}; } }
-  function adminPrice(cost, ov) { return +(cost + (Number(ov.shipAdd) || 0) + cost * (Number(ov.marginPct) || 0) / 100).toFixed(2); }
   // توفر منتجات CJ لكل دولة (تنحفظ بالذاكرة، والوسيط يحفظ النتيجة 6 ساعات)
   const cjAvail = {}, cjAvailBusy = {}, cjAvailErr = {};
   let cjStreaming = false; // يعني المنتجات لسا تنزل من الوسيط، فلا نفحص التوفر قبل ما تكتمل القائمة
@@ -1575,13 +1571,7 @@
           if (m.product) {
             // سعر CJ الأصلي بالدولار، بدون أي إضافة (الشحن يظهر عند الدفع)، والعملة تتحول حسب الدولة
             const p = { ...normalizeProduct(m.product), test: true, cj: true };
-            const ov = adminOverrides()[String(p.pid)] || null;
-            if (ov) {
-              if (ov.nameAr) p.nameAr = ov.nameAr;
-              if (ov.nameEn) p.nameEn = ov.nameEn;
-              if (ov.image) { p.image = ov.image; p.images = [ov.image, ...(p.images || []).slice(1)]; }
-            }
-            p.variants = p.variants.map(v => ({ ...v, cost: v.price, price: ov ? adminPrice(v.price, ov) : +(v.price * (1 + CJ_MARGIN)).toFixed(2) }));
+            p.variants = p.variants.map(v => ({ ...v, cost: v.price, price: +(v.price * (1 + CJ_MARGIN)).toFixed(2) }));
             if (p.variants.length) { cjProducts = [...cjProducts, p]; products = cjProducts; }
             cjLoading = false; cjPaint();
           } else if (m.error) {
