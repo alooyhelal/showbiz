@@ -212,8 +212,64 @@ async function getDetail(env, pid) {
   return detail;
 }
 
+// ===== تعديلات الأدمن من Supabase (الأسماء والصور والشحن والربح) =====
+// الوسيط يقراها بمفتاح service_role من Secrets، والمتجر ما يوصل لها مباشرة
+const ADMIN_TTL = 60 * 1000;
+let adminMapsCache = { at: 0, data: null };
+
+async function loadAdminMaps(env) {
+  if (adminMapsCache.data && Date.now() - adminMapsCache.at < ADMIN_TTL) return adminMapsCache.data;
+  const key = env.SUPABASE_SERVICE_ROLE_KEY;
+  const base = env.SUPABASE_URL + "/rest/v1/";
+  // المفاتيح الجديدة (sb_secret_) تنرسل بـ apikey بس، ومفاتيح JWT القديمة تحتاج Authorization كمان
+  const headers = { apikey: key, ...(key.startsWith("eyJ") ? { Authorization: "Bearer " + key } : {}) };
+  const [ovRes, prRes] = await Promise.all([
+    fetch(base + "product_overrides?select=*", { headers }),
+    fetch(base + "product_pricing?select=*", { headers }),
+  ]);
+  // إذا فشلت القراءة نوقف (ما نعرض أسعار CJ بدون الربح)
+  if (!ovRes.ok || !prRes.ok) throw new Error("supabase " + ovRes.status + "/" + prRes.status);
+  const ovs = await ovRes.json();
+  const prs = await prRes.json();
+  const data = {
+    ov: Object.fromEntries(ovs.map((r) => [String(r.product_id), r])),
+    pr: Object.fromEntries(prs.map((r) => [String(r.product_id), r])),
+  };
+  adminMapsCache = { at: Date.now(), data };
+  return data;
+}
+
+// يطبّق تعديلات الأدمن على المنتج
+// السعر النهائي = تكلفة CJ + مبلغ الشحن المضاف + نسبة الربح
+// التكلفة الأصلية تنحفظ في cost، والمبلغ ونسبة الربح ما يرجعون للمتجر
+export function applyAdmin(p, maps, pid) {
+  const ov = maps.ov[String(pid)] || null;
+  const pr = maps.pr[String(pid)] || null;
+  const shipAdd = pr ? Number(pr.ship_add) || 0 : 0;
+  const margin = pr ? Number(pr.margin_pct) || 0 : 0;
+  const out = { ...p, cjNameEn: p.nameEn };
+  if (ov) {
+    if (ov.name_ar) out.nameAr = ov.name_ar;
+    if (ov.name_en) out.nameEn = ov.name_en;
+    if (ov.image_url) {
+      out.image = ov.image_url;
+      out.images = [ov.image_url, ...(p.images || []).slice(1)];
+    }
+  }
+  out.variants = p.variants.map((v) => {
+    if (v.price == null || isNaN(v.price)) return v;
+    return {
+      ...v,
+      cost: v.price,
+      price: +(v.price + shipAdd + (v.price * margin) / 100).toFixed(2),
+    };
+  });
+  return out;
+}
+
 async function handleList(env, stream = false) {
   // القائمة تنجلب من CJ كل مرة (أي منتج جديد يطلع مباشرة بعد الريفرش)
+  const maps = await loadAdminMaps(env);
   const d = await cjGet(env, "/product/myProduct/query?pageNum=1&pageSize=50");
   const list = Array.isArray(d.data?.content)
     ? d.data.content
@@ -227,7 +283,7 @@ async function handleList(env, stream = false) {
     for (const item of list) {
       const pid = item.productId || item.pid;
       const detail = pid ? await getDetail(env, pid) : null;
-      products.push(normalize(item, detail));
+      products.push(applyAdmin(normalize(item, detail), maps, pid));
     }
     return jsonResponse({ products, count: products.length });
   }
@@ -241,7 +297,7 @@ async function handleList(env, stream = false) {
         for (const item of list) {
           const pid = item.productId || item.pid;
           const detail = pid ? await getDetail(env, pid) : null;
-          const p = normalize(item, detail);
+          const p = applyAdmin(normalize(item, detail), maps, pid);
           if (p.variants.length > 0) {
             controller.enqueue(enc.encode(JSON.stringify({ product: p }) + "\n"));
             count++;
@@ -260,8 +316,9 @@ async function handleList(env, stream = false) {
 }
 
 async function handleProduct(env, pid) {
+  const maps = await loadAdminMaps(env);
   const d = await cjGet(env, "/product/query?pid=" + encodeURIComponent(pid));
-  return jsonResponse(normalize(d.data || {}, d.data || {}));
+  return jsonResponse(applyAdmin(normalize(d.data || {}, d.data || {}), maps, pid));
 }
 
 // فلترة الطرق حسب الدولة: كل دولة تظهر فيها الطرق المعتمدة فقط
