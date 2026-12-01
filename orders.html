@@ -180,14 +180,14 @@
     if (!ok || !session) { location.replace("login.html"); return; }
     let rows = [];
     try {
-      const { data, error } = await sb.from("orders").select("*").eq("user_id", session.user.id).order("created_at", { ascending: false });
+      const { data, error } = await sb.from("orders").select("*").eq("customer_id", session.user.id).order("created_at", { ascending: false });
       if (error) throw error;
       rows = data || [];
     } catch (e) { rows = []; }
     // الطلبات اللي ما وصلت للسيرفر تظهر من نسخة هذا المتصفح، والأحدث أولاً
     try {
       const local = JSON.parse(localStorage.getItem("showbiz_orders") || "[]")
-        .filter(o => o.user_id === session.user.id)
+        .filter(o => (o.customer_id || o.user_id) === session.user.id)
         .map(o => ({ ...o, id: o.id || String(o.created || "").replace(/\D/g, "").slice(-8), created_at: o.created_at || o.created }));
       rows = rows.concat(local);
     } catch (e) {}

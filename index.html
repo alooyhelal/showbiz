@@ -834,7 +834,7 @@
     const discount = localPrice(discountUSD());
     const ship = shipLocal(s.shipBHD);
     const row = {
-      user_id: me.id, country: state.country, status: "test-not-sent-to-cj",
+      customer_id: me.id, country: state.country, status: "test-not-sent-to-cj",
       items: cartLines().map(l => ({ pid: l.p.pid, vid: l.vid, sku: l.v.sku, name: l.p.nameEn, variant: l.v.key, qty: l.qty, unitUSD: l.v.price })),
       shipping_address: {
         id: addr.id, label: addr.label, text: addrText(addr), fields: addr.fields || {},

@@ -156,7 +156,7 @@
   const pwChecks = (p) => [/[A-Z]/.test(p), /\d/.test(p), /[a-z]/.test(p), /[^A-Za-z0-9]/.test(p)];
   const pwStrong = (p) => p.length >= 8 && pwChecks(p).every(Boolean);
   const cool = { email: 0, sms: 0 };   // نهاية عداد إعادة الإرسال (ميلي ثانية)
-  const COOL_MS = 90000;               // دقيقة ونصف
+  const COOL_MS = 180000;              // ثلاث دقايق
 
   const S = {
     sEmail:"", sCodeSent:false, sVerified:false, sLoading:false, sMsg:null,
@@ -234,7 +234,7 @@
 
   function codeBlock(p) {
     const addr = p === "email" ? S.sEmail : S.pFull;
-    const boxes = [0,1,2,3,4,5].map(i => `<input class="obox" inputmode="numeric" autocomplete="one-time-code" maxlength="1" placeholder="${Math.floor(1 + Math.random() * 9)}" data-otp="${p}" data-i="${i}" aria-label="${i + 1}">`).join("");
+    const boxes = [0,1,2,3,4,5].map(i => `<input class="obox" inputmode="numeric" autocomplete="one-time-code" placeholder="${Math.floor(1 + Math.random() * 9)}" data-otp="${p}" data-i="${i}" aria-label="${i + 1}">`).join("");
     const verifyAct = p === "email" ? "verifyEmail" : "verifyPhone";
     const sendAct = p === "email" ? "sendEmailCode" : "sendPhoneCode";
     const changeAct = p === "email" ? "changeEmail" : "changePhone";
@@ -469,8 +469,20 @@
   document.addEventListener("input", (e) => {
     const el = e.target;
     if (el.dataset && el.dataset.otp) {
-      el.value = digitsOnly(el.value).slice(-1);
       const p = el.dataset.otp, i = Number(el.dataset.i);
+      const digits = digitsOnly(el.value).slice(0, 6);
+      // الكود كامل ينلصق من الكيبورد (iOS) أو من الرسالة: نوزعه على الخانات
+      if (digits.length > 1) {
+        const start = digits.length === 6 ? 0 : i;
+        [...digits].forEach((d, k) => {
+          const box = document.querySelector(`[data-otp="${p}"][data-i="${start + k}"]`);
+          if (box) box.value = d;
+        });
+        focusBox(p, Math.min(start + digits.length, 5));
+        if (getCode(p).length === 6) (p === "email" ? verifyEmail : verifyPhone)();
+        return;
+      }
+      el.value = digits.slice(-1);
       if (el.value && i < 5) focusBox(p, i + 1);
       if (getCode(p).length === 6) (p === "email" ? verifyEmail : verifyPhone)();
       return;
