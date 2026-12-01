@@ -70,6 +70,8 @@
       <button class="btn btn-main" id="loginBtn" type="button"></button>
     </div>
 
+    <button class="btn btn-line" id="googleBtn" type="button" style="margin-bottom:12px"></button>
+
     <div class="linkrow"><span data-k="noAcc"></span> <a class="link" href="signup.html" data-k="signupLink"></a></div>
   </div>
   <div class="ver">v25 · 2026-11-23 09:40</div>
@@ -144,6 +146,7 @@
     $("loginBtn").textContent = busy ? L().loading : L().loginBtn;
     $("loginBtn").disabled = busy;
     document.title = "Showbiz " + L().title;
+    $("googleBtn").textContent = lang === "ar" ? "الدخول بحساب جوجل" : "Sign in with Google";
   }
 
   async function doLogin() {
@@ -177,6 +180,23 @@
   }
 
   $("loginBtn").addEventListener("click", doLogin);
+  $("googleBtn").addEventListener("click", async () => {
+    try {
+      const { error } = await sb.auth.signInWithOAuth({ provider: "google", options: { redirectTo: new URL("login.html", location.href).href } });
+      if (error) setNotice(errMsg(error));
+    } catch (e) { setNotice(errMsg(e)); }
+  });
+  // بعد رجوع جوجل: الحساب المسجل يدخل الموقع، والجديد يكمل بيانات التسجيل
+  (async () => {
+    try {
+      const { data } = await sb.auth.getSession();
+      const u = data?.session?.user;
+      if (!u || u.app_metadata?.provider !== "google") return;
+      const { data: p } = await sb.from("customers").select("id").eq("id", u.id).maybeSingle();
+      if (p) { ShowbizCore.markLogin(); location.replace(ShowbizCore.nextUrl()); }
+      else location.replace("signup.html");
+    } catch (e) {}
+  })();
   ["lEmail", "lPass"].forEach(id => {
     $(id).addEventListener("input", () => { setErr(id, ""); $("lEmail").classList.remove("bad"); setNotice(""); });
     $(id).addEventListener("keydown", (e) => { if (e.key === "Enter") doLogin(); });
