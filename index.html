@@ -328,6 +328,7 @@
 </style>
 <script src="version.js"></script>
 <script src="shared.js"></script>
+<script src="auth-modal.js"></script>
 <script src="popular.js"></script>
 <script src="flags.js"></script>
 <script src="shipping.js"></script>
@@ -565,6 +566,14 @@
 
   // الذهاب لصفحة الدخول مع تذكّر الصفحة الحالية، وبعد الدخول يرجع لنفس المكان
   function goLogin() {
+    // نافذة فوق نفس الصفحة، وبعد الدخول تنحدّث الصفحة وتبقى الزبون بمكانه
+    if (window.ShowbizAuth) {
+      ShowbizAuth.open({
+        sb: sb, lang: state.lang,
+        onDone: function () { location.reload(); }
+      });
+      return;
+    }
     if (view === "checkout" || view === "cart") localStorage.setItem("showbiz_next", view);
     location.href = "login.html";
   }
