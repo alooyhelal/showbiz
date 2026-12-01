@@ -232,6 +232,10 @@
   const eyeBtn = (id) => `<button class="eye" type="button" data-act="eye" data-t="${id}" aria-label="${t().show}" title="${t().show}">${EYE}</button>`;
   const loading = (text) => `<div class="loadline"><span class="spin"></span><span>${text}</span></div>`;
 
+  const googleBtn = () => `
+      <button class="btn btn-line" type="button" data-act="googleSignIn" style="margin-bottom:12px">${lang === "ar" ? "المتابعة بحساب جوجل" : "Continue with Google"}</button>
+      <div class="sub" style="text-align:center;margin:0 0 12px">${lang === "ar" ? "أو بالبريد الإلكتروني" : "or with email"}</div>`;
+
   function codeBlock(p) {
     const addr = p === "email" ? S.sEmail : S.pFull;
     const boxes = [0,1,2,3,4,5].map(i => `<input class="obox" inputmode="numeric" autocomplete="one-time-code" placeholder="${Math.floor(1 + Math.random() * 9)}" data-otp="${p}" data-i="${i}" aria-label="${i + 1}">`).join("");
@@ -259,6 +263,7 @@
     if (emailOK) b1 = `<div class="okline"><span dir="ltr">${esc(S.sEmail)}</span><button class="link" type="button" data-act="changeEmail">${t().change}</button></div>`;
     else if (S.sLoading) b1 = loading(t().sending);
     else if (!S.sCodeSent) b1 = `
+        ${googleBtn()}
         <label for="sEmail" class="req">${t().email}</label>
         <input id="sEmail" type="email" dir="ltr" autocomplete="email" placeholder="name@example.com" value="${esc(S.sEmail)}">
         <div class="ferr hidden" id="sEmailErr"></div>
@@ -328,6 +333,14 @@
     ShowbizFlags.attach($("sDial"));
     ShowbizFlags.attach($("sCountry"));
     tickCooldown();
+  }
+
+  // ===== دخول جوجل =====
+  async function googleSignIn() {
+    try {
+      const { error } = await sb.auth.signInWithOAuth({ provider: "google", options: { redirectTo: new URL("signup.html", location.href).href } });
+      if (error) setNotice(errMsg(error), "err");
+    } catch (e) { setNotice(errMsg(e), "err"); }
   }
 
   // ===== خطوة البريد =====
@@ -456,7 +469,7 @@
       const label = i.type === "password" ? t().show : t().hide;
       el.setAttribute("aria-label", label); el.title = label;
     },
-    sendEmailCode, verifyEmail, changeEmail,
+    sendEmailCode, verifyEmail, changeEmail, googleSignIn,
     sendPhoneCode, verifyPhone, changePhone,
     create: createAccount
   };
@@ -543,6 +556,10 @@
       if (data?.session) {
         const { data: p } = await sb.from("customers").select("id").eq("id", data.session.user.id).maybeSingle();
         if (p) { ShowbizCore.markLogin(); return location.replace(ShowbizCore.nextUrl()); }
+        // دخول جوجل: البريد متحقق منه من جوجل، وتكمل باقي الخطوات بنفس الصفحة
+        if (data.session.user.app_metadata?.provider === "google") {
+          S.sEmail = data.session.user.email; S.sVerified = true; render(); return;
+        }
         await sb.auth.signOut();
       }
     } catch (e) {}
