@@ -6,6 +6,7 @@
 <title>Showbiz — السلة والدفع</title>
 <script src="version.js"></script>
 <script src="shared.js"></script>
+<script src="auth-modal.js"></script>
 <script src="flags.js"></script>
 <script src="shipping.js"></script>
 <script src="ui.js"></script>
@@ -363,6 +364,14 @@
 
   // الدخول مطلوب قبل خطوة العنوان. بعد الدخول يرجعنا هنا مباشرة على خطوة العنوان
   function goLogin() {
+    // نافذة فوق نفس الصفحة، وبعد الدخول يرجع لخطوة العنوان مباشرة
+    if (window.ShowbizAuth) {
+      ShowbizAuth.open({
+        sb: sb, lang: state.lang,
+        onDone: function () { location.hash = "#address"; location.reload(); }
+      });
+      return;
+    }
     try { localStorage.setItem("showbiz_next", "cart"); } catch (e) {}
     location.href = "login.html";
   }
