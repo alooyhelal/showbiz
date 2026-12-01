@@ -156,7 +156,7 @@
   const pwChecks = (p) => [/[A-Z]/.test(p), /\d/.test(p), /[a-z]/.test(p), /[^A-Za-z0-9]/.test(p)];
   const pwStrong = (p) => p.length >= 8 && pwChecks(p).every(Boolean);
   const cool = { email: 0, sms: 0 };   // نهاية عداد إعادة الإرسال (ميلي ثانية)
-  const COOL_MS = 90000;               // دقيقة ونصف
+  const COOL_MS = 180000;              // ثلاث دقايق
 
   const S = {
     sEmail:"", sCodeSent:false, sVerified:false, sLoading:false, sMsg:null,
