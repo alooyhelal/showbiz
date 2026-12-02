@@ -62,7 +62,7 @@
 
   var CSS =
     ".sba-ov{position:fixed;inset:0;background:rgba(5,10,20,.72);display:flex;align-items:center;justify-content:center;z-index:9999;padding:16px;}" +
-    ".sba-card{position:relative;width:100%;max-width:400px;height:min(680px,92vh);display:flex;flex-direction:column;background:#162033;border:1px solid #2c3b5a;border-radius:22px;padding:22px 20px 16px;color:#eef2f7;font-family:system-ui,-apple-system,'Segoe UI',Tahoma,sans-serif;box-shadow:0 20px 50px rgba(0,0,0,.45);}" +
+    ".sba-card{position:relative;width:100%;max-width:400px;max-height:92vh;display:flex;flex-direction:column;background:#162033;border:1px solid #2c3b5a;border-radius:22px;padding:26px 22px 24px;color:#eef2f7;font-family:system-ui,-apple-system,'Segoe UI',Tahoma,sans-serif;box-shadow:0 20px 50px rgba(0,0,0,.45);}" +
     ".sba-body{flex:1;min-height:0;overflow-y:auto;padding:4px 2px 8px;}" +
     ".sba-foot{flex:none;border-top:1px solid #2c3b5a;padding-top:12px;text-align:center;font-size:14px;color:#9aa7bd;}" +
     ".sba-x{position:absolute;top:12px;inset-inline-end:12px;width:36px;height:36px;border:0;border-radius:10px;background:transparent;color:#9aa7bd;font-size:24px;line-height:1;cursor:pointer;z-index:1;}" +
@@ -492,7 +492,7 @@
     S.msg = ""; S.busy = true; render();
     try { localStorage.setItem(GKEY, "1"); } catch (e) {}
     try {
-      var r = await opts.sb.auth.signInWithOAuth({ provider: "google", options: { redirectTo: location.href } });
+      var r = await opts.sb.auth.signInWithOAuth({ provider: "google", options: { redirectTo: location.href, queryParams: { prompt: "select_account" } } });
       if (r.error) { clearFlag(); return fail(r.error); }
     } catch (e) { clearFlag(); fail(e); }
   }
