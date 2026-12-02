@@ -15,7 +15,13 @@
     if (code === "AE") return ar ? "درهم إماراتي" : LOGO.AE;
     return ar ? c.sym.ar : c.sym.en;
   }
+  // التفضيلات: بالعربي السعودية والعمانية: شعار · الرمز، والإماراتية: د.إ · شعار، والباقي: الرمز · ISO
   function label(code, c, lang) {
+    if (lang !== "en") {
+      if (code === "SA" || code === "OM") return LOGO[code] + " · " + c.iso;
+      if (code === "AE") return c.sym.ar + " · " + LOGO.AE;
+      return c.sym.ar === c.iso ? c.iso : c.sym.ar + " · " + c.iso;
+    }
     var s = sym(code, c, lang);
     return ALONE[code] || s === c.iso ? s : s + " · " + c.iso;
   }
