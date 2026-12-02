@@ -193,8 +193,11 @@
 
   $("loginBtn").addEventListener("click", doLogin);
   $("googleBtn").addEventListener("click", async () => {
+    if (window.ShowbizAuth) {
+      ShowbizAuth.startGoogle({ sb, lang, onDone: () => location.replace(ShowbizCore.nextUrl()) });
+      return;
+    }
     try {
-      try { localStorage.setItem("sba_google_flow", "1"); } catch (e) {}
       const { error } = await sb.auth.signInWithOAuth({ provider: "google", options: { redirectTo: new URL("login.html", location.href).href, queryParams: { prompt: "select_account" } } });
       if (error) setNotice(errMsg(error));
     } catch (e) { setNotice(errMsg(e)); }

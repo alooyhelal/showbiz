@@ -25,7 +25,8 @@
       close: "إغلاق", emailBad: "البريد الإلكتروني غير صحيح", passReq: "اكتب كلمة المرور",
       loginFail: "البريد أو كلمة المرور غير صحيحة", rate: "محاولات كثيرة، انتظر قليلاً",
       generic: "صار خطأ، حاول مرة ثانية", codeWrong: "الرمز غير صحيح أو منتهي",
-      cancelAsk: "هل تبي تلغي إنشاء الحساب؟ ما راح يتسجل شي.", cancelYes: "نعم، ألغِ", cancelNo: "لا، أكمل"
+      cancelAsk: "هل تبي تلغي إنشاء الحساب؟ ما راح يتسجل شي.", cancelYes: "نعم، ألغِ", cancelNo: "لا، أكمل",
+      googleClosed: "أغلقت نافذة Google، حاول مرة ثانية"
     },
     en: {
       welcome: "Welcome to Showbiz", signin: "Sign in", signup: "Create account",
@@ -47,7 +48,8 @@
       close: "Close", emailBad: "Invalid email address", passReq: "Enter your password",
       loginFail: "Invalid email or password", rate: "Too many attempts, please wait",
       generic: "Something went wrong, try again", codeWrong: "Wrong or expired code",
-      cancelAsk: "Cancel account creation? Nothing will be saved.", cancelYes: "Yes, cancel", cancelNo: "No, continue"
+      cancelAsk: "Cancel account creation? Nothing will be saved.", cancelYes: "Yes, cancel", cancelNo: "No, continue",
+      googleClosed: "The Google window was closed, try again"
     }
   };
   var DIAL = [
@@ -487,14 +489,67 @@
   }
 
   // ===== Google =====
-  // قبل التحويل لـ Google نحفظ علامة، وبعد الرجوع الصفحة تستدعي resume فتكمل الخطوات الباقية
+  // يفتح Google في نافذة منفصلة، فصفحة الموقع ما تتحول، وزر الرجوع ما يمر على اختيار الحساب
   async function googleSignIn() {
     S.msg = ""; S.busy = true; render();
     try { localStorage.setItem(GKEY, "1"); } catch (e) {}
+    var w = null;
+    try { w = window.open("", "sba_google", "width=480,height=680"); } catch (e) { w = null; }
+    if (!w) return googleRedirect(); // المتصفح منع النافذة: نرجع للتحويل العادي
+    try {
+      var r = await opts.sb.auth.signInWithOAuth({ provider: "google", options: { redirectTo: location.href, skipBrowserRedirect: true, queryParams: { prompt: "select_account" } } });
+      if (r.error || !r.data || !r.data.url) { try { w.close(); } catch (e) {} clearFlag(); return fail(r.error || {}); }
+      w.location.href = r.data.url;
+      waitForGoogle(w, 0);
+    } catch (e) { try { w.close(); } catch (x) {} clearFlag(); fail(e); }
+  }
+
+  async function googleRedirect() {
     try {
       var r = await opts.sb.auth.signInWithOAuth({ provider: "google", options: { redirectTo: location.href, queryParams: { prompt: "select_account" } } });
       if (r.error) { clearFlag(); return fail(r.error); }
     } catch (e) { clearFlag(); fail(e); }
+  }
+
+  // ينتظر الجلسة من نافذة Google. إذا وصلت نكمل داخل النافذة الرئيسية
+  function waitForGoogle(w, n) {
+    setTimeout(async function () {
+      if (!card || !S) return; // النافذة انقفلت
+      try {
+        var s = await opts.sb.auth.getSession();
+        var u = s && s.data && s.data.session ? s.data.session.user : null;
+        if (u) { try { w.close(); } catch (e) {} return afterGoogle(u); }
+      } catch (e) {}
+      if (w.closed || n > 300) {
+        clearFlag();
+        if (S) { S.busy = false; S.msg = t.googleClosed; S.msgOk = false; render(); }
+        return;
+      }
+      waitForGoogle(w, n + 1);
+    }, 1000);
+  }
+
+  // بعد دخول Google: إذا الحساب مكتمل نخلص، وإذا لا نفتح الخطوات الباقية (الجوال، الاسم، إنشاء الحساب)
+  async function afterGoogle(u) {
+    if (!card || !S) return;
+    try {
+      var c = await opts.sb.from("customers").select("id").eq("id", u.id).maybeSingle();
+      if (c.error) { clearFlag(); S.busy = false; S.msg = t.generic; S.msgOk = false; return render(); }
+      if (c.data) {
+        clearFlag();
+        try { if (window.ShowbizCore && ShowbizCore.markLogin) ShowbizCore.markLogin(); } catch (e) {}
+        return finish();
+      }
+      var md = u.user_metadata || {};
+      var full = String(md.full_name || md.name || "").trim().split(/\s+/);
+      S.busy = false; S.msg = ""; S.msgOk = false;
+      S.mode = "signup"; S.google = true; S.emailVerified = true;
+      S.email = u.email || "";
+      S.first = md.given_name || full[0] || "";
+      S.last = md.family_name || full.slice(1).join(" ") || "";
+      S.err = {};
+      render();
+    } catch (e) { clearFlag(); }
   }
 
   // ===== الإغلاق والإلغاء =====
@@ -637,36 +692,32 @@
     render();
   }
 
-  // بعد الرجوع من Google: إذا الحساب ما اكتمل (ما له صف في customers) نفتح الخطوات الباقية
+  // يُستدعى عند تحميل الصفحة. داخل نافذة Google تقفل نفسها بعد ما تحفظ الجلسة،
+  // وفي النافذة الرئيسية (لو رجعت بالتحويل العادي) تكمل الخطوات الباقية
   async function resume(o) {
+    if (!o || !o.sb) return;
+    if (window.name === "sba_google") {
+      try { await o.sb.auth.getSession(); } catch (e) {}
+      try { window.close(); } catch (e) {}
+      return;
+    }
     var on = false;
     try { on = localStorage.getItem(GKEY) === "1"; } catch (e) {}
-    if (!on || !o || !o.sb) return;
-    var sbc = o.sb;
+    if (!on) return;
     try {
-      var s = await sbc.auth.getSession();
+      var s = await o.sb.auth.getSession();
       var u = s && s.data && s.data.session ? s.data.session.user : null;
       if (!u) return clearFlag();
-      var c = await sbc.from("customers").select("id").eq("id", u.id).maybeSingle();
-      if (c.error) return clearFlag();
-      if (c.data) {
-        clearFlag();
-        try { if (window.ShowbizCore && ShowbizCore.markLogin) ShowbizCore.markLogin(); } catch (e) {}
-        if (typeof o.onDone === "function") o.onDone();
-        return;
-      }
       mount(o);
-      var md = u.user_metadata || {};
-      var full = String(md.full_name || md.name || "").trim().split(/\s+/);
-      S.mode = "signup";
-      S.google = true;
-      S.email = u.email || "";
-      S.emailVerified = true;
-      S.first = md.given_name || full[0] || "";
-      S.last = md.family_name || full.slice(1).join(" ") || "";
-      render();
+      await afterGoogle(u);
     } catch (e) { clearFlag(); }
   }
 
-  window.ShowbizAuth = { open: open, close: close, resume: resume };
+  // يبدأ تسجيل الدخول بجوجل من أي صفحة، ويفتح الخطوات الباقية داخل النافذة
+  function startGoogle(o) {
+    mount(o);
+    googleSignIn();
+  }
+
+  window.ShowbizAuth = { open: open, close: close, resume: resume, startGoogle: startGoogle };
 })();
