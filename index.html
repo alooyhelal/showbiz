@@ -434,6 +434,8 @@
   const RESET_TAG = "showbiz-reset-v28";
 
   const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+  // بعد الرجوع من Google: إذا الحساب ناقص خطوات، النافذة تكملها
+  setTimeout(() => { if (window.ShowbizAuth) ShowbizAuth.resume({ sb, lang: state.lang, onDone: () => location.reload() }); }, 0);
 
   const COUNTRIES = {
     BH: { iso:"BHD", flag:"🇧🇭", dial:"+973", name:{ar:"البحرين", en:"Bahrain"}, sym:{ar:"د.ب", en:"BD"}, dec:3, rate:0.377, base:2.2, free:20 },
