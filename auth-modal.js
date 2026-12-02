@@ -495,13 +495,13 @@
     try { localStorage.setItem(GKEY, "1"); } catch (e) {}
     var w = null;
     try { w = window.open("", "sba_google", "width=480,height=680"); } catch (e) { w = null; }
-    if (!w) return googleRedirect(); // المتصفح منع النافذة: نرجع للتحويل العادي
+    if (!w) { console.warn("[ShowbizAuth] popup blocked, using redirect"); return googleRedirect(); }
     try {
       var r = await opts.sb.auth.signInWithOAuth({ provider: "google", options: { redirectTo: location.href, skipBrowserRedirect: true, queryParams: { prompt: "select_account" } } });
-      if (r.error || !r.data || !r.data.url) { try { w.close(); } catch (e) {} clearFlag(); return fail(r.error || {}); }
+      if (r.error || !r.data || !r.data.url) { console.error("[ShowbizAuth] oauth start failed", r.error && r.error.message); try { w.close(); } catch (e) {} clearFlag(); return fail(r.error || {}); }
       w.location.href = r.data.url;
       waitForGoogle(w, 0);
-    } catch (e) { try { w.close(); } catch (x) {} clearFlag(); fail(e); }
+    } catch (e) { console.error("[ShowbizAuth] oauth exception", e && e.message); try { w.close(); } catch (x) {} clearFlag(); fail(e); }
   }
 
   async function googleRedirect() {
@@ -518,9 +518,10 @@
       try {
         var s = await opts.sb.auth.getSession();
         var u = s && s.data && s.data.session ? s.data.session.user : null;
-        if (u) { try { w.close(); } catch (e) {} return afterGoogle(u); }
-      } catch (e) {}
+        if (u) { console.info("[ShowbizAuth] session received from google window"); try { w.close(); } catch (e) {} return afterGoogle(u); }
+      } catch (e) { console.error("[ShowbizAuth] getSession failed", e && e.message); }
       if (w.closed || n > 300) {
+        console.warn("[ShowbizAuth] google window closed without a session");
         clearFlag();
         if (S) { S.busy = false; S.msg = t.googleClosed; S.msgOk = false; render(); }
         return;
@@ -539,6 +540,7 @@
   async function afterGoogle(u) {
     if (!card || !S) return;
     if (accountComplete(u)) {
+      console.info("[ShowbizAuth] complete account, signing in");
       clearFlag();
       try { if (window.ShowbizCore && ShowbizCore.markLogin) ShowbizCore.markLogin(); } catch (e) {}
       return finish();
@@ -556,6 +558,7 @@
     S.last = md.last_name || md.family_name || full.slice(1).join(" ") || "";
     S.namesSaved = !!(md.first_name && md.last_name);
     S.err = {};
+    console.info("[ShowbizAuth] incomplete account, opening steps at", S.phoneVerified ? "name" : "phone");
     render();
   }
 
@@ -712,12 +715,13 @@
     try {
       var s = await o.sb.auth.getSession();
       var u = s && s.data && s.data.session ? s.data.session.user : null;
+      console.info("[ShowbizAuth] page load: session", !!u);
       if (!u) return;
       // حساب ما كمل بياناته: نفتح الخطوات الباقية
       if (accountComplete(u)) return;
       mount(o);
       await afterGoogle(u);
-    } catch (e) {}
+    } catch (e) { console.error("[ShowbizAuth] resume failed", e && e.message); }
   }
 
   // يبدأ تسجيل الدخول بجوجل من أي صفحة، ويفتح الخطوات الباقية داخل النافذة
