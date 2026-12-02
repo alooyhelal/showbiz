@@ -713,5 +713,11 @@
     } catch (e) { clearFlag(); }
   }
 
-  window.ShowbizAuth = { open: open, close: close, resume: resume };
+  // يبدأ تسجيل الدخول بجوجل من أي صفحة، ويفتح الخطوات الباقية داخل النافذة
+  function startGoogle(o) {
+    mount(o);
+    googleSignIn();
+  }
+
+  window.ShowbizAuth = { open: open, close: close, resume: resume, startGoogle: startGoogle };
 })();
