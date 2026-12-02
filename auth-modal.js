@@ -234,7 +234,7 @@
   function step2() {
     if (!S.emailVerified) return lockHead(2, t.step2);
     if (S.phoneVerified) return doneBlock(2, t.phoneLabel, S.phone, "change-phone");
-    var opt = DIAL.filter(function (d) { return d.phone !== false; }).map(function (d) { return '<option value="' + d.c + '"' + (d.c === S.dial ? " selected" : "") + '>' + (S.lang === "en" ? d.en : d.ar) + ' ' + d.c + '</option>'; }).join("");
+    var opt = DIAL.filter(function (d) { return d.phone !== false; }).map(function (d) { return '<option value="' + d.c + '"' + (d.c === S.dial ? " selected" : "") + '>' + d.c + '</option>'; }).join("");
     var h = activeHead(2, t.step2) + '<div class="sba-step">' +
       '<label>' + t.phoneLabel + '</label>' +
       '<div class="sba-phone"><select id="sbaDial" dir="ltr"' + (S.phoneSent ? " disabled" : "") + '>' + opt + '</select>' +
