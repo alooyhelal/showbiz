@@ -554,7 +554,7 @@
   // ===== مساعدات =====
   const t = (k) => T[state.lang][k];
   const esc = (s) => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-  const flagImg = (code) => (COUNTRIES[code] ? COUNTRIES[code].flag : "");
+  const flagImg = (code) => (window.ShowbizFlags ? ShowbizFlags.img(code, "flagimg") : "");
   const localPrice = (usd) => state.cur === "USD" ? usd : usd * COUNTRIES[state.country].rate;
   const isLoggedIn = () => !!me || sessionHint();
 
@@ -1227,10 +1227,11 @@
       Object.entries(COUNTRIES).forEach(([code, c]) => {
         const o = document.createElement("option");
         o.value = code;
-        o.textContent = `${c.flag} ${c.name[state.lang]}`;
+        o.textContent = c.name[state.lang];
         sel.appendChild(o);
       });
       sel.value = state.country;
+      if (window.ShowbizFlags) ShowbizFlags.attach(sel);
     });
   }
   function renderGate() {

@@ -56,8 +56,7 @@
     { c: "+973", ar: "البحرين", en: "Bahrain" }, { c: "+966", ar: "السعودية", en: "Saudi Arabia" },
     { c: "+971", ar: "الإمارات", en: "UAE" }, { c: "+965", ar: "الكويت", en: "Kuwait" },
     { c: "+974", ar: "قطر", en: "Qatar" }, { c: "+968", ar: "عُمان", en: "Oman" },
-    { c: "+962", ar: "الأردن", en: "Jordan" }, { c: "+20", ar: "مصر", en: "Egypt" },
-    { c: "+1", ar: "أمريكا", en: "USA" }, { c: "+44", ar: "بريطانيا", en: "UK" }
+    { c: "+1", ar: "أمريكا", en: "USA", phone: false }
   ];
   var REQUIRE_PHONE = true;
   var COOL_MS = 180000;
@@ -76,10 +75,8 @@
     ".sba-card input:disabled,.sba-card select:disabled{opacity:.6;}" +
     ".sba-card input.bad{border-color:#ffb4bf;}" +
     ".sba-pw{position:relative;}" +
-    ".sba-pw input{padding-right:46px;padding-left:14px;}" +
+    ".sba-pw input{padding:13px 46px;}" +
     ".sba-eye{position:absolute;top:0;bottom:0;right:0;width:46px;border:0;background:transparent;color:#9aa7bd;cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0;}" +
-    ".sba-ov[dir=rtl] .sba-pw input{padding-right:14px;padding-left:46px;}" +
-    ".sba-ov[dir=rtl] .sba-eye{right:auto;left:0;}" +
     ".sba-ferr{color:#ffb4bf;font-size:13px;margin-top:6px;}" +
     ".sba-msg{margin-top:14px;font-size:14px;border-radius:10px;padding:9px 10px;background:#3b1620;border:1px solid #7a2b3b;color:#ffb4bf;text-align:center;line-height:1.6;}" +
     ".sba-ok{background:#143323;border-color:#2b6b4a;color:#b8f2d0;}" +
@@ -237,7 +234,7 @@
   function step2() {
     if (!S.emailVerified) return lockHead(2, t.step2);
     if (S.phoneVerified) return doneBlock(2, t.phoneLabel, S.phone, "change-phone");
-    var opt = DIAL.map(function (d) { return '<option value="' + d.c + '"' + (d.c === S.dial ? " selected" : "") + '>' + (S.lang === "en" ? d.en : d.ar) + ' ' + d.c + '</option>'; }).join("");
+    var opt = DIAL.filter(function (d) { return d.phone !== false; }).map(function (d) { return '<option value="' + d.c + '"' + (d.c === S.dial ? " selected" : "") + '>' + (S.lang === "en" ? d.en : d.ar) + ' ' + d.c + '</option>'; }).join("");
     var h = activeHead(2, t.step2) + '<div class="sba-step">' +
       '<label>' + t.phoneLabel + '</label>' +
       '<div class="sba-phone"><select id="sbaDial" dir="ltr"' + (S.phoneSent ? " disabled" : "") + '>' + opt + '</select>' +
@@ -335,6 +332,7 @@
     card.innerHTML = '<button type="button" class="sba-x" data-act="close" aria-label="' + t.close + '">×</button>' +
       '<div class="sba-body">' + body + '</div>' + (foot ? '<div class="sba-foot">' + foot + '</div>' : "");
     if (S.mode === "signup" && !S.confirmCancel) paintPw();
+    if (window.ShowbizFlags && !S.confirmCancel) { var ds = card.querySelector("#sbaDial"); if (ds) ShowbizFlags.attach(ds); }
     if (S.focus) { focusBox(S.focus, 0); S.focus = null; }
   }
 
@@ -380,8 +378,13 @@
 
   async function changeEmail() {
     S.busy = true; render();
-    try { await opts.sb.auth.signOut(); } catch (e) {}
+    await signOutQuick();
     S.busy = false; resetSignup(); S.err = {}; S.msg = ""; render();
+  }
+  // تسجيل الخروج بحد أقصى ثلاث ثوان، حتى ما تتعلق النافذة لو الشبكة بطيئة
+  function signOutQuick() {
+    if (!opts || !opts.sb) return Promise.resolve();
+    return Promise.race([opts.sb.auth.signOut().catch(function () {}), new Promise(function (r) { setTimeout(r, 3000); })]);
   }
 
   // ===== الجوال =====
@@ -573,10 +576,14 @@
   }
   async function cancelYes() {
     var next = S.afterCancel;
-    try { await opts.sb.auth.signOut(); } catch (e) {}
+    S.busy = true; render();
+    await signOutQuick();
     clearFlag();
+    S.busy = false;
     if (next === "signin") return setMode("signin");
     close();
+    // نرجع الصفحة لحالتها بعد الخروج
+    try { location.reload(); } catch (e) {}
   }
 
   function finish() {
