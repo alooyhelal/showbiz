@@ -529,27 +529,34 @@
     }, 1000);
   }
 
-  // بعد دخول Google: إذا الحساب مكتمل نخلص، وإذا لا نفتح الخطوات الباقية (الجوال، الاسم، إنشاء الحساب)
+  // الحساب مكتمل إذا عنده رقم جوال مؤكد واسم أول وأخير محفوظين في بيانات الحساب نفسه
+  function accountComplete(u) {
+    var md = u.user_metadata || {};
+    return !!(u.phone && md.first_name && md.last_name);
+  }
+
+  // بعد دخول Google أو بعد تحميل الصفحة: إذا الحساب مكتمل نخلص، وإذا لا نفتح الخطوات الباقية من المكان اللي وقفت عنده
   async function afterGoogle(u) {
     if (!card || !S) return;
-    try {
-      var c = await opts.sb.from("customers").select("id").eq("id", u.id).maybeSingle();
-      if (c.error) { clearFlag(); S.busy = false; S.msg = t.generic; S.msgOk = false; return render(); }
-      if (c.data) {
-        clearFlag();
-        try { if (window.ShowbizCore && ShowbizCore.markLogin) ShowbizCore.markLogin(); } catch (e) {}
-        return finish();
-      }
-      var md = u.user_metadata || {};
-      var full = String(md.full_name || md.name || "").trim().split(/\s+/);
-      S.busy = false; S.msg = ""; S.msgOk = false;
-      S.mode = "signup"; S.google = !!(u.app_metadata && u.app_metadata.provider === "google"); S.emailVerified = true;
-      S.email = u.email || "";
-      S.first = md.given_name || full[0] || "";
-      S.last = md.family_name || full.slice(1).join(" ") || "";
-      S.err = {};
-      render();
-    } catch (e) { clearFlag(); }
+    if (accountComplete(u)) {
+      clearFlag();
+      try { if (window.ShowbizCore && ShowbizCore.markLogin) ShowbizCore.markLogin(); } catch (e) {}
+      return finish();
+    }
+    var md = u.user_metadata || {};
+    var full = String(md.full_name || md.name || "").trim().split(/\s+/);
+    S.busy = false; S.msg = ""; S.msgOk = false;
+    S.mode = "signup";
+    S.google = !!(u.app_metadata && u.app_metadata.provider === "google");
+    S.emailVerified = true;
+    S.email = u.email || "";
+    S.phoneVerified = !!u.phone;
+    S.phone = u.phone ? "+" + String(u.phone).replace(/^\+/, "") : "";
+    S.first = md.first_name || md.given_name || full[0] || "";
+    S.last = md.last_name || md.family_name || full.slice(1).join(" ") || "";
+    S.namesSaved = !!(md.first_name && md.last_name);
+    S.err = {};
+    render();
   }
 
   // ===== الإغلاق والإلغاء =====
@@ -706,9 +713,8 @@
       var s = await o.sb.auth.getSession();
       var u = s && s.data && s.data.session ? s.data.session.user : null;
       if (!u) return;
-      // جلسة بدون صف في customers = حساب ما كمل بياناته: نفتح الخطوات الباقية
-      var c = await o.sb.from("customers").select("id").eq("id", u.id).maybeSingle();
-      if (c.error || c.data) return;
+      // حساب ما كمل بياناته: نفتح الخطوات الباقية
+      if (accountComplete(u)) return;
       mount(o);
       await afterGoogle(u);
     } catch (e) {}
