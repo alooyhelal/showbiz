@@ -629,3 +629,7 @@
     setFieldErr: setFieldErr, clearFieldErrs: clearFieldErrs, focusFirstErr: focusFirstErr, scrollHint: scrollHint
   };
 })();
+
+// الرجوع بزر المتصفح يعرض الصفحة من الذاكرة (بدون تحميل)، فتكتب اللغة القديمة من جديد.
+// نعيد التحميل لما تكون الصفحة مستعادة من الذاكرة، عشان تقرأ اللغة الحالية من التخزين.
+window.addEventListener("pageshow", function (e) { if (e.persisted) location.reload(); });
