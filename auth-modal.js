@@ -1,19 +1,26 @@
-/* نافذة الدخول والتسجيل فوق الصفحة الحالية (بدون صفحة مستقلة).
-   الاستخدام: ShowbizAuth.open({ sb, lang: "ar" | "en", onDone: function () {} })
+/* نافذة الدخول والتسجيل فوق الصفحة الحالية.
+   ShowbizAuth.open({ sb, lang, onDone })    يفتح النافذة
+   ShowbizAuth.resume({ sb, lang, onDone })  يكمل خطوات التسجيل بعد الرجوع من Google (تستدعيها الصفحة عند التحميل)
    sb = عميل Supabase الموجود في الصفحة. */
 (function () {
+  var GKEY = "sba_google_flow";
   var T = {
     ar: {
-      signin: "تسجيل الدخول", signup: "إنشاء حساب", forgot: "استعادة كلمة المرور",
+      welcome: "أهلاً بك في شوبيز", signin: "تسجيل الدخول", signup: "إنشاء حساب",
+      emailSignup: "إنشاء حساب عبر البريد الإلكتروني", forgot: "استعادة كلمة المرور",
       email: "البريد الإلكتروني", pass: "كلمة المرور", pass2: "تأكيد كلمة المرور",
       back: "رجوع", submit: "دخول", create: "إنشاء الحساب", sendCode: "إرسال رمز التحقق",
       verify: "تحقق", sendReset: "إرسال رابط الاستعادة", loading: "جاري التنفيذ...",
       or: "أو تابع باستخدام", google: "المتابعة بحساب Google", forgotLink: "نسيت كلمة المرور؟",
-      noAcc: "ما عندك حساب؟", signupNow: "سجّل الآن", haveAcc: "عندك حساب؟", signinNow: "سجّل دخول",
-      sentTo: "تم إرسال الرمز إلى:", change: "تغيير", resend: "إعادة إرسال الرمز",
-      phoneLabel: "رقم الجوال", phoneBad: "اكتب رقم جوال صحيح", enterCode: "اكتب الرمز المكون من 6 أرقام",
-      firstName: "الاسم الأول", lastName: "اسم العائلة", namesReq: "هذا الحقل مطلوب",
-      passWeak: "٨ أحرف على الأقل، مع حرف كبير وصغير ورقم ورمز", passMismatch: "كلمتا المرور غير متطابقتين",
+      noAccFoot: "ما عندك حساب؟", haveAccFoot: "عندك حساب؟", signupNow: "سجّل الآن", signinNow: "سجّل الدخول",
+      sentTo: "تم إرسال الرمز إلى:", change: "تغيير", resend: "إعادة إرسال الرمز", verifiedTxt: "تم التحقق",
+      step1: "البريد الإلكتروني", step2: "رقم الجوال", step3: "معلومات الحساب", step4: "كلمة المرور",
+      lockedHint: "يفتح بعد الخطوة السابقة", googleNoPass: "ما تحتاج كلمة مرور، لأن الدخول يتم عن طريق Google.",
+      next: "التالي", phoneLabel: "رقم الجوال", phoneBad: "اكتب رقم جوال صحيح",
+      enterCode: "اكتب الرمز المكون من 6 أرقام", firstName: "الاسم الأول", lastName: "اسم العائلة",
+      namesReq: "هذا الحقل مطلوب", passWeak: "كلمة المرور لازم تكون قوية حسب الشروط",
+      passMismatch: "كلمتا المرور غير متطابقتين", pwRules: ["٨ أحرف", "حرف كبير", "حرف صغير", "رقم", "رمز"],
+      pwStrength: "قوة كلمة المرور", pwWeak: "ضعيفة", pwMid: "متوسطة", pwStrong: "قوية",
       forgotSent: "أرسلنا رابط الاستعادة إلى بريدك. افتح الرسالة واتبع الرابط.", notRegistered: "هذا البريد غير مسجّل.",
       close: "إغلاق", emailBad: "البريد الإلكتروني غير صحيح", passReq: "اكتب كلمة المرور",
       loginFail: "البريد أو كلمة المرور غير صحيحة", rate: "محاولات كثيرة، انتظر قليلاً",
@@ -21,16 +28,21 @@
       cancelAsk: "هل تبي تلغي إنشاء الحساب؟ ما راح يتسجل شي.", cancelYes: "نعم، ألغِ", cancelNo: "لا، أكمل"
     },
     en: {
-      signin: "Sign in", signup: "Create account", forgot: "Reset password",
+      welcome: "Welcome to Showbiz", signin: "Sign in", signup: "Create account",
+      emailSignup: "Create account with email", forgot: "Reset password",
       email: "Email", pass: "Password", pass2: "Confirm password",
       back: "Back", submit: "Sign in", create: "Create account", sendCode: "Send verification code",
       verify: "Verify", sendReset: "Send reset link", loading: "Please wait...",
       or: "Or continue with", google: "Continue with Google", forgotLink: "Forgot password?",
-      noAcc: "Don't have an account?", signupNow: "Sign up", haveAcc: "Already have an account?", signinNow: "Sign in",
-      sentTo: "Code sent to:", change: "Change", resend: "Resend code",
-      phoneLabel: "Mobile number", phoneBad: "Enter a valid mobile number", enterCode: "Enter the 6-digit code",
-      firstName: "First name", lastName: "Last name", namesReq: "Required",
-      passWeak: "8+ characters, with upper and lower case, a number and a symbol", passMismatch: "Passwords do not match",
+      noAccFoot: "Don't have an account?", haveAccFoot: "Already have an account?", signupNow: "Sign up", signinNow: "Sign in",
+      sentTo: "Code sent to:", change: "Change", resend: "Resend code", verifiedTxt: "Verified",
+      step1: "Email", step2: "Mobile number", step3: "Account details", step4: "Password",
+      lockedHint: "Opens after the previous step", googleNoPass: "No password needed, you sign in with Google.",
+      next: "Next", phoneLabel: "Mobile number", phoneBad: "Enter a valid mobile number",
+      enterCode: "Enter the 6-digit code", firstName: "First name", lastName: "Last name",
+      namesReq: "Required", passWeak: "Password must meet all the rules",
+      passMismatch: "Passwords do not match", pwRules: ["8+ chars", "Uppercase", "Lowercase", "Number", "Symbol"],
+      pwStrength: "Password strength", pwWeak: "Weak", pwMid: "Medium", pwStrong: "Strong",
       forgotSent: "We sent a reset link to your email. Open it and follow the link.", notRegistered: "This email is not registered.",
       close: "Close", emailBad: "Invalid email address", passReq: "Enter your password",
       loginFail: "Invalid email or password", rate: "Too many attempts, please wait",
@@ -50,14 +62,16 @@
 
   var CSS =
     ".sba-ov{position:fixed;inset:0;background:rgba(5,10,20,.72);display:flex;align-items:center;justify-content:center;z-index:9999;padding:16px;}" +
-    ".sba-card{position:relative;width:100%;max-width:400px;max-height:92vh;overflow:auto;background:#162033;border:1px solid #2c3b5a;border-radius:22px;padding:26px 22px 24px;color:#eef2f7;font-family:system-ui,-apple-system,'Segoe UI',Tahoma,sans-serif;box-shadow:0 20px 50px rgba(0,0,0,.45);}" +
-    ".sba-x{position:absolute;top:12px;inset-inline-end:12px;width:36px;height:36px;border:0;border-radius:10px;background:transparent;color:#9aa7bd;font-size:24px;line-height:1;cursor:pointer;}" +
+    ".sba-card{position:relative;width:100%;max-width:400px;height:min(680px,92vh);display:flex;flex-direction:column;background:#162033;border:1px solid #2c3b5a;border-radius:22px;padding:22px 20px 16px;color:#eef2f7;font-family:system-ui,-apple-system,'Segoe UI',Tahoma,sans-serif;box-shadow:0 20px 50px rgba(0,0,0,.45);}" +
+    ".sba-body{flex:1;min-height:0;overflow-y:auto;padding:4px 2px 8px;}" +
+    ".sba-foot{flex:none;border-top:1px solid #2c3b5a;padding-top:12px;text-align:center;font-size:14px;color:#9aa7bd;}" +
+    ".sba-x{position:absolute;top:12px;inset-inline-end:12px;width:36px;height:36px;border:0;border-radius:10px;background:transparent;color:#9aa7bd;font-size:24px;line-height:1;cursor:pointer;z-index:1;}" +
     ".sba-x:hover{background:#1d2a44;}" +
-    ".sba-card h2{margin:4px 0 16px;font-size:22px;}" +
+    ".sba-card h2{margin:8px 0 14px;font-size:22px;}" +
     ".sba-card label{display:block;font-size:13px;font-weight:600;color:#9aa7bd;margin:12px 0 6px;}" +
     ".sba-card input,.sba-card select{width:100%;padding:13px;border:1px solid #2c3b5a;border-radius:12px;background:#1d2a44;color:#eef2f7;font-size:15px;font-family:inherit;}" +
     ".sba-card input:focus,.sba-card select:focus{outline:2px solid #f59e4b;}" +
-    ".sba-card input:disabled{opacity:.6;}" +
+    ".sba-card input:disabled,.sba-card select:disabled{opacity:.6;}" +
     ".sba-card input.bad{border-color:#ffb4bf;}" +
     ".sba-pw{position:relative;}" +
     ".sba-pw input{padding-right:46px;padding-left:14px;}" +
@@ -65,46 +79,72 @@
     ".sba-ov[dir=rtl] .sba-pw input{padding-right:14px;padding-left:46px;}" +
     ".sba-ov[dir=rtl] .sba-eye{right:auto;left:0;}" +
     ".sba-ferr{color:#ffb4bf;font-size:13px;margin-top:6px;}" +
-    ".sba-msg{margin-top:12px;font-size:14px;border-radius:10px;padding:9px 10px;background:#3b1620;border:1px solid #7a2b3b;color:#ffb4bf;text-align:center;line-height:1.6;}" +
+    ".sba-msg{margin-top:14px;font-size:14px;border-radius:10px;padding:9px 10px;background:#3b1620;border:1px solid #7a2b3b;color:#ffb4bf;text-align:center;line-height:1.6;}" +
     ".sba-ok{background:#143323;border-color:#2b6b4a;color:#b8f2d0;}" +
     ".sba-link{display:inline-block;margin-top:10px;background:none;border:0;padding:4px 2px;color:#f59e4b;font-weight:700;font-size:14px;cursor:pointer;font-family:inherit;text-decoration:underline;text-underline-offset:3px;}" +
     ".sba-link:disabled{opacity:.5;cursor:default;text-decoration:none;}" +
     ".sba-row{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;}" +
     ".sba-btn{display:block;width:100%;margin-top:16px;padding:14px;border:0;border-radius:12px;background:#f59e4b;color:#111;font-size:15px;font-weight:700;cursor:pointer;font-family:inherit;}" +
     ".sba-btn:disabled{opacity:.6;cursor:wait;}" +
+    ".sba-btn.alt{background:#1d2a44;color:#eef2f7;border:1px solid #2c3b5a;}" +
     ".sba-div{display:flex;align-items:center;gap:12px;color:#9aa7bd;font-size:13px;margin:20px 0 14px;}" +
     ".sba-div::before,.sba-div::after{content:'';flex:1;height:1px;background:#2c3b5a;}" +
     ".sba-g{display:flex;align-items:center;justify-content:center;gap:12px;width:100%;padding:13px;background:#ffffff;color:#1f1f1f;border:1px solid #dadce0;border-radius:12px;font-size:15px;font-weight:700;cursor:pointer;font-family:inherit;}" +
     ".sba-g:hover{background:#f8f9fa;}" +
     ".sba-g:disabled{opacity:.6;cursor:wait;}" +
-    ".sba-switch{text-align:center;margin-top:18px;font-size:14px;color:#9aa7bd;}" +
     ".sba-codes{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;direction:ltr;margin-top:12px;}" +
     ".sba-codes input{text-align:center;font-size:20px;font-weight:700;padding:12px 0;}" +
     ".sba-phone{display:grid;grid-template-columns:130px 1fr;gap:8px;direction:ltr;}" +
     ".sba-sub{color:#9aa7bd;font-size:14px;line-height:1.7;margin:8px 0 0;}" +
-    ".sba-addr{direction:ltr;text-align:start;font-weight:700;}" +
-    ".sba-done{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:14px;padding:12px 14px;border:1px solid #2b6b4a;background:#143323;border-radius:12px;color:#b8f2d0;font-size:14px;}" +
-    ".sba-done span{direction:ltr;text-align:start;overflow-wrap:anywhere;}" +
-    ".sba-sec{margin-top:18px;padding-top:4px;border-top:1px solid #2c3b5a;}";
+    ".sba-addr{direction:ltr;unicode-bidi:isolate;font-weight:700;}" +
+    ".sba-step-h{display:flex;align-items:center;gap:10px;margin-top:22px;font-weight:700;font-size:15px;}" +
+    ".sba-lock{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;margin-top:22px;color:#6b7a94;font-weight:700;font-size:15px;}" +
+    ".sba-lock small{flex-basis:100%;padding-inline-start:36px;font-weight:400;font-size:12px;color:#6b7a94;}" +
+    ".sba-num{width:26px;height:26px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;background:#2c3b5a;color:#9aa7bd;font-size:13px;flex:none;}" +
+    ".sba-num.on{background:#f59e4b;color:#111;}" +
+    ".sba-step{padding-inline-start:36px;}" +
+    ".sba-done{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:22px;padding:12px 14px;border:1px solid #2b6b4a;background:#143323;border-radius:12px;color:#b8f2d0;font-size:14px;}" +
+    ".sba-done .sba-dv{direction:ltr;text-align:start;overflow-wrap:anywhere;font-weight:700;}" +
+    ".sba-pen{border:0;background:transparent;color:#b8f2d0;padding:6px;border-radius:8px;cursor:pointer;display:flex;flex:none;}" +
+    ".sba-pen:hover{background:#1d2a44;}" +
+    ".sba-pen:disabled{opacity:.5;cursor:default;}" +
+    ".sba-rules{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px;}" +
+    ".sba-chip{font-size:12px;padding:4px 9px;border-radius:999px;border:1px solid #2c3b5a;color:#9aa7bd;}" +
+    ".sba-chip.ok{border-color:#2b6b4a;background:#143323;color:#b8f2d0;}" +
+    ".sba-bar{height:6px;border-radius:99px;background:#2c3b5a;margin-top:10px;overflow:hidden;}" +
+    ".sba-bar i{display:block;height:100%;width:0;background:#ffb4bf;transition:width .2s,background .2s;}" +
+    ".sba-pwlbl{font-size:12px;color:#9aa7bd;margin-top:6px;min-height:16px;}" +
+    ".sba-na{color:#9aa7bd;font-size:14px;line-height:1.7;margin:10px 0 0;}";
 
-  var styleInjected = false;
-  function injectStyle() {
-    if (styleInjected) return;
-    styleInjected = true;
-    var s = document.createElement("style");
-    s.textContent = CSS;
-    document.head.appendChild(s);
-  }
-  function esc(s) { return String(s || "").replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
-  function isEmail(s) { return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(s || "").trim()); }
-  function digitsOnly(s) { return String(s || "").replace(/\D/g, ""); }
-  function pwChecks(p) { return [/[A-Z]/.test(p), /\d/.test(p), /[a-z]/.test(p), /[^A-Za-z0-9]/.test(p)]; }
-  function pwStrong(p) { return p.length >= 8 && pwChecks(p).every(Boolean); }
+  var PEN = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>';
   var EYE = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12z"/><circle cx="12" cy="12" r="3"/></svg>';
   var GOOGLE = '<svg width="20" height="20" viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.95 4 4 12.95 4 24s8.95 20 20 20 20-8.95 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 36 26.7 37 24 37c-5.2 0-9.6-3.3-11.3-7.9l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C41 35.6 44 30.2 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg>';
 
   var card = null, S = null, opts = null, t = null;
 
+  function freshState(lang) {
+    return { lang: lang, mode: "start", email: "", phone: "", phoneNum: "", dial: "+973",
+      first: "", last: "", p1: "", p2: "", google: false,
+      emailSent: false, emailVerified: false, phoneSent: false, phoneVerified: false, namesSaved: false,
+      cool: 0, busy: false, msg: "", msgOk: false, err: {}, confirmCancel: false, afterCancel: null, focus: null };
+  }
+  function resetSignup() {
+    S.google = false; S.emailSent = false; S.emailVerified = false; S.phoneSent = false; S.phoneVerified = false;
+    S.namesSaved = false; S.cool = 0; S.first = ""; S.last = ""; S.p1 = ""; S.p2 = "";
+  }
+
+  function esc(s) { return String(s || "").replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
+  function isEmail(s) { return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(s || "").trim()); }
+  function digitsOnly(s) { return String(s || "").replace(/\D/g, ""); }
+  function pwChecksAll(p) { return [p.length >= 8, /[A-Z]/.test(p), /[a-z]/.test(p), /\d/.test(p), /[^A-Za-z0-9]/.test(p)]; }
+  function pwStrong(p) { return pwChecksAll(p).every(Boolean); }
+  function injectStyle() {
+    if (document.getElementById("sbaStyle")) return;
+    var s = document.createElement("style");
+    s.id = "sbaStyle";
+    s.textContent = CSS;
+    document.head.appendChild(s);
+  }
   function errMsg(e) {
     var m = String((e && e.message) || e || "");
     if (/invalid login/i.test(m)) return t.loginFail;
@@ -124,12 +164,26 @@
   }
   function codeBoxes(p) {
     var boxes = "";
-    for (var i = 0; i < 6; i++) boxes += '<input class="obox" inputmode="numeric" autocomplete="one-time-code" data-otp="' + p + '" data-i="' + i + '" aria-label="' + (i + 1) + '">';
+    for (var i = 0; i < 6; i++) boxes += '<input inputmode="numeric" autocomplete="one-time-code" data-otp="' + p + '" data-i="' + i + '" aria-label="' + (i + 1) + '">';
     return '<div class="sba-codes">' + boxes + '</div>';
   }
-  function doneRow(label, value, what) {
-    return '<div class="sba-done"><div>' + label + ' ✓<br><span>' + esc(value) + '</span></div>' +
-      '<button type="button" class="sba-link" data-act="change-' + what + '"' + (S.busy ? " disabled" : "") + '>' + t.change + '</button></div>';
+  function activeHead(n, label) {
+    return '<div class="sba-step-h"><span class="sba-num on">' + n + '</span><span>' + label + '</span></div>';
+  }
+  function lockHead(n, label) {
+    return '<div class="sba-lock"><span class="sba-num">' + n + '</span><span>' + label + '</span><small>' + t.lockedHint + '</small></div>';
+  }
+  function doneBlock(n, label, value, act) {
+    var pen = act ? '<button type="button" class="sba-pen" data-act="' + act + '" aria-label="' + t.change + '" title="' + t.change + '"' + (S.busy ? " disabled" : "") + '>' + PEN + '</button>' : "";
+    return '<div class="sba-done"><div><b>' + n + '. ' + label + '</b> · ' + t.verifiedTxt + '<br><span class="sba-dv">' + esc(value) + '</span></div>' + pen + '</div>';
+  }
+
+  // ===== الشاشات =====
+  function viewStart() {
+    return '<h2>' + t.welcome + '</h2>' +
+      '<button type="button" class="sba-btn" data-act="start-signin">' + t.signin + '</button>' +
+      '<button type="button" class="sba-btn alt" data-act="start-signup">' + t.emailSignup + '</button>' +
+      googleBlock();
   }
 
   function viewSignin() {
@@ -140,119 +194,154 @@
         '<label for="sbaPass">' + t.pass + '</label>' +
         '<div class="sba-pw"><input id="sbaPass" class="' + bad("pass").trim() + '" type="password" dir="ltr" autocomplete="current-password" placeholder="••••••••">' + eyeBtn("sbaPass") + '</div>' + ferr("pass") +
         '<div><button type="button" class="sba-link" data-act="mode" data-m="forgot">' + t.forgotLink + '</button></div>' +
-        msgHTML() +
         '<button type="submit" class="sba-btn"' + (S.busy ? " disabled" : "") + '>' + (S.busy ? t.loading : t.submit) + '</button>' +
       '</form>' +
-      googleBlock() +
-      '<div class="sba-switch">' + t.noAcc + ' <button type="button" class="sba-link" data-act="mode" data-m="signup">' + t.signupNow + '</button></div>';
+      googleBlock();
   }
 
   function viewForgot() {
     return '<h2>' + t.forgot + '</h2>' +
-      (S.msgOk ? msgHTML() :
+      (S.msgOk ? "" :
         '<label for="sbaEmail">' + t.email + '</label>' +
         '<input id="sbaEmail" class="' + bad("email").trim() + '" type="email" dir="ltr" autocomplete="email" placeholder="name@example.com" value="' + esc(S.email) + '">' + ferr("email") +
-        msgHTML() +
-        '<button type="button" class="sba-btn" data-act="forgot-send"' + (S.busy ? " disabled" : "") + '>' + (S.busy ? t.loading : t.sendReset) + '</button>') +
-      '<div class="sba-switch"><button type="button" class="sba-link" data-act="mode" data-m="signin">' + t.back + '</button></div>';
+        '<button type="button" class="sba-btn" data-act="forgot-send"' + (S.busy ? " disabled" : "") + '>' + (S.busy ? t.loading : t.sendReset) + '</button>');
   }
 
-  // التسجيل: كل الأقسام تحت بعض. القسم يتقفل بعد التحقق ويفتح اللي بعده
-  function viewSignup() {
-    var h = '<div class="sba-row"><button type="button" class="sba-link" data-act="back-signin">' + t.back + '</button></div>' +
-      '<h2>' + t.signup + '</h2>';
-
-    // 1) الإيميل
-    if (S.emailVerified) {
-      h += doneRow(t.email, S.email, "email");
+  // الخطوات الأربع تظهر من البداية. كل خطوة تنفتح بعد اللي قبلها
+  function step1() {
+    if (S.emailVerified) return doneBlock(1, t.step1, S.email, S.google ? null : "change-email");
+    var h = activeHead(1, t.step1) +
+      '<div class="sba-step">' +
+      '<label for="sbaEmail">' + t.email + '</label>' +
+      '<input id="sbaEmail" class="' + bad("email").trim() + '" type="email" dir="ltr" autocomplete="email" placeholder="name@example.com" value="' + esc(S.email) + '"' + (S.emailSent ? " disabled" : "") + '>' + ferr("email");
+    if (S.emailSent) {
+      h += '<p class="sba-sub">' + t.sentTo + ' <span class="sba-addr">' + esc(S.email) + '</span></p>' + codeBoxes("email") + ferr("code") +
+        '<button type="button" class="sba-btn" data-act="verify-email"' + (S.busy ? " disabled" : "") + '>' + t.verify + '</button>' +
+        '<div class="sba-row" style="margin-top:6px"><button type="button" class="sba-link" data-act="resend-email"' + (cooldownLeft() ? " disabled" : "") + '>' + t.resend + (cooldownLeft() ? " (" + cooldownLeft() + "s)" : "") + '</button>' +
+        '<button type="button" class="sba-link" data-act="change-email">' + t.change + '</button></div>';
     } else {
-      h += '<label for="sbaEmail">' + t.email + '</label>' +
-        '<input id="sbaEmail" class="' + bad("email").trim() + '" type="email" dir="ltr" autocomplete="email" placeholder="name@example.com" value="' + esc(S.email) + '"' + (S.emailSent ? " disabled" : "") + '>' + ferr("email");
-      if (S.emailSent) {
-        var left = cooldownLeft();
-        h += '<p class="sba-sub">' + t.sentTo + ' <span class="sba-addr">' + esc(S.email) + '</span></p>' +
-          codeBoxes("email") + ferr("code");
-      }
-      h += msgHTML() +
-        (S.emailSent
-          ? '<button type="button" class="sba-btn" data-act="verify-email"' + (S.busy ? " disabled" : "") + '>' + t.verify + '</button>' +
-            '<div class="sba-row" style="margin-top:6px"><button type="button" class="sba-link" data-act="resend-email"' + (cooldownLeft() ? " disabled" : "") + '>' + t.resend + (cooldownLeft() ? " (" + cooldownLeft() + "s)" : "") + '</button>' +
-            '<button type="button" class="sba-link" data-act="change-email">' + t.change + '</button></div>'
-          : '<button type="button" class="sba-btn" data-act="send-email-code"' + (S.busy ? " disabled" : "") + '>' + (S.busy ? t.loading : t.sendCode) + '</button>');
+      h += '<button type="button" class="sba-btn" data-act="send-email-code"' + (S.busy ? " disabled" : "") + '>' + (S.busy ? t.loading : t.sendCode) + '</button>';
     }
-
-    // 2) الجوال
-    if (S.emailVerified && REQUIRE_PHONE) {
-      h += '<div class="sba-sec">';
-      if (S.phoneVerified) {
-        h += doneRow(t.phoneLabel, S.phone, "phone");
-      } else {
-        var opt = DIAL.map(function (d) { return '<option value="' + d.c + '"' + (d.c === S.dial ? " selected" : "") + '>' + (S.lang === "en" ? d.en : d.ar) + ' ' + d.c + '</option>'; }).join("");
-        h += '<label>' + t.phoneLabel + '</label>' +
-          '<div class="sba-phone"><select id="sbaDial" dir="ltr"' + (S.phoneSent ? " disabled" : "") + '>' + opt + '</select>' +
-          '<input id="sbaPhone" class="' + bad("phone").trim() + '" type="tel" dir="ltr" inputmode="numeric" placeholder="3xxxxxxx" value="' + esc(S.phoneNum) + '"' + (S.phoneSent ? " disabled" : "") + '></div>' + ferr("phone");
-        if (S.phoneSent) {
-          h += '<p class="sba-sub">' + t.sentTo + ' <span class="sba-addr">' + esc(S.phone) + '</span></p>' + codeBoxes("sms") + ferr("smsCode");
-        }
-        h += msgHTML() +
-          (S.phoneSent
-            ? '<button type="button" class="sba-btn" data-act="verify-phone"' + (S.busy ? " disabled" : "") + '>' + t.verify + '</button>' +
-              '<div class="sba-row" style="margin-top:6px"><button type="button" class="sba-link" data-act="resend-phone"' + (cooldownLeft() ? " disabled" : "") + '>' + t.resend + (cooldownLeft() ? " (" + cooldownLeft() + "s)" : "") + '</button>' +
-              '<button type="button" class="sba-link" data-act="change-phone">' + t.change + '</button></div>'
-            : '<button type="button" class="sba-btn" data-act="send-phone"' + (S.busy ? " disabled" : "") + '>' + (S.busy ? t.loading : t.sendCode) + '</button>');
-      }
-      h += '</div>';
-    }
-
-    // 3) الاسم وكلمة المرور (يفتح بعد الجوال، أو بعد الإيميل إذا الجوال غير مطلوب)
-    if (S.emailVerified && (S.phoneVerified || !REQUIRE_PHONE)) {
-      h += '<div class="sba-sec">' +
-        '<label for="sbaFirst">' + t.firstName + '</label><input id="sbaFirst" class="' + bad("first").trim() + '" autocomplete="given-name" value="' + esc(S.first) + '">' + ferr("first") +
-        '<label for="sbaLast">' + t.lastName + '</label><input id="sbaLast" class="' + bad("last").trim() + '" autocomplete="family-name" value="' + esc(S.last) + '">' + ferr("last") +
-        '<label for="sbaPass">' + t.pass + '</label><div class="sba-pw"><input id="sbaPass" class="' + bad("pass").trim() + '" type="password" dir="ltr" autocomplete="new-password" placeholder="••••••••">' + eyeBtn("sbaPass") + '</div>' + ferr("pass") +
-        '<label for="sbaPass2">' + t.pass2 + '</label><div class="sba-pw"><input id="sbaPass2" class="' + bad("pass2").trim() + '" type="password" dir="ltr" autocomplete="new-password" placeholder="••••••••">' + eyeBtn("sbaPass2") + '</div>' + ferr("pass2") +
-        msgHTML() +
-        '<button type="button" class="sba-btn" data-act="create"' + (S.busy ? " disabled" : "") + '>' + (S.busy ? t.loading : t.create) + '</button>' +
-        '</div>';
-    }
-
-    if (!S.emailSent && !S.emailVerified) {
-      h += googleBlock() +
-        '<div class="sba-switch">' + t.haveAcc + ' <button type="button" class="sba-link" data-act="mode" data-m="signin">' + t.signinNow + '</button></div>';
-    }
-    return h;
+    return h + '</div>';
   }
 
-  function progressed() { return S && S.mode === "signup" && (S.emailSent || S.emailVerified); }
+  function step2() {
+    if (!S.emailVerified) return lockHead(2, t.step2);
+    if (S.phoneVerified) return doneBlock(2, t.phoneLabel, S.phone, "change-phone");
+    var opt = DIAL.map(function (d) { return '<option value="' + d.c + '"' + (d.c === S.dial ? " selected" : "") + '>' + (S.lang === "en" ? d.en : d.ar) + ' ' + d.c + '</option>'; }).join("");
+    var h = activeHead(2, t.step2) + '<div class="sba-step">' +
+      '<label>' + t.phoneLabel + '</label>' +
+      '<div class="sba-phone"><select id="sbaDial" dir="ltr"' + (S.phoneSent ? " disabled" : "") + '>' + opt + '</select>' +
+      '<input id="sbaPhone" class="' + bad("phone").trim() + '" type="tel" dir="ltr" inputmode="numeric" placeholder="3xxxxxxx" value="' + esc(S.phoneNum) + '"' + (S.phoneSent ? " disabled" : "") + '></div>' + ferr("phone");
+    if (S.phoneSent) {
+      h += '<p class="sba-sub">' + t.sentTo + ' <span class="sba-addr">' + esc(S.phone) + '</span></p>' + codeBoxes("sms") + ferr("smsCode") +
+        '<button type="button" class="sba-btn" data-act="verify-phone"' + (S.busy ? " disabled" : "") + '>' + t.verify + '</button>' +
+        '<div class="sba-row" style="margin-top:6px"><button type="button" class="sba-link" data-act="resend-phone"' + (cooldownLeft() ? " disabled" : "") + '>' + t.resend + (cooldownLeft() ? " (" + cooldownLeft() + "s)" : "") + '</button>' +
+        '<button type="button" class="sba-link" data-act="change-phone">' + t.change + '</button></div>';
+    } else {
+      h += '<button type="button" class="sba-btn" data-act="send-phone"' + (S.busy ? " disabled" : "") + '>' + (S.busy ? t.loading : t.sendCode) + '</button>';
+    }
+    return h + '</div>';
+  }
+
+  function step3() {
+    if (!S.phoneVerified) return lockHead(3, t.step3);
+    if (S.namesSaved) return doneBlock(3, t.step3, (S.first + " " + S.last).trim(), "change-names");
+    return activeHead(3, t.step3) + '<div class="sba-step">' +
+      '<label for="sbaFirst">' + t.firstName + '</label>' +
+      '<input id="sbaFirst" data-f="first" class="' + bad("first").trim() + '" autocomplete="given-name" value="' + esc(S.first) + '">' + ferr("first") +
+      '<label for="sbaLast">' + t.lastName + '</label>' +
+      '<input id="sbaLast" data-f="last" class="' + bad("last").trim() + '" autocomplete="family-name" value="' + esc(S.last) + '">' + ferr("last") +
+      '<button type="button" class="sba-btn" data-act="save-names"' + (S.busy ? " disabled" : "") + '>' + t.next + '</button>' +
+      '</div>';
+  }
+
+  function chipsHTML(rs) {
+    return rs.map(function (ok, i) { return '<span class="sba-chip' + (ok ? " ok" : "") + '">' + t.pwRules[i] + '</span>'; }).join("");
+  }
+  function pwBlock() {
+    return '<label for="sbaPass">' + t.pass + '</label>' +
+      '<div class="sba-pw"><input id="sbaPass" data-f="p1" class="' + bad("pass").trim() + '" type="password" dir="ltr" autocomplete="new-password" placeholder="••••••••" value="' + esc(S.p1) + '">' + eyeBtn("sbaPass") + '</div>' + ferr("pass") +
+      '<div class="sba-rules" id="sbaRules">' + chipsHTML(pwChecksAll(S.p1)) + '</div>' +
+      '<div class="sba-bar"><i id="sbaBar"></i></div><div class="sba-pwlbl" id="sbaPwLbl"></div>' +
+      '<label for="sbaPass2">' + t.pass2 + '</label>' +
+      '<div class="sba-pw"><input id="sbaPass2" data-f="p2" class="' + bad("pass2").trim() + '" type="password" dir="ltr" autocomplete="new-password" placeholder="••••••••" value="' + esc(S.p2) + '">' + eyeBtn("sbaPass2") + '</div>' + ferr("pass2");
+  }
+  // يحدّث شريط القوة والشروط بدون إعادة رسم الحقول
+  function paintPw() {
+    if (!card) return;
+    var rs = pwChecksAll(S.p1 || "");
+    var n = rs.filter(Boolean).length;
+    var rules = card.querySelector("#sbaRules");
+    if (rules) rules.innerHTML = chipsHTML(rs);
+    var bar = card.querySelector("#sbaBar");
+    if (bar) { bar.style.width = (n * 20) + "%"; bar.style.background = n <= 2 ? "#ffb4bf" : (n <= 4 ? "#f5c25b" : "#5fd39a"); }
+    var lbl = card.querySelector("#sbaPwLbl");
+    if (lbl) lbl.textContent = S.p1 ? t.pwStrength + ": " + (n <= 2 ? t.pwWeak : (n <= 4 ? t.pwMid : t.pwStrong)) : "";
+  }
+
+  function step4() {
+    if (!S.namesSaved) return lockHead(4, t.step4);
+    if (S.google) {
+      return activeHead(4, t.step4) + '<div class="sba-step"><p class="sba-na">' + t.googleNoPass + '</p>' +
+        '<button type="button" class="sba-btn" data-act="create"' + (S.busy ? " disabled" : "") + '>' + (S.busy ? t.loading : t.create) + '</button></div>';
+    }
+    return activeHead(4, t.step4) + '<div class="sba-step">' + pwBlock() +
+      '<button type="button" class="sba-btn" data-act="create"' + (S.busy ? " disabled" : "") + '>' + (S.busy ? t.loading : t.create) + '</button></div>';
+  }
+
+  function viewSignup() {
+    return '<h2>' + t.signup + '</h2>' + step1() + step2() + step3() + step4();
+  }
+
+  function viewConfirm() {
+    return '<h2>' + t.signup + '</h2><div class="sba-msg">' + t.cancelAsk + '</div>' +
+      '<button type="button" class="sba-btn" data-act="cancel-yes">' + t.cancelYes + '</button>' +
+      '<button type="button" class="sba-btn alt" data-act="cancel-no">' + t.cancelNo + '</button>';
+  }
+
+  function progressed() { return !!S && S.mode === "signup" && (S.emailSent || S.emailVerified || S.google); }
 
   function render() {
-    var body;
+    if (!card || !S) return;
+    var body = "", foot = "";
     if (S.confirmCancel) {
-      body = '<h2>' + t.signup + '</h2><div class="sba-msg">' + t.cancelAsk + '</div>' +
-        '<button type="button" class="sba-btn" data-act="cancel-yes">' + t.cancelYes + '</button>' +
-        '<button type="button" class="sba-btn" style="background:#1d2a44;color:#eef2f7" data-act="cancel-no">' + t.cancelNo + '</button>';
-    } else if (S.mode === "signin") body = viewSignin();
-    else if (S.mode === "forgot") body = viewForgot();
-    else body = viewSignup();
-    card.innerHTML = '<button type="button" class="sba-x" data-act="close" aria-label="' + t.close + '">×</button>' + body;
+      body = viewConfirm();
+    } else if (S.mode === "start") {
+      body = viewStart();
+    } else if (S.mode === "signin") {
+      body = viewSignin();
+      foot = t.noAccFoot + ' <button type="button" class="sba-link" data-act="go-signup">' + t.signupNow + '</button>';
+    } else if (S.mode === "forgot") {
+      body = viewForgot();
+      foot = '<button type="button" class="sba-link" data-act="go-signin">' + t.back + '</button>';
+    } else {
+      body = viewSignup();
+      foot = t.haveAccFoot + ' <button type="button" class="sba-link" data-act="go-signin">' + t.signinNow + '</button>';
+    }
+    if (!S.confirmCancel) body += msgHTML();
+    card.innerHTML = '<button type="button" class="sba-x" data-act="close" aria-label="' + t.close + '">×</button>' +
+      '<div class="sba-body">' + body + '</div>' + (foot ? '<div class="sba-foot">' + foot + '</div>' : "");
+    if (S.mode === "signup" && !S.confirmCancel) paintPw();
     if (S.focus) { focusBox(S.focus, 0); S.focus = null; }
   }
 
   function focusBox(p, i) {
-    setTimeout(function () { var el = card.querySelector('[data-otp="' + p + '"][data-i="' + i + '"]'); if (el) el.focus(); }, 0);
+    setTimeout(function () { var el = card && card.querySelector('[data-otp="' + p + '"][data-i="' + i + '"]'); if (el) el.focus(); }, 0);
   }
   function getCode(p) { return Array.prototype.map.call(card.querySelectorAll('[data-otp="' + p + '"]'), function (x) { return x.value; }).join(""); }
   function clearCode(p) { card.querySelectorAll('[data-otp="' + p + '"]').forEach(function (x) { x.value = ""; }); }
+  function fail(e) { if (!S) return; S.busy = false; S.msg = errMsg(e); S.msgOk = false; render(); }
+  function fromInput(id) { var el = card && card.querySelector("#" + id); return el ? el.value : null; }
+  function clearFlag() { try { localStorage.removeItem(GKEY); } catch (e) {} }
+
   function setMode(m) {
-    S.mode = m; S.msg = ""; S.msgOk = false; S.err = {}; S.busy = false; S.confirmCancel = false;
-    if (m === "signup") {
-      S.emailSent = false; S.emailVerified = false; S.phoneSent = false; S.phoneVerified = false; S.cool = 0;
-    }
+    S.mode = m; S.msg = ""; S.msgOk = false; S.err = {}; S.busy = false; S.confirmCancel = false; S.afterCancel = null;
+    if (m === "signup") resetSignup();
     render();
   }
-  function fail(e) { S.busy = false; S.msg = errMsg(e); S.msgOk = false; render(); }
-  function fromInput(id) { var el = card.querySelector("#" + id); return el ? el.value : null; }
 
+  // ===== البريد =====
   async function sendEmailCode() {
     S.err = {};
     var v = fromInput("sbaEmail"); if (v !== null) S.email = v.trim();
@@ -280,10 +369,10 @@
   async function changeEmail() {
     S.busy = true; render();
     try { await opts.sb.auth.signOut(); } catch (e) {}
-    S.busy = false; S.emailSent = false; S.emailVerified = false; S.phoneSent = false; S.phoneVerified = false; S.cool = 0; S.err = {}; S.msg = "";
-    render();
+    S.busy = false; resetSignup(); S.err = {}; S.msg = ""; render();
   }
 
+  // ===== الجوال =====
   async function sendPhoneCode() {
     S.err = {};
     var v = fromInput("sbaPhone"); if (v !== null) S.phoneNum = digitsOnly(v);
@@ -310,35 +399,47 @@
   }
 
   function changePhone() {
-    S.phoneSent = false; S.phoneVerified = false; S.err = {}; S.msg = ""; S.cool = 0;
+    S.phoneSent = false; S.phoneVerified = false; S.namesSaved = false; S.err = {}; S.msg = ""; S.cool = 0;
+    render();
+  }
+
+  // ===== الاسم وكلمة المرور وإنشاء الحساب =====
+  function saveNames() {
+    S.err = {};
+    S.first = String(S.first || "").trim();
+    S.last = String(S.last || "").trim();
+    if (!S.first) S.err.first = t.namesReq;
+    if (!S.last) S.err.last = t.namesReq;
+    if (Object.keys(S.err).length) return render();
+    S.namesSaved = true; S.msg = "";
     render();
   }
 
   async function createAccount() {
     S.err = {};
-    S.first = (fromInput("sbaFirst") || "").trim();
-    S.last = (fromInput("sbaLast") || "").trim();
-    var p1 = fromInput("sbaPass") || "";
-    var p2 = fromInput("sbaPass2") || "";
-    if (!S.first) S.err.first = t.namesReq;
-    if (!S.last) S.err.last = t.namesReq;
-    if (!pwStrong(p1)) S.err.pass = t.passWeak;
-    if (p1 !== p2) S.err.pass2 = t.passMismatch;
-    if (Object.keys(S.err).length) return render();
+    if (!S.google) {
+      if (!pwStrong(S.p1)) S.err.pass = t.passWeak;
+      if (S.p1 !== S.p2) S.err.pass2 = t.passMismatch;
+      if (Object.keys(S.err).length) return render();
+    }
     S.busy = true; render();
     try {
-      var r = await opts.sb.auth.updateUser({ password: p1, data: { first_name: S.first, last_name: S.last } });
+      var upd = { data: { first_name: S.first, last_name: S.last } };
+      if (!S.google) upd.password = S.p1;
+      var r = await opts.sb.auth.updateUser(upd);
       if (r.error) return fail(r.error);
       var s = await opts.sb.auth.getSession();
       var u = s && s.data && s.data.session ? s.data.session.user : null;
       if (u) {
         await opts.sb.from("customers").upsert({ id: u.id, email: u.email, first_name: S.first, last_name: S.last, phone: S.phone || null });
       }
+      clearFlag();
       try { if (window.ShowbizCore && ShowbizCore.markLogin) ShowbizCore.markLogin(); } catch (e) {}
       finish();
     } catch (e) { fail(e); }
   }
 
+  // ===== الدخول وكلمة المرور المنسية =====
   async function signIn() {
     S.err = {};
     var email = (fromInput("sbaEmail") || "").trim();
@@ -353,6 +454,7 @@
         if (/invalid login/i.test(String(r.error.message || ""))) { S.err.pass = t.loginFail; S.busy = false; return render(); }
         return fail(r.error);
       }
+      clearFlag();
       try { if (window.ShowbizCore && ShowbizCore.markLogin) ShowbizCore.markLogin(); } catch (e) {}
       finish();
     } catch (e) { fail(e); }
@@ -374,26 +476,36 @@
     } catch (e) { fail(e); }
   }
 
+  // ===== Google =====
+  // قبل التحويل لـ Google نحفظ علامة، وبعد الرجوع الصفحة تستدعي resume فتكمل الخطوات الباقية
   async function googleSignIn() {
     S.msg = ""; S.busy = true; render();
+    try { localStorage.setItem(GKEY, "1"); } catch (e) {}
     try {
       var r = await opts.sb.auth.signInWithOAuth({ provider: "google", options: { redirectTo: location.href } });
-      if (r.error) return fail(r.error);
-    } catch (e) { fail(e); }
+      if (r.error) { clearFlag(); return fail(r.error); }
+    } catch (e) { clearFlag(); fail(e); }
   }
 
-  // الإغلاق أثناء التسجيل يسأل أولاً، وإذا تأكد يطلع الزبون ويلغي الجلسة المؤقتة
+  // ===== الإغلاق والإلغاء =====
   function requestClose() {
-    if (progressed()) { S.confirmCancel = true; S.msg = ""; return render(); }
+    if (progressed()) { S.confirmCancel = true; S.afterCancel = null; S.msg = ""; return render(); }
     close();
   }
+  function goSignin() {
+    if (progressed()) { S.confirmCancel = true; S.afterCancel = "signin"; S.msg = ""; return render(); }
+    setMode("signin");
+  }
   async function cancelYes() {
+    var next = S.afterCancel;
     try { await opts.sb.auth.signOut(); } catch (e) {}
+    clearFlag();
+    if (next === "signin") return setMode("signin");
     close();
   }
 
   function finish() {
-    var done = opts.onDone;
+    var done = opts && opts.onDone;
     close();
     if (typeof done === "function") done();
   }
@@ -405,7 +517,8 @@
   }
   function onKey(e) { if (e.key === "Escape") requestClose(); }
 
-  function open(o) {
+  // يبني الغلاف ويربط الأحداث، بدون ما يرسم شي
+  function mount(o) {
     opts = o || {};
     var lang = opts.lang === "en" ? "en" : "ar";
     t = T[lang];
@@ -418,9 +531,7 @@
     ov.innerHTML = '<div class="sba-card" role="dialog" aria-modal="true"></div>';
     document.body.appendChild(ov);
     card = ov.firstChild;
-    S = { lang: lang, mode: "signin", email: "", phone: "", phoneNum: "", dial: "+973", first: "", last: "",
-          busy: false, msg: "", msgOk: false, err: {}, cool: 0, emailSent: false, emailVerified: false,
-          phoneSent: false, phoneVerified: false, confirmCancel: false, focus: null };
+    S = freshState(lang);
     document.addEventListener("keydown", onKey);
 
     ov.addEventListener("click", function (e) { if (e.target === ov) requestClose(); });
@@ -429,10 +540,13 @@
       if (!b || !card.contains(b) || b.disabled) return;
       var a = b.getAttribute("data-act");
       if (a === "close") return requestClose();
+      if (a === "start-signin") return setMode("signin");
+      if (a === "start-signup") return setMode("signup");
+      if (a === "go-signup") return setMode("signup");
+      if (a === "go-signin") return goSignin();
       if (a === "mode") return setMode(b.getAttribute("data-m"));
-      if (a === "back-signin") return progressed() ? requestClose() : setMode("signin");
       if (a === "cancel-yes") return cancelYes();
-      if (a === "cancel-no") { S.confirmCancel = false; return render(); }
+      if (a === "cancel-no") { S.confirmCancel = false; S.afterCancel = null; return render(); }
       if (a === "google") return googleSignIn();
       if (a === "send-email-code") return sendEmailCode();
       if (a === "resend-email") { if (cooldownLeft()) return; return sendEmailCode(); }
@@ -442,6 +556,8 @@
       if (a === "resend-phone") { if (cooldownLeft()) return; return sendPhoneCode(); }
       if (a === "verify-phone") return verifyPhone();
       if (a === "change-phone") return changePhone();
+      if (a === "save-names") return saveNames();
+      if (a === "change-names") { S.namesSaved = false; S.err = {}; S.msg = ""; return render(); }
       if (a === "create") return createAccount();
       if (a === "forgot-send") return forgotSend();
       if (a === "eye") {
@@ -457,6 +573,11 @@
     });
     card.addEventListener("input", function (e) {
       var el = e.target;
+      if (el.dataset && el.dataset.f) {
+        S[el.dataset.f] = el.value;
+        if (el.dataset.f === "p1") paintPw();
+        return;
+      }
       if (!(el.dataset && el.dataset.otp)) return;
       var p = el.dataset.otp, i = Number(el.dataset.i);
       var digits = digitsOnly(el.value).slice(0, 6);
@@ -497,9 +618,43 @@
       focusBox(p, Math.min(start + digits.length, 5));
       if (getCode(p).length === 6) (p === "email" ? verifyEmail : verifyPhone)();
     });
+  }
 
+  function open(o) {
+    mount(o);
     render();
   }
 
-  window.ShowbizAuth = { open: open, close: close };
+  // بعد الرجوع من Google: إذا الحساب ما اكتمل (ما له صف في customers) نفتح الخطوات الباقية
+  async function resume(o) {
+    var on = false;
+    try { on = localStorage.getItem(GKEY) === "1"; } catch (e) {}
+    if (!on || !o || !o.sb) return;
+    var sbc = o.sb;
+    try {
+      var s = await sbc.auth.getSession();
+      var u = s && s.data && s.data.session ? s.data.session.user : null;
+      if (!u) return clearFlag();
+      var c = await sbc.from("customers").select("id").eq("id", u.id).maybeSingle();
+      if (c.error) return clearFlag();
+      if (c.data) {
+        clearFlag();
+        try { if (window.ShowbizCore && ShowbizCore.markLogin) ShowbizCore.markLogin(); } catch (e) {}
+        if (typeof o.onDone === "function") o.onDone();
+        return;
+      }
+      mount(o);
+      var md = u.user_metadata || {};
+      var full = String(md.full_name || md.name || "").trim().split(/\s+/);
+      S.mode = "signup";
+      S.google = true;
+      S.email = u.email || "";
+      S.emailVerified = true;
+      S.first = md.given_name || full[0] || "";
+      S.last = md.family_name || full.slice(1).join(" ") || "";
+      render();
+    } catch (e) { clearFlag(); }
+  }
+
+  window.ShowbizAuth = { open: open, close: close, resume: resume };
 })();

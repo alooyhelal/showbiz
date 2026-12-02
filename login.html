@@ -46,6 +46,7 @@
 </style>
 <script src="version.js"></script>
 <script src="shared.js"></script>
+<script src="auth-modal.js"></script>
 </head>
 <body data-xbar data-xhide=".top, .brand" data-nodock>
 <div class="wrap">
@@ -193,6 +194,7 @@
   $("loginBtn").addEventListener("click", doLogin);
   $("googleBtn").addEventListener("click", async () => {
     try {
+      try { localStorage.setItem("sba_google_flow", "1"); } catch (e) {}
       const { error } = await sb.auth.signInWithOAuth({ provider: "google", options: { redirectTo: new URL("login.html", location.href).href } });
       if (error) setNotice(errMsg(error));
     } catch (e) { setNotice(errMsg(e)); }
@@ -205,6 +207,11 @@
       if (!u || u.app_metadata?.provider !== "google") return;
       const { data: p } = await sb.from("customers").select("id").eq("id", u.id).maybeSingle();
       if (p) { ShowbizCore.markLogin(); location.replace(ShowbizCore.nextUrl()); }
+      else if (window.ShowbizAuth) {
+        // الزبون الجديد يكمل خطوات التسجيل في نفس النافذة (الهاتف، الاسم، إنشاء الحساب)
+        try { localStorage.setItem("sba_google_flow", "1"); } catch (e) {}
+        ShowbizAuth.resume({ sb, lang, onDone: () => location.replace(ShowbizCore.nextUrl()) });
+      }
       else location.replace("signup.html");
     } catch (e) {}
   })();
