@@ -15,15 +15,13 @@
     if (code === "AE") return ar ? "درهم إماراتي" : LOGO.AE;
     return ar ? c.sym.ar : c.sym.en;
   }
-  // التفضيلات: بالعربي السعودية والعمانية: شعار · الرمز، والإماراتية: د.إ · شعار، والباقي: الرمز · ISO
+  // التفضيلات: كل عملة لها زوجين ثابتين (الرمز والكود). بالعربي: A · B، وبالإنجليزي تنعكس: B · A
   function label(code, c, lang) {
-    if (lang !== "en") {
-      if (code === "SA" || code === "OM") return LOGO[code] + " · " + c.iso;
-      if (code === "AE") return c.sym.ar + " · " + LOGO.AE;
-      return c.sym.ar === c.iso ? c.iso : c.sym.ar + " · " + c.iso;
-    }
-    var s = sym(code, c, lang);
-    return ALONE[code] || s === c.iso ? s : s + " · " + c.iso;
+    var A, B;
+    if (code === "SA" || code === "OM") { A = LOGO[code]; B = c.iso; }
+    else if (code === "AE") { A = c.sym.ar; B = LOGO.AE; }
+    else { A = c.sym.ar; B = c.iso; }
+    return lang === "en" ? B + " · " + A : A + " · " + B;
   }
   try { var st = document.createElement("style"); st.textContent = ".curlogo{height:1em;width:auto;vertical-align:-.12em;display:inline-block;fill:currentColor}"; document.head.appendChild(st); } catch (e) {}
   window.ShowbizCur = { sym: sym, label: label };

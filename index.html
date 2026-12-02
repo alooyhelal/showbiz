@@ -2163,7 +2163,7 @@
       </button>`).join("") + `
       <button class="pref-item ${state.cur === "USD" ? "on" : ""}" data-cur="USD" type="button">
         <span>${ShowbizFlags.img("US")} ${state.lang === "ar" ? "الولايات المتحدة" : "United States"}</span>
-        <strong>$ · USD</strong>
+        <strong>${state.lang === "en" ? "USD · $" : "$ · USD"}</strong>
       </button>`;
     document.getElementById("prefCur").innerHTML = curHTML;
     document.getElementById("gCur").innerHTML = curHTML;
