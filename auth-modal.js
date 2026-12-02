@@ -82,7 +82,7 @@
     ".sba-dialbtn{width:100%;display:flex;align-items:center;gap:8px;padding:13px;border:1px solid #2c3b5a;border-radius:12px;background:#1d2a44;color:#eef2f7;font-size:15px;font-family:inherit;cursor:pointer;}" +
     ".sba-dialbtn:disabled{opacity:.6;cursor:default;}" +
     ".sba-caret{margin-inline-start:auto;color:#9aa7bd;}" +
-    ".sba-dialist{margin-top:6px;border:1px solid #2c3b5a;border-radius:12px;background:#1d2a44;max-height:240px;overflow-y:auto;}" +
+    ".sba-dialist{position:absolute;top:100%;left:0;right:0;margin-top:6px;z-index:5;border:1px solid #2c3b5a;border-radius:12px;background:#1d2a44;max-height:240px;overflow-y:auto;box-shadow:0 12px 30px rgba(0,0,0,.45);}" +
     ".sba-dialopt{width:100%;display:flex;align-items:center;gap:10px;padding:11px 13px;border:0;background:transparent;color:#eef2f7;font-size:15px;font-family:inherit;cursor:pointer;text-align:start;}" +
     ".sba-dialopt.on{background:#243353;}" +
     ".sba-dialopt:hover{background:#243353;}" +
