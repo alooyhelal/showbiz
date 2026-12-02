@@ -186,6 +186,13 @@
       googleBlock();
   }
 
+  // بعد "سجّل الآن": يختار بين التسجيل بالبريد أو بحساب Google
+  function viewChoose() {
+    return '<h2>' + t.signup + '</h2>' +
+      '<button type="button" class="sba-btn alt" data-act="choose-email">' + t.emailSignup + '</button>' +
+      googleBlock();
+  }
+
   function viewSignin() {
     return '<h2>' + t.signin + '</h2>' +
       '<form id="sbaForm" novalidate>' +
@@ -309,6 +316,9 @@
       body = viewConfirm();
     } else if (S.mode === "start") {
       body = viewStart();
+    } else if (S.mode === "choose") {
+      body = viewChoose();
+      foot = t.haveAccFoot + ' <button type="button" class="sba-link" data-act="go-signin">' + t.signinNow + '</button>';
     } else if (S.mode === "signin") {
       body = viewSignin();
       foot = t.noAccFoot + ' <button type="button" class="sba-link" data-act="go-signup">' + t.signupNow + '</button>';
@@ -541,8 +551,9 @@
       var a = b.getAttribute("data-act");
       if (a === "close") return requestClose();
       if (a === "start-signin") return setMode("signin");
-      if (a === "start-signup") return setMode("signup");
-      if (a === "go-signup") return setMode("signup");
+      if (a === "start-signup") return setMode("choose");
+      if (a === "go-signup") return setMode("choose");
+      if (a === "choose-email") return setMode("signup");
       if (a === "go-signin") return goSignin();
       if (a === "mode") return setMode(b.getAttribute("data-m"));
       if (a === "cancel-yes") return cancelYes();
