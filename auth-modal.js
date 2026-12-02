@@ -53,10 +53,10 @@
     }
   };
   var DIAL = [
-    { c: "+973", ar: "البحرين", en: "Bahrain" }, { c: "+966", ar: "السعودية", en: "Saudi Arabia" },
-    { c: "+971", ar: "الإمارات", en: "UAE" }, { c: "+965", ar: "الكويت", en: "Kuwait" },
-    { c: "+974", ar: "قطر", en: "Qatar" }, { c: "+968", ar: "عُمان", en: "Oman" },
-    { c: "+1", ar: "أمريكا", en: "USA", phone: false }
+    { k: "BH", c: "+973", ar: "البحرين", en: "Bahrain" }, { k: "SA", c: "+966", ar: "السعودية", en: "Saudi Arabia" },
+    { k: "AE", c: "+971", ar: "الإمارات", en: "UAE" }, { k: "KW", c: "+965", ar: "الكويت", en: "Kuwait" },
+    { k: "QA", c: "+974", ar: "قطر", en: "Qatar" }, { k: "OM", c: "+968", ar: "عُمان", en: "Oman" },
+    { k: "US", c: "+1", ar: "أمريكا", en: "USA", phone: false }
   ];
   var REQUIRE_PHONE = true;
   var COOL_MS = 180000;
@@ -78,6 +78,14 @@
     ".sba-pw input{padding:13px 46px;}" +
     ".sba-eye{position:absolute;top:0;bottom:0;right:0;width:46px;border:0;background:transparent;color:#9aa7bd;cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0;}" +
     ".sba-ferr{color:#ffb4bf;font-size:13px;margin-top:6px;}" +
+    ".sba-dialwrap{position:relative;min-width:0;}" +
+    ".sba-dialbtn{width:100%;display:flex;align-items:center;gap:8px;padding:13px;border:1px solid #2c3b5a;border-radius:12px;background:#1d2a44;color:#eef2f7;font-size:15px;font-family:inherit;cursor:pointer;}" +
+    ".sba-dialbtn:disabled{opacity:.6;cursor:default;}" +
+    ".sba-caret{margin-inline-start:auto;color:#9aa7bd;}" +
+    ".sba-dialist{margin-top:6px;border:1px solid #2c3b5a;border-radius:12px;background:#1d2a44;max-height:240px;overflow-y:auto;}" +
+    ".sba-dialopt{width:100%;display:flex;align-items:center;gap:10px;padding:11px 13px;border:0;background:transparent;color:#eef2f7;font-size:15px;font-family:inherit;cursor:pointer;text-align:start;}" +
+    ".sba-dialopt.on{background:#243353;}" +
+    ".sba-dialopt:hover{background:#243353;}" +
     ".sba-msg{margin-top:14px;font-size:14px;border-radius:10px;padding:9px 10px;background:#3b1620;border:1px solid #7a2b3b;color:#ffb4bf;text-align:center;line-height:1.6;}" +
     ".sba-ok{background:#143323;border-color:#2b6b4a;color:#b8f2d0;}" +
     ".sba-link{display:inline-block;margin-top:10px;background:none;border:0;padding:4px 2px;color:#f59e4b;font-weight:700;font-size:14px;cursor:pointer;font-family:inherit;text-decoration:underline;text-underline-offset:3px;}" +
@@ -234,10 +242,18 @@
   function step2() {
     if (!S.emailVerified) return lockHead(2, t.step2);
     if (S.phoneVerified) return doneBlock(2, t.phoneLabel, S.phone, "change-phone");
-    var opt = DIAL.filter(function (d) { return d.phone !== false; }).map(function (d) { return '<option value="' + d.c + '"' + (d.c === S.dial ? " selected" : "") + '>' + (S.lang === "en" ? d.en : d.ar) + ' ' + d.c + '</option>'; }).join("");
+    var cur = DIAL.filter(function (d) { return d.c === S.dial; })[0] || DIAL[0];
+    var flagOf = function (d) { return window.ShowbizFlags ? ShowbizFlags.img(d.k, "cflag") : ""; };
+    var list = "";
+    if (S.dialOpen && !S.phoneSent) {
+      list = '<div class="sba-dialist">' + DIAL.filter(function (d) { return d.phone !== false; }).map(function (d) {
+        return '<button type="button" class="sba-dialopt' + (d.c === S.dial ? " on" : "") + '" data-act="dial-pick" data-c="' + d.c + '">' + flagOf(d) + '<span dir="ltr">' + d.c + '</span></button>';
+      }).join("") + '</div>';
+    }
     var h = activeHead(2, t.step2) + '<div class="sba-step">' +
       '<label>' + t.phoneLabel + '</label>' +
-      '<div class="sba-phone"><select id="sbaDial" dir="ltr"' + (S.phoneSent ? " disabled" : "") + '>' + opt + '</select>' +
+      '<div class="sba-phone"><div class="sba-dialwrap"><button type="button" class="sba-dialbtn" data-act="dial-toggle"' + (S.phoneSent ? " disabled" : "") + '>' + flagOf(cur) + '<span dir="ltr">' + cur.c + '</span><span class="sba-caret">&#9662;</span></button>' + list + '</div>' +
+      '<input type="hidden" id="sbaDial" value="' + cur.c + '">' +
       '<input id="sbaPhone" class="' + bad("phone").trim() + '" type="tel" dir="ltr" inputmode="numeric" placeholder="3xxxxxxx" value="' + esc(S.phoneNum) + '"' + (S.phoneSent ? " disabled" : "") + '></div>' + ferr("phone");
     if (S.phoneSent) {
       h += '<p class="sba-sub">' + t.sentTo + ' <span class="sba-addr">' + esc(S.phone) + '</span></p>' + codeBoxes("sms") + ferr("smsCode") +
@@ -332,7 +348,6 @@
     card.innerHTML = '<button type="button" class="sba-x" data-act="close" aria-label="' + t.close + '">×</button>' +
       '<div class="sba-body">' + body + '</div>' + (foot ? '<div class="sba-foot">' + foot + '</div>' : "");
     if (S.mode === "signup" && !S.confirmCancel) paintPw();
-    if (window.ShowbizFlags && !S.confirmCancel) { var ds = card.querySelector("#sbaDial"); if (ds) ShowbizFlags.attach(ds); }
     if (S.focus) { focusBox(S.focus, 0); S.focus = null; }
   }
 
@@ -636,6 +651,12 @@
       if (a === "resend-email") { if (cooldownLeft()) return; return sendEmailCode(); }
       if (a === "verify-email") return verifyEmail();
       if (a === "change-email") return changeEmail();
+      if (a === "dial-toggle" || a === "dial-pick") {
+        var typed = fromInput("sbaPhone"); if (typed !== null) S.phoneNum = digitsOnly(typed);
+        if (a === "dial-toggle") S.dialOpen = !S.dialOpen;
+        else { S.dial = b.getAttribute("data-c"); S.dialOpen = false; }
+        return render();
+      }
       if (a === "send-phone") return sendPhoneCode();
       if (a === "resend-phone") { if (cooldownLeft()) return; return sendPhoneCode(); }
       if (a === "verify-phone") return verifyPhone();
