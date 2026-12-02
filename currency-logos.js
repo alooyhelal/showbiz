@@ -24,5 +24,10 @@
     return lang === "en" ? B + " · " + A : A + " · " + B;
   }
   try { var st = document.createElement("style"); st.textContent = ".curlogo{height:1em;width:auto;vertical-align:-.12em;display:inline-block;fill:currentColor}"; document.head.appendChild(st); } catch (e) {}
-  window.ShowbizCur = { sym: sym, label: label };
+  // نص عادي بدون شعار (للخيارات والنصوص اللي ما تقدر تعرض صورة): بالعربي الرمز، بالإنجليزي الكود
+  function text(code, c, lang) {
+    if (code === "USD") return "$";
+    return lang === "en" ? c.iso : c.sym.ar;
+  }
+  window.ShowbizCur = { sym: sym, label: label, text: text };
 })();
