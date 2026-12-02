@@ -554,7 +554,7 @@
   // ===== مساعدات =====
   const t = (k) => T[state.lang][k];
   const esc = (s) => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-  const flagImg = (code) => (COUNTRIES[code] ? COUNTRIES[code].flag : "");
+  const flagImg = (code) => (window.ShowbizFlags ? ShowbizFlags.img(code, "flagimg") : "");
   const localPrice = (usd) => state.cur === "USD" ? usd : usd * COUNTRIES[state.country].rate;
   const isLoggedIn = () => !!me || sessionHint();
 
@@ -1227,10 +1227,11 @@
       Object.entries(COUNTRIES).forEach(([code, c]) => {
         const o = document.createElement("option");
         o.value = code;
-        o.textContent = `${c.flag} ${c.name[state.lang]}`;
+        o.textContent = c.name[state.lang];
         sel.appendChild(o);
       });
       sel.value = state.country;
+      if (window.ShowbizFlags) ShowbizFlags.attach(sel);
     });
   }
   function renderGate() {
@@ -2151,13 +2152,18 @@
     document.getElementById("prefTitle").textContent = L.title;
     document.getElementById("prefLangLbl").textContent = L.lang;
     document.getElementById("prefCurLbl").textContent = L.cur;
+    // رموز العملة كشعارات للدول اللي عندها شعار معتمد، والباقي يبقى نص
+    const CUR_LOGO = { SA: "currency/sa.webp", AE: "currency/ae.png", OM: "currency/om.webp" };
+    const curLabel = (code, c) => CUR_LOGO[code]
+      ? `<img class="csym" src="${CUR_LOGO[code]}" alt="${c.iso}" style="height:18px;width:auto;vertical-align:middle">`
+      : `${esc(c.sym.ar)} · ${c.iso}`;
     const curHTML = Object.entries(COUNTRIES).map(([code, c]) => `
       <button class="pref-item ${code === state.country && state.cur !== "USD" ? "on" : ""}" data-cur="${code}" type="button">
         <span>${ShowbizFlags.img(code)} ${esc(c.name[state.lang])}</span>
-        <strong>${esc(c.sym.ar)} · ${c.iso}</strong>
+        <strong>${curLabel(code, c)}</strong>
       </button>`).join("") + `
       <button class="pref-item ${state.cur === "USD" ? "on" : ""}" data-cur="USD" type="button">
-        <span>🇺🇸 ${state.lang === "ar" ? "الولايات المتحدة" : "United States"}</span>
+        <span>${ShowbizFlags.img("US")} ${state.lang === "ar" ? "الولايات المتحدة" : "United States"}</span>
         <strong>$ · USD</strong>
       </button>`;
     document.getElementById("prefCur").innerHTML = curHTML;

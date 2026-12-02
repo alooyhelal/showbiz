@@ -46,6 +46,7 @@
 </style>
 <script src="version.js"></script>
 <script src="shared.js"></script>
+<script src="flags.js"></script>
 <script src="auth-modal.js"></script>
 </head>
 <body data-xbar data-xhide=".top, .brand" data-nodock>
@@ -202,19 +203,17 @@
       if (error) setNotice(errMsg(error));
     } catch (e) { setNotice(errMsg(e)); }
   });
-  // بعد رجوع جوجل: الحساب المسجل يدخل الموقع، والجديد يكمل بيانات التسجيل
+  // الحساب المكتمل: رقم جوال مؤكد واسم أول وأخير. أي حساب غير مكتمل ما يُعتبر داخل، ويكمل خطواته أولاً
+  const isComplete = (u) => !!(u.phone && u.user_metadata?.first_name && u.user_metadata?.last_name);
   (async () => {
     try {
       const { data } = await sb.auth.getSession();
       const u = data?.session?.user;
-      if (!u || u.app_metadata?.provider !== "google") return;
-      const { data: p } = await sb.from("customers").select("id").eq("id", u.id).maybeSingle();
-      if (p) { ShowbizCore.markLogin(); location.replace(ShowbizCore.nextUrl()); }
-      else if (window.ShowbizAuth) {
-        // الزبون الجديد يكمل خطوات التسجيل في نفس النافذة (الهاتف، الاسم، إنشاء الحساب)
-        try { localStorage.setItem("sba_google_flow", "1"); } catch (e) {}
-        ShowbizAuth.resume({ sb, lang, onDone: () => location.replace(ShowbizCore.nextUrl()) });
-      }
+      if (!u) return;
+      // نافذة جوجل المنبثقة تقفل نفسها (ShowbizAuth.resume يتولى ذلك)
+      if (window.name === "sba_google") { if (window.ShowbizAuth) ShowbizAuth.resume({ sb, lang, onDone: () => {} }); return; }
+      if (isComplete(u)) { ShowbizCore.markLogin(); location.replace(ShowbizCore.nextUrl()); return; }
+      if (window.ShowbizAuth) ShowbizAuth.resume({ sb, lang, onDone: () => location.replace(ShowbizCore.nextUrl()) });
       else location.replace("signup.html");
     } catch (e) {}
   })();
@@ -232,9 +231,6 @@
     mergeState({ lang });
     apply();
   });
-
-  // إذا الزائر مسجل دخول من قبل نرجعه للرئيسية
-  sb.auth.getSession().then(({ data }) => { if (data && data.session) location.replace(ShowbizCore.nextUrl()); }).catch(() => {});
 
   apply();
 </script>
