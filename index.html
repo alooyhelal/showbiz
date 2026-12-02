@@ -591,6 +591,14 @@
     return state.lang === "ar" ? `${n} ${s}` : `${s} ${n}`;
   }
   const fmt = (amount) => fmtFor(state.country, amount);
+  // نطاق السعر: العملة تنكتب مرة وحدة بعد الرقم الأكبر (أو قبل الرقم بالإنجليزي)
+  function fmtRange(a, b) {
+    const key = COUNTRIES[state.country] ? state.country : "BH";
+    const c = COUNTRIES[key];
+    const n1 = Number(a).toFixed(c.dec), n2 = Number(b).toFixed(c.dec);
+    const s = ShowbizCur.sym(key, c, state.lang);
+    return state.lang === "ar" ? `${n1} – ${n2} ${s}` : `${s} ${n1} – ${n2}`;
+  }
   const variantLabel = (v) => (state.lang === "ar" && v.keyAr) ? v.keyAr : (v.key ? String(v.key).replace(/-/g, " · ") : t("defaultVariant"));
   // اسم ووصف المنتج حسب اللغة المختارة
   const pName = (p) => (state.lang === "ar" && p.nameAr) ? p.nameAr : p.nameEn;
@@ -881,7 +889,9 @@
     const prices = p.variants.map(v => v.price);
     const min = Math.min(...prices), max = Math.max(...prices);
     if (p.choose) return `${t("fromPrice")} ${fmt(localPrice(min))}`;
-    return min === max ? fmt(localPrice(min)) : `${fmt(localPrice(min))} – ${fmt(localPrice(max))}`;
+    if (min === max) return fmt(localPrice(min));
+    if (state.cur === "USD") return `${fmt(localPrice(min))} – ${fmt(localPrice(max))}`;
+    return fmtRange(localPrice(min), localPrice(max));
   }
   function galleryFor(p, v) { return [...new Set([v && v.image, ...(p.images || []), p.image].filter(Boolean))]; }
   // خيارات المنتج المطلوب اختيارها (الإلكترونيات): الألوان والمقاسات بدون تحديد مسبق
@@ -1269,8 +1279,11 @@
   function optDiff(p, x) {
     const d = x.price - cheapOf(p);
     if (!(d > 0)) return "";
-    const c = COUNTRIES[state.country] || COUNTRIES.BH;
-    return ` · +${Number(localPrice(d)).toFixed(c.dec)}`;
+    const key = COUNTRIES[state.country] ? state.country : "BH";
+    const c = COUNTRIES[key];
+    const n = Number(localPrice(d)).toFixed(c.dec);
+    if (state.cur === "USD") return ` · +${n} $`;
+    return ` · +${n} ${ShowbizCur.text(key, c, state.lang)}`;
   }
   // السعر يتبع المقاس فقط: أقل سعر بين الخيارات اللي فيها المقاس المختار (اللون ما يغيّر السعر)
   function sizePriceUSD(p) {
