@@ -8,6 +8,7 @@
 <script src="shared.js"></script>
 <script src="auth-modal.js"></script>
 <script src="flags.js"></script>
+<script src="currency-logos.js"></script>
 <script src="shipping.js"></script>
 <script src="ui.js"></script>
 <style>
@@ -203,7 +204,7 @@
   const RATE_BHD = 0.377;
   const COUPONS = { "10": 0.10 };
   const COUNTRIES = {
-    BH: { iso:"BHD", flag:"🇧🇭", dial:"+973", name:{ar:"البحرين", en:"Bahrain"}, sym:{ar:"د.ب", en:"BD"}, dec:3, rate:0.377, base:2.2, free:20 },
+    BH: { iso:"BHD", flag:"🇧🇭", dial:"+973", name:{ar:"البحرين", en:"Bahrain"}, sym:{ar:"د.ب", en:"BHD"}, dec:3, rate:0.377, base:2.2, free:20 },
     SA: { iso:"SAR", flag:"🇸🇦", dial:"+966", name:{ar:"السعودية", en:"Saudi Arabia"}, sym:{ar:"ر.س", en:"SAR"}, dec:2, rate:3.75, base:3.3, free:300 },
     AE: { iso:"AED", flag:"🇦🇪", dial:"+971", name:{ar:"الإمارات", en:"UAE"}, sym:{ar:"د.إ", en:"AED"}, dec:2, rate:3.6725, base:3.3, free:300 },
     KW: { iso:"KWD", flag:"🇰🇼", dial:"+965", name:{ar:"الكويت", en:"Kuwait"}, sym:{ar:"د.ك", en:"KD"}, dec:3, rate:0.307, base:3.3, free:30 },
@@ -283,9 +284,11 @@
   function fmtFor(code, amount) {
     // الدولار: المبلغ يجي بالدولار أصلاً (سعر CJ)، فما نحوله
     if (state.cur === "USD") { const u = Number(amount).toFixed(2); return state.lang === "ar" ? `${u} $` : `$${u}`; }
-    const c = COUNTRIES[code] || COUNTRIES[state.country];
+    const key = COUNTRIES[code] ? code : state.country;
+    const c = COUNTRIES[key];
     const n = Number(amount).toFixed(c.dec);
-    return state.lang === "ar" ? `${n} ${c.sym.ar}` : `${c.sym.en} ${n}`;
+    const s = ShowbizCur.sym(key, c, state.lang);
+    return state.lang === "ar" ? `${n} ${s}` : `${s} ${n}`;
   }
   const fmt = (amount) => fmtFor(state.country, amount);
   const variantLabel = (v) => (state.lang === "ar" && v.keyAr) ? v.keyAr : (v.key ? String(v.key).replace(/-/g, " · ") : t("defaultVariant"));
