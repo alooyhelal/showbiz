@@ -11,7 +11,7 @@
       email: "البريد الإلكتروني", pass: "كلمة المرور", pass2: "تأكيد كلمة المرور",
       back: "رجوع", submit: "دخول", create: "إنشاء الحساب", sendCode: "إرسال رمز التحقق",
       verify: "تحقق", sendReset: "إرسال رابط الاستعادة", loading: "جاري التنفيذ...",
-      or: "أو تابع باستخدام", google: "المتابعة بحساب Google", forgotLink: "نسيت كلمة المرور؟",
+      or: "أو تابع باستخدام", google: "المتابعة بحساب جوجل", forgotLink: "نسيت كلمة المرور؟",
       noAccFoot: "ما عندك حساب؟", haveAccFoot: "عندك حساب؟", signupNow: "سجّل الآن", signinNow: "سجّل الدخول",
       sentTo: "تم إرسال الرمز إلى:", change: "تغيير", resend: "إعادة إرسال الرمز", verifiedTxt: "تم التحقق",
       step1: "البريد الإلكتروني", step2: "رقم الجوال", step3: "معلومات الحساب", step4: "كلمة المرور",
@@ -542,6 +542,7 @@
     document.body.appendChild(ov);
     card = ov.firstChild;
     S = freshState(lang);
+    S.mode = "signin";
     document.addEventListener("keydown", onKey);
 
     ov.addEventListener("click", function (e) { if (e.target === ov) requestClose(); });
