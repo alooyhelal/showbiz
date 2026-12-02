@@ -195,7 +195,7 @@
   $("googleBtn").addEventListener("click", async () => {
     try {
       try { localStorage.setItem("sba_google_flow", "1"); } catch (e) {}
-      const { error } = await sb.auth.signInWithOAuth({ provider: "google", options: { redirectTo: new URL("login.html", location.href).href } });
+      const { error } = await sb.auth.signInWithOAuth({ provider: "google", options: { redirectTo: new URL("login.html", location.href).href, queryParams: { prompt: "select_account" } } });
       if (error) setNotice(errMsg(error));
     } catch (e) { setNotice(errMsg(e)); }
   });
