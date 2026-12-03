@@ -405,6 +405,14 @@
     try { var st = document.createElement("style"); st.textContent = css; document.head.appendChild(st); } catch (e) {}
   })();
 
+  // الجوال: أي خانة أقل من 16px تخلي الآيفون يكبّر الصفحة. نخليها 16px على الشاشات اللمسية فقط
+  // وأزرار الأيقونات 44px على الأصابع
+  (function touchCss() {
+    var css = "@media (pointer:coarse){input,select,textarea{font-size:16px!important}" +
+      ".ic-btn,.hd-row .ic-btn{min-width:44px;min-height:44px}}";
+    try { var st = document.createElement("style"); st.textContent = css; document.head.appendChild(st); } catch (e) {}
+  })();
+
   document.addEventListener("DOMContentLoaded", function () { fillIcons(); mountBar(); mountDock(); mountFooter(); mountToTop(); guardContent(); });
 
   // ===== أنماط مشتركة: بدون سكرول يمين ويسار، وتذييل في كل الصفحات =====
