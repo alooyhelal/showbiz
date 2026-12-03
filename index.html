@@ -307,7 +307,7 @@
   @keyframes ppFade { from { opacity:0; } to { opacity:1; } }
   #pmodal .modal.enter { animation:ppIn .5s cubic-bezier(.22,.8,.2,1) both; }
   @keyframes ppIn { from { opacity:0; transform:translateY(18px) scale(.985); } to { opacity:1; transform:none; } }
-  #pmodal .gallery img { animation:ppImg .5s ease both; }
+  #pmodal .gallery img { animation:ppImg .5s ease both; object-fit:cover; width:100%; height:100%; }
   @keyframes ppImg { from { opacity:0; transform:scale(1.03); } to { opacity:1; transform:none; } }
   #pmodal .pp-sec h4 { font-size:17px; color:var(--fg); position:relative; padding-inline-start:12px; }
   #pmodal .pp-sec h4::before { content:""; position:absolute; inset-inline-start:0; top:50%; width:4px; height:16px; margin-top:-8px; border-radius:4px; background:var(--teal); }
@@ -1287,7 +1287,9 @@
     const c = COUNTRIES[key];
     const n = Number(localPrice(d)).toFixed(c.dec);
     if (state.cur === "USD") return ` · +${n} $`;
-    return ` · +${n} ${ShowbizCur.text(key, c, state.lang)}`;
+    // محصور بين علامتي اتجاه (RLI/PDI): بالعربي تبقى الإضافة ملاصقة للعملة (ر.س +0.34) مثل السعر
+    const piece = `+${n} ${ShowbizCur.text(key, c, state.lang)}`;
+    return state.lang === "ar" ? ` · ⁧${piece}⁩` : ` · ${piece}`;
   }
   // السعر يتبع المقاس فقط: أقل سعر بين الخيارات اللي فيها المقاس المختار (اللون ما يغيّر السعر)
   function sizePriceUSD(p) {
@@ -1568,11 +1570,22 @@
   function syncNav() {
     const cp = document.getElementById("catPanel"); if (cp) cp.innerHTML = catLinksHTML();
     const sc = document.getElementById("sideCats"); if (sc) sc.innerHTML = catLinksHTML();
+    syncDock();
+  }
+  // الشريط السفلي: زر واحد فقط فعّال، حسب الصفحة اللي فيها الزائر الآن
+  function syncDock() {
+    if (!window.ShowbizCore || !ShowbizCore.setDockOn) return;
+    const k = (view === "cart" || view === "checkout") ? "cart"
+      : view === "account" ? "acct"
+      : (view === "shop" && filt.cat === SALE) ? "offers"
+      : "home";
+    ShowbizCore.setDockOn(k);
   }
   function refreshShop() {
     const b = document.getElementById("shopBody");
     if (b) b.innerHTML = shopBodyHTML();
     syncFooter();
+    syncNav();
     syncNav();
   }
   // منتجات CJ للتجربة: تحميل أول مرة، ثم تبقى في الذاكرة
@@ -1677,7 +1690,7 @@
     else { filt.cat = r.cat; catsGrid = false; }
     if (!r.all && !r.cat) { filt.cat = null; catsGrid = false; }
   }
-  window.addEventListener("hashchange", () => { applyHash(); render(); window.scrollTo(0, 0); });
+  window.addEventListener("hashchange", () => { if (view !== "shop") view = "shop"; applyHash(); render(); window.scrollTo(0, 0); });
   function clearFilters() {
     setHashRaw("");
     filt = { cat: null, q: "", sort: "default" };
@@ -1717,25 +1730,28 @@
   }
   // القائمة: الصفحة الرئيسية، كل الأقسام، ثم الأقسام. القسم اللي عنده فرعيات يفتح قائمته فقط، وأول خيار فيها كل المنتجات
   function catTreeHTML(list, depth) {
+    const sh = view === "shop";
     return list.map(n => {
       const has = n.kids.length > 0;
       const open = openCats.has(n.key);
       const pad = `padding-inline-start:${depth * 14}px`;
       const ico = catIcon(depth === 0 ? n.id : "tag");
       if (!has) {
-        return `<div class="ct-row" style="${pad}"><button class="ct-name ${filt.cat === n.key ? "on" : ""}" data-cat="${esc(n.key)}">${ico}<span>${esc(catLabel(n.id))}</span></button></div>`;
+        return `<div class="ct-row" style="${pad}"><button class="ct-name ${sh && filt.cat === n.key ? "on" : ""}" data-cat="${esc(n.key)}">${ico}<span>${esc(catLabel(n.id))}</span></button></div>`;
       }
-      return `<div class="ct-row" style="${pad}"><button class="ct-name ${open ? "on" : ""}" data-tog="${esc(n.key)}">${ico}<span>${esc(catLabel(n.id))}</span><span class="ct-arrow">${open ? "▾" : "▸"}</span></button></div>` +
-        (open ? `<div class="ct-row" style="padding-inline-start:${(depth + 1) * 14}px"><button class="ct-name sub ${filt.cat === n.key ? "on" : ""}" data-cat="${esc(n.key)}">${t("allProducts")}</button></div>` + catTreeHTML(n.kids, depth + 1) : "");
+      // القسم الأب ما يتلون (التمييز للي فتحته فعلاً)، عشان ما يصير أكثر من تمييز واحد
+      return `<div class="ct-row" style="${pad}"><button class="ct-name" data-tog="${esc(n.key)}">${ico}<span>${esc(catLabel(n.id))}</span><span class="ct-arrow">${open ? "▾" : "▸"}</span></button></div>` +
+        (open ? `<div class="ct-row" style="padding-inline-start:${(depth + 1) * 14}px"><button class="ct-name sub ${sh && filt.cat === n.key ? "on" : ""}" data-cat="${esc(n.key)}">${t("allProducts")}</button></div>` + catTreeHTML(n.kids, depth + 1) : "");
     }).join("");
   }
   function catLinksHTML() {
+    const sh = view === "shop";
     const sale = saleList().length
-      ? `<button class="ct-name ${filt.cat === SALE ? "on" : ""}" data-cat="${SALE}">${catIcon("tag")}<span>${t("saleTitle")}</span></button>` : "";
-    return `<button class="ct-name ${!filt.cat && !catsGrid ? "on" : ""}" data-home="1">${catIcon("home")}<span>${t("homeLbl")}</span></button>` +
-      `<button class="ct-name ${catsGrid ? "on" : ""}" data-cats="all">${catIcon("tag")}<span>${t("allCats")}</span></button>` +
-      `<button class="ct-name ${filt.cat === ALL ? "on" : ""}" data-cat="${ALL}">${catIcon("tag")}<span>${t("allProductsLbl")}</span></button>` +
-      `<button class="ct-name ${cjMode ? "on" : ""}" data-cat="${CJ_CAT}">${catIcon("tag")}<span>${t("cjLbl")}</span></button>` +
+      ? `<button class="ct-name ${sh && filt.cat === SALE ? "on" : ""}" data-cat="${SALE}">${catIcon("tag")}<span>${t("saleTitle")}</span></button>` : "";
+    return `<button class="ct-name ${sh && !filt.cat && !catsGrid && !cjMode ? "on" : ""}" data-home="1">${catIcon("home")}<span>${t("homeLbl")}</span></button>` +
+      `<button class="ct-name ${sh && catsGrid ? "on" : ""}" data-cats="all">${catIcon("tag")}<span>${t("allCats")}</span></button>` +
+      `<button class="ct-name ${sh && !cjMode && filt.cat === ALL ? "on" : ""}" data-cat="${ALL}">${catIcon("tag")}<span>${t("allProductsLbl")}</span></button>` +
+      `<button class="ct-name ${sh && cjMode ? "on" : ""}" data-cat="${CJ_CAT}">${catIcon("tag")}<span>${t("cjLbl")}</span></button>` +
       sale + catTreeHTML(catRoot.kids, 0) +
       `<div class="ct-sep"></div><a class="ct-name ct-contact" href="contact.html">${catIcon("tag")}<span>${t("contactLbl")}</span></a>`;
   }

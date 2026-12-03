@@ -12,7 +12,7 @@
   function sym(code, c, lang) {
     var ar = lang !== "en";
     if (code === "SA" || code === "OM") return ar ? LOGO[code] : c.iso;
-    if (code === "AE") return ar ? "درهم إماراتي" : LOGO.AE;
+    if (code === "AE") return LOGO.AE;
     return ar ? c.sym.ar : c.sym.en;
   }
   // التفضيلات: كل عملة لها زوجين ثابتين (الرمز والكود). بالعربي: A · B، وبالإنجليزي تنعكس: B · A
