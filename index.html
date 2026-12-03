@@ -1576,9 +1576,10 @@
   // الشريط السفلي: زر واحد فقط فعّال، حسب الصفحة اللي فيها الزائر الآن
   function syncDock() {
     if (!window.ShowbizCore || !ShowbizCore.setDockOn) return;
-    // الشريط فيه 4 تبويبات: الرئيسية، البحث، المفضلة، حسابي. السلة ما لها تبويب، فما يتلون شي
-    const k = (view === "cart" || view === "checkout") ? ""
+    // الشريط: الرئيسية، العروض، السلة، حسابي
+    const k = (view === "cart" || view === "checkout") ? "cart"
       : view === "account" ? "acct"
+      : (view === "shop" && filt.cat === SALE) ? "offers"
       : "home";
     ShowbizCore.setDockOn(k);
   }
@@ -2171,8 +2172,6 @@
   // زر السلة يفتح اللوحة الجانبية (بدون ما يغادر الصفحة)
   document.getElementById("cartBtn").addEventListener("click", () => { ShowbizUI.open(); });
   document.getElementById("favBtn").addEventListener("click", () => { ShowbizUI.open("wish"); });
-  // التبويب "المفضلة" من صفحات ثانية يرجع للرئيسية ويفتح القائمة مباشرة
-  if (location.hash === "#wish") setTimeout(() => ShowbizUI.open("wish"), 0);
   // نافذة التفضيلات: اللغة والعملة
   function openPref(on) { document.getElementById("prefModal").classList.toggle("hidden", !on); }
   document.getElementById("prefBtn").addEventListener("click", () => openPref(true));

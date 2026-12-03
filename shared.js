@@ -328,19 +328,19 @@
     try { var st = document.createElement("style"); st.textContent = css; document.head.appendChild(st); } catch (e) {}
   })();
 
-  // ===== شريط التنقل السفلي (الجوال فقط): 4 تبويبات، الحبة الحمرا تتمدد للتبويب المختار مع اسمه =====
-  // يظهر في كل الصفحات وهو ثابت في مكانه. الترتيب ثابت: الرئيسية، البحث، المفضلة، حسابي
+  // ===== الشريط السفلي العائم في كل الصفحات: يختفي عند النزول ويرجع عند الرفعة =====
+  // 4 تبويبات: الرئيسية، العروض، السلة، حسابي. التبويب الحالي فقط يطلع اسمه (حبة برتقالية)، والباقي أيقونة بس
   var DOCK_SVG = {
     home: '<path d="M3 11l9-7 9 7v9h-6v-6H9v6H3z"/>',
-    search: '<circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2"/>',
-    heart: '<path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/>',
+    tag: '<path d="M3 12V4h8l10 10-8 8z"/><circle cx="7.5" cy="8.5" r="1.5"/>',
+    cart: '<path d="M3 4.5h2.2l2.3 11.2h10.4l2.1-7.6H6.6"/><circle cx="9.3" cy="19.5" r="1.4"/><circle cx="17" cy="19.5" r="1.4"/>',
     user: '<circle cx="12" cy="8" r="4"/><path d="M4.5 20.5c1.4-3.6 4.2-5.5 7.5-5.5s6.1 1.9 7.5 5.5"/>'
   };
   var DOCK_T = {
-    ar: { home: "الرئيسية", search: "البحث", likes: "المفضلة", acct: "حسابي" },
-    en: { home: "Home", search: "Search", likes: "Likes", acct: "Account" }
+    ar: { home: "الرئيسية", offers: "العروض", cart: "السلة", acct: "حسابي" },
+    en: { home: "Home", offers: "Offers", cart: "Cart", acct: "Account" }
   };
-  // الصفحة الرئيسية (index.html) تحدد التبويب الفعّال حسب الشي المفتوح فيها (مثلاً حسابي)
+  // الصفحة الرئيسية (index.html) تحدد التبويب الفعّال حسب الشي المفتوح فيها: الرئيسية أو العروض أو السلة أو حسابي
   var dockOn = null;
   function setDockOn(key) {
     dockOn = key;
@@ -351,51 +351,57 @@
   }
   function mountDock() {
     var b = document.body;
-    if (!b || document.getElementById("sbDock")) return;
+    if (!b || b.hasAttribute("data-nodock") || document.getElementById("sbDock")) return;
     var T = DOCK_T[uiLang()] || DOCK_T.ar;
     var page = (location.pathname.split("/").pop() || "index.html").toLowerCase();
     var items = [
       { href: "index.html", ic: "home", label: T.home, key: "home" },
-      { href: "search.html", ic: "search", label: T.search, key: "search" },
-      { href: "index.html#wish", ic: "heart", label: T.likes, key: "likes" },
+      { href: "index.html#discounts", ic: "tag", label: T.offers, key: "offers" },
+      { href: "cart.html", ic: "cart", label: T.cart, key: "cart" },
       { href: "account.html", ic: "user", label: T.acct, key: "acct" }
     ];
     var onKey = page === "index.html" ? (dockOn || "home")
-      : page === "search.html" ? "search"
-      : (/^(account|addresses|orders|delete-account)\.html$/.test(page) ? "acct" : "");
+      : (/^(account|addresses|orders|delete-account)\.html$/.test(page) ? "acct" : (page === "cart.html" ? "cart" : ""));
+    var st = readJSON("showbiz_state", {});
+    var n = Array.isArray(st.cart) ? st.cart.reduce(function (a, l) { return a + (Number(l.qty) || 0); }, 0) : 0;
     var nav = document.createElement("nav");
     nav.id = "sbDock"; nav.className = "sbdock"; nav.setAttribute("aria-label", "Navigation");
     nav.innerHTML = items.map(function (it) {
       var cls = it.key === onKey ? " on" : "";
+      var badge = it.key === "cart" && n > 0 ? '<span class="bd">' + n + "</span>" : "";
       return '<a href="' + it.href + '" data-k="' + it.key + '" class="tab' + cls + '">' +
         '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + DOCK_SVG[it.ic] + "</svg>" +
-        '<span class="tl">' + it.label + "</span></a>";
+        badge + '<span class="tl">' + it.label + "</span></a>";
     }).join("");
     b.appendChild(nav);
     b.classList.add("has-dock");
+    var last = window.scrollY || 0, tick = false;
+    window.addEventListener("scroll", function () {
+      if (tick) return; tick = true;
+      requestAnimationFrame(function () {
+        var y = window.scrollY || 0, d = y - last;
+        if (y < 60 || d < -6) nav.classList.remove("off");
+        else if (d > 6) nav.classList.add("off");
+        if (Math.abs(d) > 6) last = y;
+        tick = false;
+      });
+    }, { passive: true });
   }
   (function injectDockCss() {
-    var css = ".sbdock{position:fixed;left:16px;right:16px;bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:40;display:flex;justify-content:space-between;align-items:center;gap:4px;padding:6px;box-sizing:border-box;background:#FFF6E9;border:1.5px dashed #D8C9A8;border-radius:999px;box-shadow:0 8px 24px rgba(0,0,0,.15);}" +
-      ".sbdock a.tab{display:flex;align-items:center;justify-content:center;gap:0;height:44px;min-width:44px;padding:0 12px;border-radius:999px;color:#8A7A6A;background:transparent;text-decoration:none;overflow:hidden;white-space:nowrap;transition:background .35s cubic-bezier(.34,1.56,.64,1),padding .35s cubic-bezier(.34,1.56,.64,1),color .3s ease;-webkit-tap-highlight-color:transparent;}" +
-      ".sbdock a.tab.on{background:#E14D3A;color:#fff;gap:6px;padding:0 18px;}" +
-      ".sbdock svg{width:20px;height:20px;flex-shrink:0;}" +
+    var css = ".sbdock{position:fixed;left:50%;bottom:calc(12px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:40;width:min(calc(100% - 28px),440px);display:flex;align-items:center;gap:4px;padding:6px;border-radius:999px;background:rgba(14,24,42,.94);border:1px solid rgba(255,255,255,.08);box-shadow:0 12px 32px rgba(0,0,0,.4);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);transition:transform .35s ease,opacity .35s ease}" +
+      ".sbdock.off{transform:translate(-50%,160%);opacity:0;pointer-events:none}" +
+      ".sbdock a.tab{position:relative;flex:1 1 0;min-width:0;height:44px;display:flex;flex-direction:row;align-items:center;justify-content:center;gap:0;padding:0 8px;border-radius:999px;color:#9aa8bf;text-decoration:none;font-size:11px;font-weight:700;overflow:hidden;white-space:nowrap;transition:flex-grow .35s cubic-bezier(.34,1.56,.64,1),background .3s ease,color .3s ease,padding .35s cubic-bezier(.34,1.56,.64,1),gap .35s cubic-bezier(.34,1.56,.64,1);}" +
+      ".sbdock a.tab.on{flex:2.2 1 0;background:#f59e4b;color:#111;gap:6px;padding:0 14px;}" +
+      ".sbdock a svg{width:20px;height:20px;flex-shrink:0;}" +
       ".sbdock a.tab.on svg{animation:sbTabBump .4s ease;}" +
       "@keyframes sbTabBump{0%{transform:scale(1)}50%{transform:scale(1.2)}100%{transform:scale(1)}}" +
-      ".sbdock .tl{font-size:14px;font-weight:600;max-width:0;opacity:0;overflow:hidden;transition:max-width .35s cubic-bezier(.34,1.56,.64,1),opacity .3s ease;}" +
+      ".sbdock .tl{max-width:0;opacity:0;overflow:hidden;transition:max-width .35s cubic-bezier(.34,1.56,.64,1),opacity .3s ease;}" +
       ".sbdock a.tab.on .tl{max-width:90px;opacity:1;}" +
-      "@media (min-width:768px){.sbdock{display:none!important}}" +
-      "@media (max-width:767px){body.has-dock{padding-bottom:calc(96px + env(safe-area-inset-bottom,0px))}}" +
-      "@media (prefers-reduced-motion:reduce){.sbdock *{transition:none!important;animation:none!important}}";
+      ".sbdock .bd{position:absolute;top:3px;inset-inline-start:calc(50% + 6px);min-width:17px;height:17px;border-radius:999px;background:#2ec4b6;color:#06201d;font-size:10px;font-weight:800;display:flex;align-items:center;justify-content:center;padding:0 4px}" +
+      "body.has-dock{padding-bottom:calc(92px + env(safe-area-inset-bottom,0px))}" +
+      "@media (prefers-reduced-motion:reduce){.sbdock,.sbdock a.tab,.sbdock .tl{transition:none!important;animation:none!important}}";
     try { var st = document.createElement("style"); st.textContent = css; document.head.appendChild(st); } catch (e) {}
   })();
-  // "المفضلة" تفتح قائمة المفضلة في الرئيسية، من أي صفحة
-  document.addEventListener("click", function (e) {
-    var a = e.target.closest && e.target.closest('a[href="index.html#wish"]');
-    if (!a) return;
-    var page = (location.pathname.split("/").pop() || "index.html").toLowerCase();
-    if (page !== "index.html" || !window.ShowbizUI) return;
-    e.preventDefault(); ShowbizUI.open("wish");
-  });
 
   // ===== خانات الكود (OTP): شكل زجاجي، نبضة عند الكتابة، تجمّع أثناء التحقق، أخضر عند النجاح، واهتزاز أحمر عند الخطأ =====
   (function otpCss() {
