@@ -170,9 +170,9 @@
       '<button type="button" class="sba-g" data-act="google"' + (S.busy ? " disabled" : "") + '>' + GOOGLE + '<span>' + t.google + '</span></button>';
   }
   function codeBoxes(p) {
-    var boxes = "";
-    for (var i = 0; i < 6; i++) boxes += '<input inputmode="numeric" autocomplete="one-time-code" data-otp="' + p + '" data-i="' + i + '" aria-label="' + (i + 1) + '">';
-    return '<div class="sba-codes">' + boxes + '</div>';
+    var boxes = "", st = S.otp && S.otp.p === p ? " is-" + S.otp.k : "";
+    for (var i = 0; i < 6; i++) boxes += '<input inputmode="numeric" autocomplete="one-time-code" data-otp="' + p + '" data-i="' + i + '" style="--gx:' + Math.round((2.5 - i) * 48) + 'px" aria-label="' + (i + 1) + '">';
+    return '<div class="sba-codes' + st + '">' + boxes + '</div>';
   }
   function activeHead(n, label) {
     return '<div class="sba-step-h"><span class="sba-num on">' + n + '</span><span>' + label + '</span></div>';
@@ -382,13 +382,14 @@
   async function verifyEmail() {
     var code = getCode("email");
     if (!/^\d{6}$/.test(code)) { S.err = { code: t.enterCode }; return render(); }
-    S.busy = true; render();
+    S.busy = true; S.otp = { p: "email", k: "busy" }; render();
     try {
       var r = await opts.sb.auth.verifyOtp({ email: S.email, token: code, type: "email" });
       if (r.error) r = await opts.sb.auth.verifyOtp({ email: S.email, token: code, type: "magiclink" });
-      if (r.error) { clearCode("email"); S.busy = false; S.err = { code: t.codeWrong }; S.focus = "email"; return render(); }
-      S.busy = false; S.emailVerified = true; S.err = {}; S.msg = ""; render();
-    } catch (e) { fail(e); }
+      if (r.error) { clearCode("email"); S.busy = false; S.otp = { p: "email", k: "err" }; S.err = { code: t.codeWrong }; S.focus = "email"; return render(); }
+      S.busy = false; S.otp = { p: "email", k: "ok" }; S.err = {}; S.msg = ""; render();
+      setTimeout(function () { if (!S) return; S.otp = null; S.emailVerified = true; render(); }, 800);
+    } catch (e) { S.otp = null; fail(e); }
   }
 
   async function changeEmail() {
@@ -420,12 +421,13 @@
   async function verifyPhone() {
     var code = getCode("sms");
     if (!/^\d{6}$/.test(code)) { S.err = { smsCode: t.enterCode }; return render(); }
-    S.busy = true; render();
+    S.busy = true; S.otp = { p: "sms", k: "busy" }; render();
     try {
       var r = await opts.sb.auth.verifyOtp({ phone: S.phone, token: code, type: "phone_change" });
-      if (r.error) { clearCode("sms"); S.busy = false; S.err = { smsCode: t.codeWrong }; S.focus = "sms"; return render(); }
-      S.busy = false; S.phoneVerified = true; S.err = {}; S.msg = ""; render();
-    } catch (e) { fail(e); }
+      if (r.error) { clearCode("sms"); S.busy = false; S.otp = { p: "sms", k: "err" }; S.err = { smsCode: t.codeWrong }; S.focus = "sms"; return render(); }
+      S.busy = false; S.otp = { p: "sms", k: "ok" }; S.err = {}; S.msg = ""; render();
+      setTimeout(function () { if (!S) return; S.otp = null; S.phoneVerified = true; render(); }, 800);
+    } catch (e) { S.otp = null; fail(e); }
   }
 
   function changePhone() {
@@ -698,6 +700,8 @@
         return submit();
       }
       el.value = digits.slice(-1);
+      el.classList.remove("pop"); void el.offsetWidth; el.classList.add("pop");
+      if (S.otp && S.otp.k === "err") { S.otp = null; var bx = el.closest(".sba-codes"); if (bx) bx.classList.remove("is-err"); }
       if (el.value && i < 5) focusBox(p, i + 1);
       submit();
     });

@@ -328,21 +328,19 @@
     try { var st = document.createElement("style"); st.textContent = css; document.head.appendChild(st); } catch (e) {}
   })();
 
-  // ===== الشريط السفلي العائم في كل الصفحات: يختفي عند النزول ويرجع عند الرفعة =====
-  // data-nodock على الصفحة يلغيه. data-dock="contact" يعرض: تسوّق، واتساب، اتصال
+  // ===== شريط التنقل السفلي (الجوال فقط): 4 تبويبات، الحبة الحمرا تتمدد للتبويب المختار مع اسمه =====
+  // يظهر في كل الصفحات وهو ثابت في مكانه. الترتيب ثابت: الرئيسية، البحث، المفضلة، حسابي
   var DOCK_SVG = {
     home: '<path d="M3 11l9-7 9 7v9h-6v-6H9v6H3z"/>',
-    tag: '<path d="M3 12V4h8l10 10-8 8z"/><circle cx="7.5" cy="8.5" r="1.5"/>',
-    cart: '<path d="M3 4.5h2.2l2.3 11.2h10.4l2.1-7.6H6.6"/><circle cx="9.3" cy="19.5" r="1.4"/><circle cx="17" cy="19.5" r="1.4"/>',
-    user: '<circle cx="12" cy="8" r="4"/><path d="M4.5 20.5c1.4-3.6 4.2-5.5 7.5-5.5s6.1 1.9 7.5 5.5"/>',
-    chat: '<path d="M4 20l1.3-4A8 8 0 1 1 8 18.7z"/>',
-    phone: '<path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z"/>'
+    search: '<circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2"/>',
+    heart: '<path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/>',
+    user: '<circle cx="12" cy="8" r="4"/><path d="M4.5 20.5c1.4-3.6 4.2-5.5 7.5-5.5s6.1 1.9 7.5 5.5"/>'
   };
   var DOCK_T = {
-    ar: { home: "الرئيسية", offers: "العروض", cart: "السلة", acct: "حسابي", wa: "واتساب", call: "اتصال", shop: "تسوّق" },
-    en: { home: "Home", offers: "Offers", cart: "Cart", acct: "Account", wa: "WhatsApp", call: "Call", shop: "Shop" }
+    ar: { home: "الرئيسية", search: "البحث", likes: "المفضلة", acct: "حسابي" },
+    en: { home: "Home", search: "Search", likes: "Likes", acct: "Account" }
   };
-  // الصفحة الرئيسية (index.html) تحدد الزر الفعّال حسب القسم المفتوح: الرئيسية أو العروض أو السلة أو حسابي
+  // الصفحة الرئيسية (index.html) تحدد التبويب الفعّال حسب الشي المفتوح فيها (مثلاً حسابي)
   var dockOn = null;
   function setDockOn(key) {
     dockOn = key;
@@ -353,60 +351,70 @@
   }
   function mountDock() {
     var b = document.body;
-    if (!b || b.hasAttribute("data-nodock") || document.getElementById("sbDock")) return;
-    var T = DOCK_T[uiLang()];
+    if (!b || document.getElementById("sbDock")) return;
+    var T = DOCK_T[uiLang()] || DOCK_T.ar;
     var page = (location.pathname.split("/").pop() || "index.html").toLowerCase();
-    var contact = b.getAttribute("data-dock") === "contact";
-    var items = contact
-      ? [{ href: "index.html", ic: "cart", label: T.shop, key: "shop" },
-         { href: "https://wa.me/" + CONTACT.whatsapp, ic: "chat", label: T.wa, key: "wa", ext: true },
-         { href: "tel:" + CONTACT.call, ic: "phone", label: T.call, key: "call" }]
-      : [{ href: "index.html", ic: "home", label: T.home, key: "home" },
-         { href: "index.html#discounts", ic: "tag", label: T.offers, key: "offers" },
-         { href: "cart.html", ic: "cart", label: T.cart, key: "cart" },
-         { href: "account.html", ic: "user", label: T.acct, key: "acct" }];
+    var items = [
+      { href: "index.html", ic: "home", label: T.home, key: "home" },
+      { href: "search.html", ic: "search", label: T.search, key: "search" },
+      { href: "index.html#wish", ic: "heart", label: T.likes, key: "likes" },
+      { href: "account.html", ic: "user", label: T.acct, key: "acct" }
+    ];
     var onKey = page === "index.html" ? (dockOn || "home")
-      : (/^(account|addresses|orders|delete-account)\.html$/.test(page) ? "acct" : (page === "cart.html" ? "cart" : ""));
-    var st = readJSON("showbiz_state", {});
-    var n = Array.isArray(st.cart) ? st.cart.reduce(function (a, l) { return a + (Number(l.qty) || 0); }, 0) : 0;
+      : page === "search.html" ? "search"
+      : (/^(account|addresses|orders|delete-account)\.html$/.test(page) ? "acct" : "");
     var nav = document.createElement("nav");
     nav.id = "sbDock"; nav.className = "sbdock"; nav.setAttribute("aria-label", "Navigation");
     nav.innerHTML = items.map(function (it) {
-      var cls = (!contact && it.key === onKey) ? "on" : "";
-      var badge = it.key === "cart" && n > 0 ? '<span class="bd">' + n + "</span>" : "";
-      return '<a href="' + it.href + '" data-k="' + it.key + '" class="' + cls + '"' + (it.ext ? ' target="_blank" rel="noopener"' : "") + ">" +
+      var cls = it.key === onKey ? " on" : "";
+      return '<a href="' + it.href + '" data-k="' + it.key + '" class="tab' + cls + '">' +
         '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + DOCK_SVG[it.ic] + "</svg>" +
-        badge + "<span>" + it.label + "</span></a>";
+        '<span class="tl">' + it.label + "</span></a>";
     }).join("");
     b.appendChild(nav);
     b.classList.add("has-dock");
-    var last = window.scrollY || 0, tick = false;
-    window.addEventListener("scroll", function () {
-      if (tick) return; tick = true;
-      requestAnimationFrame(function () {
-        var y = window.scrollY || 0, d = y - last;
-        if (y < 60 || d < -6) nav.classList.remove("off");
-        else if (d > 6) nav.classList.add("off");
-        if (Math.abs(d) > 6) last = y;
-        tick = false;
-      });
-    }, { passive: true });
   }
   (function injectDockCss() {
-    var css = ".sbdock{position:fixed;left:50%;bottom:calc(12px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:40;width:min(calc(100% - 28px),440px);display:flex;align-items:center;gap:4px;padding:6px;border-radius:999px;background:rgba(14,24,42,.94);border:1px solid rgba(255,255,255,.08);box-shadow:0 12px 32px rgba(0,0,0,.4);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);transition:transform .35s ease,opacity .35s ease}" +
-      ".sbdock.off{transform:translate(-50%,160%);opacity:0;pointer-events:none}" +
-      ".sbdock a{position:relative;flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:8px 2px;border-radius:999px;color:#9aa8bf;text-decoration:none;font-size:11px;font-weight:700;transition:background .3s ease,color .3s ease}" +
-      ".sbdock a svg{width:20px;height:20px}" +
-      ".sbdock a.on{background:#f59e4b;color:#111}" +
-      ".sbdock a > span:last-child{white-space:nowrap}" +
-      ".sbdock .bd{position:absolute;top:3px;inset-inline-start:calc(50% + 6px);min-width:17px;height:17px;border-radius:999px;background:#2ec4b6;color:#06201d;font-size:10px;font-weight:800;display:flex;align-items:center;justify-content:center;padding:0 4px}" +
-      "body.has-dock{padding-bottom:calc(92px + env(safe-area-inset-bottom,0px))}" +
-      "@media (prefers-reduced-motion:reduce){.sbdock{transition:none}}";
+    var css = ".sbdock{position:fixed;left:16px;right:16px;bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:40;display:flex;justify-content:space-between;align-items:center;gap:4px;padding:6px;box-sizing:border-box;background:#FFF6E9;border:1.5px dashed #D8C9A8;border-radius:999px;box-shadow:0 8px 24px rgba(0,0,0,.15);}" +
+      ".sbdock a.tab{display:flex;align-items:center;justify-content:center;gap:0;height:44px;min-width:44px;padding:0 12px;border-radius:999px;color:#8A7A6A;background:transparent;text-decoration:none;overflow:hidden;white-space:nowrap;transition:background .35s cubic-bezier(.34,1.56,.64,1),padding .35s cubic-bezier(.34,1.56,.64,1),color .3s ease;-webkit-tap-highlight-color:transparent;}" +
+      ".sbdock a.tab.on{background:#E14D3A;color:#fff;gap:6px;padding:0 18px;}" +
+      ".sbdock svg{width:20px;height:20px;flex-shrink:0;}" +
+      ".sbdock a.tab.on svg{animation:sbTabBump .4s ease;}" +
+      "@keyframes sbTabBump{0%{transform:scale(1)}50%{transform:scale(1.2)}100%{transform:scale(1)}}" +
+      ".sbdock .tl{font-size:14px;font-weight:600;max-width:0;opacity:0;overflow:hidden;transition:max-width .35s cubic-bezier(.34,1.56,.64,1),opacity .3s ease;}" +
+      ".sbdock a.tab.on .tl{max-width:90px;opacity:1;}" +
+      "@media (min-width:768px){.sbdock{display:none!important}}" +
+      "@media (max-width:767px){body.has-dock{padding-bottom:calc(96px + env(safe-area-inset-bottom,0px))}}" +
+      "@media (prefers-reduced-motion:reduce){.sbdock *{transition:none!important;animation:none!important}}";
+    try { var st = document.createElement("style"); st.textContent = css; document.head.appendChild(st); } catch (e) {}
+  })();
+  // "المفضلة" تفتح قائمة المفضلة في الرئيسية، من أي صفحة
+  document.addEventListener("click", function (e) {
+    var a = e.target.closest && e.target.closest('a[href="index.html#wish"]');
+    if (!a) return;
+    var page = (location.pathname.split("/").pop() || "index.html").toLowerCase();
+    if (page !== "index.html" || !window.ShowbizUI) return;
+    e.preventDefault(); ShowbizUI.open("wish");
+  });
+
+  // ===== خانات الكود (OTP): شكل زجاجي، نبضة عند الكتابة، تجمّع أثناء التحقق، أخضر عند النجاح، واهتزاز أحمر عند الخطأ =====
+  (function otpCss() {
+    var css = ".sba-codes input,.otp .obox{background:rgba(255,255,255,.07);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);" +
+      "border:1px solid rgba(255,255,255,.16);border-radius:16px;color:#eef2f7;box-shadow:inset 0 1px 0 rgba(255,255,255,.12),0 6px 18px rgba(0,0,0,.18);" +
+      "height:clamp(46px,13vw,60px);width:100%;min-width:0;max-width:100%;text-align:center;font-size:22px;font-weight:800;padding:0;margin:0;" +
+      "caret-color:#f59e4b;transition:border-color .2s,background .2s,box-shadow .2s;box-sizing:border-box;}" +
+      ".sba-codes input:focus,.otp .obox:focus{border-color:#f59e4b;background:rgba(245,158,75,.1);outline:none;box-shadow:0 0 0 3px rgba(245,158,75,.22);}" +
+      ".sba-codes input.pop,.otp .obox.pop{animation:sbaOtpPop .22s ease;}" +
+      "@keyframes sbaOtpPop{0%{transform:scale(1)}50%{transform:scale(1.1)}100%{transform:scale(1)}}" +
+      ".sba-codes.is-busy input,.otp.is-busy .obox{animation:sbaOtpGather 1s ease-in-out infinite;}" +
+      "@keyframes sbaOtpGather{0%,100%{transform:translateX(0)}50%{transform:translateX(var(--gx,0)) scale(.9)}}" +
+      ".sba-codes.is-ok input,.otp.is-ok .obox{border-color:#34d399;background:rgba(52,211,153,.14);color:#7ee2a8;box-shadow:0 0 0 3px rgba(52,211,153,.2);}" +
+      ".sba-codes.is-err input,.otp.is-err .obox{border-color:#f87171;background:rgba(248,113,113,.12);color:#ffb4bf;animation:sbaOtpShake .45s ease;}" +
+      "@keyframes sbaOtpShake{0%,100%{transform:translateX(0)}20%{transform:translateX(-8px)}40%{transform:translateX(8px)}60%{transform:translateX(-6px)}80%{transform:translateX(4px)}}" +
+      "@media (prefers-reduced-motion:reduce){.sba-codes input,.otp .obox{animation:none!important}}";
     try { var st = document.createElement("style"); st.textContent = css; document.head.appendChild(st); } catch (e) {}
   })();
 
-  // الجوال: أي خانة أقل من 16px تخلي الآيفون يكبّر الصفحة. نخليها 16px على الشاشات اللمسية فقط
-  // وأزرار الأيقونات 44px على الأصابع
   (function touchCss() {
     var css = "@media (pointer:coarse){input,select,textarea{font-size:16px!important}" +
       ".ic-btn,.hd-row .ic-btn{min-width:44px;min-height:44px}}";

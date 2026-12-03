@@ -638,9 +638,9 @@ html[dir=rtl] #sortSel{padding:0 12px 0 26px;background-position:left 10px cente
 .pbody .row2{margin-top:auto;padding-top:10px}
 .price{min-height:1.5em}
 .ad{background:none;border:0;padding:0;min-height:0;position:relative;margin:10px 0 4px}
-.ad-s{position:relative;border-radius:18px;border:1px solid var(--line);padding:18px 52px 16px;min-height:138px;color:#fff;background:linear-gradient(125deg,#17264a 0%,#25396a 58%,#c96a2a 130%)}
+.ad-s{position:relative;border-radius:18px;border:1px solid var(--line);padding:18px 52px 16px;min-height:138px;color:#fff;background:#1d2a44}
 .ad-s.v1{background:linear-gradient(125deg,#12343a 0%,#1f6b64 60%,#5fb89b 140%)}
-.ad-s.v2{background:linear-gradient(125deg,#3a1a3a 0%,#7a2d5c 60%,#f59e4b 140%)}
+.ad-s.v2{background:#2b2431}
 .ad-s[hidden]{display:none}
 .ad .ad-arr{position:absolute;top:50%;transform:translateY(-50%);z-index:2;width:30px;height:30px;min-height:0;margin:0;padding:0;border:0;border-radius:50%;background:rgba(0,0,0,.28);color:#fff;display:flex;align-items:center;justify-content:center;font-size:20px;line-height:1;cursor:pointer}
 .ad .ad-arr:hover{background:rgba(0,0,0,.42)}
