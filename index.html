@@ -249,6 +249,8 @@
   #pmodal .gallery { position:relative; top:auto; height:320px; border-radius:0; margin:0 -16px; width:calc(100% + 32px); background:var(--card2,#15203a); transition:none; }
   .pp-rate { display:flex; align-items:center; gap:8px; flex-wrap:wrap; font-size:14px; margin:0 0 8px; }
   .pp-short { margin:0 0 12px; color:var(--muted); font-size:14px; line-height:1.7; }
+  .pp-dimgs { display:flex; gap:10px; overflow-x:auto; scroll-snap-type:x mandatory; margin-top:12px; padding-bottom:6px; -webkit-overflow-scrolling:touch; }
+  .pp-dimgs img { flex:0 0 78%; max-width:78%; height:auto; border-radius:12px; scroll-snap-align:start; background:#f3f4f6; }
   .pp-sec { border-top:1px solid var(--line); margin-top:18px; padding-top:14px; }
   .pp-sec h4 { margin:0 0 10px; font-size:16px; }
   .pp-long { margin:0; line-height:1.9; font-size:14px; color:var(--muted); white-space:pre-line; }
@@ -591,6 +593,14 @@
     return state.lang === "ar" ? `${n} ${s}` : `${s} ${n}`;
   }
   const fmt = (amount) => fmtFor(state.country, amount);
+  // نطاق السعر: العملة تنكتب مرة وحدة بعد الرقم الأكبر (أو قبل الرقم بالإنجليزي)
+  function fmtRange(a, b) {
+    const key = COUNTRIES[state.country] ? state.country : "BH";
+    const c = COUNTRIES[key];
+    const n1 = Number(a).toFixed(c.dec), n2 = Number(b).toFixed(c.dec);
+    const s = ShowbizCur.sym(key, c, state.lang);
+    return state.lang === "ar" ? `${n1} – ${n2} ${s}` : `${s} ${n1} – ${n2}`;
+  }
   const variantLabel = (v) => (state.lang === "ar" && v.keyAr) ? v.keyAr : (v.key ? String(v.key).replace(/-/g, " · ") : t("defaultVariant"));
   // اسم ووصف المنتج حسب اللغة المختارة
   const pName = (p) => (state.lang === "ar" && p.nameAr) ? p.nameAr : p.nameEn;
@@ -881,7 +891,9 @@
     const prices = p.variants.map(v => v.price);
     const min = Math.min(...prices), max = Math.max(...prices);
     if (p.choose) return `${t("fromPrice")} ${fmt(localPrice(min))}`;
-    return min === max ? fmt(localPrice(min)) : `${fmt(localPrice(min))} – ${fmt(localPrice(max))}`;
+    if (min === max) return fmt(localPrice(min));
+    if (state.cur === "USD") return `${fmt(localPrice(min))} – ${fmt(localPrice(max))}`;
+    return fmtRange(localPrice(min), localPrice(max));
   }
   function galleryFor(p, v) { return [...new Set([v && v.image, ...(p.images || []), p.image].filter(Boolean))]; }
   // خيارات المنتج المطلوب اختيارها (الإلكترونيات): الألوان والمقاسات بدون تحديد مسبق
@@ -1145,6 +1157,8 @@
 
     const txt = pDesc(p) || stripHTML(p.description) || "";
     const short = txt.slice(0, 140);
+    // صور الوصف (من CJ): تنعرض تحت النص في صف واحد يتسحب يمين ويسار
+    const descImgs = [...new Set(Array.from(String(p.description || "").matchAll(/<img[^>]+src=["']([^"']+)["']/gi), m => m[1]))].filter(u => /^https?:\/\//.test(u)).slice(0, 30);
     const d = (v && v.dimsCm) || p.dimsCm;
     const dims = d ? d.map(x => Number(x).toFixed(1)).join(" × ") + " cm" : "—";
     const w = (v && v.weightG) || p.weightG;
@@ -1166,7 +1180,7 @@
           ${reviewsFor(p).length ? `<div class="pp-rate">${starsHTML(avg)}<span class="muted">${avg.toFixed(1)}</span></div>` : ""}
           ${short ? `<p class="pp-short">${esc(short)}${txt.length > 140 ? "…" : ""}</p>` : ""}
           ${buy}
-          <section class="pp-sec"><h4>${t("detailsTitle")}</h4><p class="pp-long">${esc(txt.slice(0, 1500) || t("noDesc"))}</p></section>
+          <section class="pp-sec"><h4>${t("detailsTitle")}</h4><p class="pp-long">${esc(txt.slice(0, 1500) || t("noDesc"))}</p>${descImgs.length ? `<div class="pp-dimgs">${descImgs.map(src => `<img src="${esc(src)}" alt="" loading="lazy">`).join("")}</div>` : ""}</section>
           <section class="pp-sec"><h4>${t("specs")}</h4>
             <div class="row"><span class="muted">${t("dims")}</span><span>${dims}</span></div>
             <div class="row"><span class="muted">${t("weight")}</span><span>${w ? w + " g" : "—"}</span></div>
@@ -1269,8 +1283,11 @@
   function optDiff(p, x) {
     const d = x.price - cheapOf(p);
     if (!(d > 0)) return "";
-    const c = COUNTRIES[state.country] || COUNTRIES.BH;
-    return ` · +${Number(localPrice(d)).toFixed(c.dec)}`;
+    const key = COUNTRIES[state.country] ? state.country : "BH";
+    const c = COUNTRIES[key];
+    const n = Number(localPrice(d)).toFixed(c.dec);
+    if (state.cur === "USD") return ` · +${n} $`;
+    return ` · +${n} ${ShowbizCur.text(key, c, state.lang)}`;
   }
   // السعر يتبع المقاس فقط: أقل سعر بين الخيارات اللي فيها المقاس المختار (اللون ما يغيّر السعر)
   function sizePriceUSD(p) {
