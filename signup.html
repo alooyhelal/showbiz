@@ -78,7 +78,7 @@
 <script src="shared.js"></script>
 <script src="flags.js"></script>
 </head>
-<body data-xbar data-xhide=".top, .brand" data-nodock>
+<body data-xbar data-xhide=".top, .brand">
 <div class="wrap">
   <div class="card" id="app"></div>
   <div class="ver">v26 · 2026-11-23 09:40</div>
@@ -360,18 +360,35 @@
     if (seq !== S.sendSeq) return;
     S.sLoading = false; S.sCodeSent = true; cool.email = Date.now() + COOL_MS; render(); focusBox("email", 0);
   }
+  // حالة خانات الكود: busy (تتجمع وتدور)، ok (أخضر)، err (تهتز وتتلون أحمر)
+  function otpState(p, k) {
+    const first = document.querySelector(`[data-otp="${p}"]`);
+    const wrap = first && first.parentElement;
+    if (!wrap) return;
+    wrap.classList.remove("is-busy", "is-ok", "is-err");
+    if (k) wrap.classList.add("is-" + k);
+    [...wrap.querySelectorAll(`[data-otp="${p}"]`)].forEach((b, i) => b.style.setProperty("--gx", Math.round((2.5 - i) * 48) + "px"));
+  }
+  // كتابة رقم: نبضة صغيرة، وأي خطأ سابق يُمسح بمجرد الكتابة
+  document.addEventListener("input", (e) => {
+    const el = e.target;
+    if (!(el && el.dataset && el.dataset.otp)) return;
+    el.classList.remove("pop"); void el.offsetWidth; el.classList.add("pop");
+    if (el.parentElement) el.parentElement.classList.remove("is-err");
+  });
   async function verifyEmail() {
     if (S.busy) return;
     const code = getCode("email");
     if (!/^\d{6}$/.test(code)) return showMsg("email", t().enterCode, "err");
-    S.busy = true; showMsg("email", t().checking, "info");
+    S.busy = true; showMsg("email", t().checking, "info"); otpState("email", "busy");
     try {
       let res = await sb.auth.verifyOtp({ email: S.sEmail, token: code, type: "email" });
       if (res.error) res = await sb.auth.verifyOtp({ email: S.sEmail, token: code, type: "magiclink" });
       if (res.error) throw res.error;
-      S.sVerified = true; S.sMsg = null; toast(t().emailOk); render();
+      otpState("email", "ok");
+      setTimeout(() => { S.sVerified = true; S.sMsg = null; toast(t().emailOk); render(); }, 800);
     } catch (e) {
-      clearCode("email"); focusBox("email", 0);
+      clearCode("email"); otpState("email", "err"); focusBox("email", 0);
       showMsg("email", codeErr(e), "err");
     } finally { S.busy = false; }
   }
@@ -405,13 +422,14 @@
     if (S.busy) return;
     const code = getCode("sms");
     if (!/^\d{6}$/.test(code)) return showMsg("sms", t().enterCode, "err");
-    S.busy = true; showMsg("sms", t().checking, "info");
+    S.busy = true; showMsg("sms", t().checking, "info"); otpState("sms", "busy");
     try {
       const { error } = await sb.auth.verifyOtp({ phone: S.pFull, token: code, type: "phone_change" });
       if (error) throw error;
-      S.pVerified = true; S.pMsg = null; toast(t().phoneOk); render();
+      otpState("sms", "ok");
+      setTimeout(() => { S.pVerified = true; S.pMsg = null; toast(t().phoneOk); render(); }, 800);
     } catch (e) {
-      clearCode("sms"); focusBox("sms", 0);
+      clearCode("sms"); otpState("sms", "err"); focusBox("sms", 0);
       showMsg("sms", codeErr(e), "err");
     } finally { S.busy = false; }
   }

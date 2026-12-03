@@ -224,13 +224,9 @@
   };
 
   function svgImg(label, emoji, hue) {
-    var h2 = (hue + 40) % 360;
     var lab = String(label).replace(/[&<>"]/g, "");
     var s = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 600">' +
-      '<defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1">' +
-      '<stop offset="0" stop-color="hsl(' + hue + ',70%,55%)"/>' +
-      '<stop offset="1" stop-color="hsl(' + h2 + ',70%,30%)"/></linearGradient></defs>' +
-      '<rect width="600" height="600" fill="url(#g)"/>' +
+      '<rect width="600" height="600" fill="hsl(' + hue + ',60%,42%)"/>' +
       '<text x="300" y="290" font-size="200" text-anchor="middle" dominant-baseline="middle">' + emoji + '</text>' +
       '<text x="300" y="500" font-size="40" fill="#fff" text-anchor="middle" font-family="Arial,sans-serif">' + lab + '</text></svg>';
     return "data:image/svg+xml;charset=utf-8," + encodeURIComponent(s);
@@ -281,7 +277,9 @@
     var parts = path.split("/");
     var root = parts[0];
     var sub = parts.length > 1 ? parts[1] : "";
-    var hue = (n * 37) % 360;
+    // ألوان مسطحة بدون أزرق أو بنفسجي (التدرجات والألوان الباردة صارت ما تنعرض)
+    var HUES = [0, 25, 45, 80, 120, 150, 350, 10, 40, 95];
+    var hue = HUES[n % HUES.length];
     var sku = "DEMO-" + String(n).padStart(3, "0");
     // بعض المنتجات عليها خصم (سعر قبل الخصم أعلى)
     var compareAt = (n % 4 === 0) ? Math.round(price * 1.25) : 0;
@@ -304,7 +302,7 @@
       bestseller: n % 7 === 3,
       choose: built.choose,
       image: svgImg(name, emoji, hue),
-      images: [svgImg(name, emoji, hue), svgImg(name + " 2", emoji, (hue + 90) % 360)],
+      images: [svgImg(name, emoji, hue), svgImg(name + " 2", emoji, HUES[(n + 3) % HUES.length])],
       variants: built.variants
     };
   });
