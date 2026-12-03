@@ -342,6 +342,15 @@
     ar: { home: "الرئيسية", offers: "العروض", cart: "السلة", acct: "حسابي", wa: "واتساب", call: "اتصال", shop: "تسوّق" },
     en: { home: "Home", offers: "Offers", cart: "Cart", acct: "Account", wa: "WhatsApp", call: "Call", shop: "Shop" }
   };
+  // الصفحة الرئيسية (index.html) تحدد الزر الفعّال حسب القسم المفتوح: الرئيسية أو العروض أو السلة أو حسابي
+  var dockOn = null;
+  function setDockOn(key) {
+    dockOn = key;
+    var nav = document.getElementById("sbDock");
+    if (!nav) return;
+    var links = nav.querySelectorAll("a[data-k]");
+    for (var i = 0; i < links.length; i++) links[i].classList.toggle("on", links[i].getAttribute("data-k") === key);
+  }
   function mountDock() {
     var b = document.body;
     if (!b || b.hasAttribute("data-nodock") || document.getElementById("sbDock")) return;
@@ -356,7 +365,7 @@
          { href: "index.html#discounts", ic: "tag", label: T.offers, key: "offers" },
          { href: "cart.html", ic: "cart", label: T.cart, key: "cart" },
          { href: "account.html", ic: "user", label: T.acct, key: "acct" }];
-    var onKey = page === "index.html" ? "home"
+    var onKey = page === "index.html" ? (dockOn || "home")
       : (/^(account|addresses|orders|delete-account)\.html$/.test(page) ? "acct" : (page === "cart.html" ? "cart" : ""));
     var st = readJSON("showbiz_state", {});
     var n = Array.isArray(st.cart) ? st.cart.reduce(function (a, l) { return a + (Number(l.qty) || 0); }, 0) : 0;
@@ -365,7 +374,7 @@
     nav.innerHTML = items.map(function (it) {
       var cls = (!contact && it.key === onKey) ? "on" : "";
       var badge = it.key === "cart" && n > 0 ? '<span class="bd">' + n + "</span>" : "";
-      return '<a href="' + it.href + '" class="' + cls + '"' + (it.ext ? ' target="_blank" rel="noopener"' : "") + ">" +
+      return '<a href="' + it.href + '" data-k="' + it.key + '" class="' + cls + '"' + (it.ext ? ' target="_blank" rel="noopener"' : "") + ">" +
         '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + DOCK_SVG[it.ic] + "</svg>" +
         badge + "<span>" + it.label + "</span></a>";
     }).join("");
@@ -608,6 +617,7 @@
   }
 
   window.ShowbizCore = {
+    setDockOn: setDockOn,
     setFooter: function (full) { buildFooter(!!full); },
     theme: themeNow,
     setTheme: setTheme,
