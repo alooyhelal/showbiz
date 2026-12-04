@@ -1,0 +1,250 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>لوحة التحكم | Showbiz</title>
+<style>
+  :root{--bg:#0b1220;--card:#131c2e;--card2:#1a2540;--line:#26334f;--fg:#eef2f7;--mut:#93a1b8;--acc:#f59e4b;--ok:#34d399;--err:#f87171;--r:16px}
+  *{box-sizing:border-box}
+  html,body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.6 "Segoe UI",Tahoma,system-ui,sans-serif}
+  body{min-height:100vh;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+  button,input{font:inherit;color:inherit}
+  [hidden]{display:none!important}
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:46px;padding:0 20px;border-radius:12px;border:1px solid var(--line);background:var(--card2);cursor:pointer;transition:transform .15s,background .2s,border-color .2s}
+  .btn:hover{border-color:#3a4a6e}
+  .btn:active{transform:scale(.98)}
+  .btn:focus-visible,input:focus-visible,.nav a:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+  .btn.primary{background:var(--acc);border-color:var(--acc);color:#111;font-weight:800;width:100%}
+  .btn.primary:hover{background:#ffb265}
+  .btn.primary:disabled{opacity:.6;cursor:wait}
+
+  /* ===== شاشة الدخول ===== */
+  #gate{min-height:100vh;display:flex;align-items:center;justify-content:center;padding-block:32px}
+  .login{width:100%;max-width:420px;background:var(--card);border:1px solid var(--line);border-radius:22px;padding:32px 26px;box-shadow:0 30px 60px -20px rgba(0,0,0,.6)}
+  .brand{display:flex;justify-content:center;font-size:26px;font-weight:800;letter-spacing:.3px;margin-bottom:6px}
+  .brand b{color:var(--acc)}
+  .login h1{margin:0 0 4px;font-size:20px;text-align:center}
+  .login p.sub{margin:0 0 24px;color:var(--mut);text-align:center;font-size:14px}
+  .field{display:block;margin-bottom:16px}
+  .field span{display:block;font-size:13px;color:var(--mut);margin-bottom:6px}
+  .field input{width:100%;min-height:48px;padding:0 14px;border-radius:12px;border:1px solid var(--line);background:var(--card2);font-size:16px}
+  .field input::placeholder{color:#5d6b86}
+  .pw{position:relative}
+  .pw button{position:absolute;inset-inline-end:6px;top:50%;transform:translateY(-50%);min-height:36px;padding:0 10px;border:0;background:transparent;color:var(--mut);cursor:pointer;font-size:13px}
+  .pw input{padding-inline-end:70px}
+  .msg{min-height:22px;margin:14px 0 0;text-align:center;font-size:14px;color:var(--err)}
+  .msg.ok{color:var(--ok)}
+
+  /* ===== الهيكل بعد الدخول ===== */
+  #panel{min-height:100vh}
+  .top{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:12px;min-height:60px;padding:10px 0;background:rgba(11,18,32,.9);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid var(--line);padding-top:max(10px,env(safe-area-inset-top,0px))}
+  .burger{width:46px;height:46px;border-radius:12px;border:1px solid var(--line);background:var(--card);display:flex;flex-direction:column;justify-content:center;align-items:center;gap:5px;cursor:pointer}
+  .burger i{display:block;width:20px;height:2px;border-radius:2px;background:var(--fg)}
+  .title{font-weight:800;font-size:17px;flex:1}
+  .who{font-size:13px;color:var(--mut);max-width:40vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  main{padding:24px 0 48px;max-width:1100px;margin:0 auto}
+  .head h2{margin:0 0 4px;font-size:22px}
+  .head p{margin:0 0 22px;color:var(--mut)}
+  .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px}
+  .stat{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:18px}
+  .stat small{color:var(--mut)}
+  .stat strong{display:block;font-size:26px;margin-top:4px}
+  .soon{margin-top:22px;background:var(--card);border:1px dashed #33466d;border-radius:var(--r);padding:22px;color:var(--mut)}
+
+  /* ===== القائمة الجانبية (من اليمين) ===== */
+  .scrim{position:fixed;inset:0;background:rgba(0,0,0,.55);opacity:0;pointer-events:none;transition:opacity .25s;z-index:40}
+  .scrim.on{opacity:1;pointer-events:auto}
+  .drawer{position:fixed;top:0;bottom:0;right:0;left:auto;width:min(320px,86vw);background:var(--card);border-left:1px solid var(--line);z-index:50;transform:translateX(100%);visibility:hidden;transition:transform .3s cubic-bezier(.2,.8,.2,1),visibility .3s;display:flex;flex-direction:column;padding:max(18px,env(safe-area-inset-top,0px)) 14px 18px;box-shadow:-20px 0 50px rgba(0,0,0,.5)}
+  .drawer.on{transform:none;visibility:visible}
+  .drawer .dh{display:flex;align-items:center;justify-content:space-between;padding:0 6px 14px;border-bottom:1px solid var(--line);margin-bottom:10px}
+  .drawer .dh b{font-size:17px}
+  .close{width:40px;height:40px;border-radius:10px;border:1px solid var(--line);background:var(--card2);cursor:pointer}
+  .nav{display:flex;flex-direction:column;gap:4px;overflow:auto;flex:1}
+  .nav a{display:flex;align-items:center;gap:12px;min-height:46px;padding:0 12px;border-radius:12px;color:var(--fg);text-decoration:none;cursor:pointer}
+  .nav a:hover{background:var(--card2)}
+  .nav a.on{background:var(--acc);color:#111;font-weight:800}
+  .nav .ic{width:22px;text-align:center;opacity:.9}
+  .nav .grp{margin:12px 12px 4px;font-size:12px;color:var(--mut);letter-spacing:.4px}
+  .drawer .out{margin-top:12px}
+  .drawer .out .btn{width:100%;border-color:#4a2a2a;color:#ffb4b4;background:transparent}
+  @media (prefers-reduced-motion:reduce){.drawer,.scrim{transition:none}}
+</style>
+</head>
+<body>
+
+<section id="gate">
+  <form class="login" id="loginForm" novalidate>
+    <div class="brand" dir="ltr">Show<b>biz</b></div>
+    <h1>لوحة التحكم</h1>
+    <p class="sub">سجّل دخولك للمتابعة</p>
+    <label class="field"><span>البريد الإلكتروني</span>
+      <input id="email" type="email" autocomplete="username" inputmode="email" placeholder="name@example.com" required>
+    </label>
+    <label class="field"><span>كلمة المرور</span>
+      <div class="pw">
+        <input id="pass" type="password" autocomplete="current-password" placeholder="••••••••" required>
+        <button type="button" id="showPw" aria-label="إظهار كلمة المرور">إظهار</button>
+      </div>
+    </label>
+    <button class="btn primary" id="loginBtn" type="submit">دخول</button>
+    <p class="msg" id="gateMsg" role="status" aria-live="polite"></p>
+  </form>
+</section>
+
+<section id="panel" hidden>
+  <header class="top">
+    <button class="burger" id="burger" aria-label="فتح القائمة" aria-controls="drawer" aria-expanded="false"><i></i><i></i><i></i></button>
+    <div class="title" id="pageTitle">الرئيسية</div>
+    <div class="who" id="who"></div>
+  </header>
+  <main id="view"></main>
+</section>
+
+<div class="scrim" id="scrim"></div>
+<aside class="drawer" id="drawer" aria-label="القائمة">
+  <div class="dh"><b>Showbiz</b><button class="close" id="closeDrawer" aria-label="إغلاق">✕</button></div>
+  <nav class="nav" id="nav"></nav>
+  <div class="out"><button class="btn" id="logoutBtn" type="button">تسجيل الخروج</button></div>
+</aside>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.50.0/dist/umd/supabase.js"></script>
+<script>
+(function () {
+  // لا تُدخل اللوحة داخل إطار في موقع ثاني
+  if (window.top !== window.self) { try { window.top.location = window.self.location; } catch (e) { document.body.innerHTML = ""; } }
+
+  // المفتاح العام فقط (آمن للمتصفح). الصلاحيات كلها من RLS في Supabase، وما فيه أي مفتاح سري هنا.
+  const SB_URL = "https://fgfteqzwmtxiluqvtrak.supabase.co";
+  const SB_KEY = "sb_publishable_yjE5H3v--wTK29FCi57xSA_TS3NOc5V";
+  const sb = window.supabase.createClient(SB_URL, SB_KEY, { auth: { persistSession: true, autoRefreshToken: true } });
+
+  const $ = (id) => document.getElementById(id);
+  const esc = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+
+  // ===== الأقسام =====
+  const SECTIONS = [
+    { id: "home", label: "الرئيسية", icon: "◈" },
+    { id: "products", label: "المنتجات", icon: "▣", group: "المتجر" },
+    { id: "categories", label: "الفئات", icon: "☰" },
+    { id: "banners", label: "الإعلانات", icon: "▤" },
+    { id: "orders", label: "الطلبات", icon: "▦", group: "الإدارة" },
+    { id: "customers", label: "الزبائن", icon: "◉" },
+    { id: "settings", label: "الإعدادات", icon: "⚙" }
+  ];
+  const SOON = {
+    products: "عرض المنتجات من CJ مع الإخفاء والتعديل، الخطوة الجاية.",
+    categories: "إضافة الفئات الرئيسية والفرعية، وترتيبها وإخفاؤها، الخطوة الجاية.",
+    banners: "تبديل صور الإعلانات وروابطها، الخطوة الجاية.",
+    orders: "قائمة الطلبات وتغيير الحالة وإضافة رقم التتبع، الخطوة الجاية.",
+    customers: "قائمة الزبائن وعدد طلباتهم، الخطوة الجاية.",
+    settings: "أسعار الصرف وشحن كل دولة والدول المتاحة، الخطوة الجاية."
+  };
+
+  function buildNav(active) {
+    let html = "", lastGroup = "";
+    SECTIONS.forEach((s) => {
+      if (s.group && s.group !== lastGroup) { html += '<div class="grp">' + esc(s.group) + "</div>"; lastGroup = s.group; }
+      const on = s.id === active;
+      html += '<a href="#' + s.id + '" data-id="' + s.id + '"' + (on ? ' class="on" aria-current="page"' : "") + '><span class="ic">' + s.icon + "</span>" + esc(s.label) + "</a>";
+    });
+    $("nav").innerHTML = html;
+  }
+
+  function route() {
+    const id = (location.hash || "#home").slice(1);
+    const sec = SECTIONS.find((s) => s.id === id) || SECTIONS[0];
+    buildNav(sec.id);
+    $("pageTitle").textContent = sec.label;
+    if (sec.id === "home") {
+      $("view").innerHTML =
+        '<div class="head"><h2>أهلاً بك</h2><p>نظرة سريعة على المتجر.</p></div>' +
+        '<div class="cards">' +
+        '<div class="stat"><small>الطلبات اليوم</small><strong>—</strong></div>' +
+        '<div class="stat"><small>المنتجات الظاهرة</small><strong>—</strong></div>' +
+        '<div class="stat"><small>الزبائن</small><strong>—</strong></div>' +
+        "</div>" +
+        '<div class="soon">الأرقام تظهر بعد ربط الطلبات والزبائن في الخطوات الجاية.</div>';
+    } else {
+      $("view").innerHTML = '<div class="head"><h2>' + esc(sec.label) + '</h2><p>قيد التطوير.</p></div><div class="soon">' + esc(SOON[sec.id]) + "</div>";
+    }
+    closeDrawer();
+    window.scrollTo(0, 0);
+  }
+
+  // ===== القائمة الجانبية =====
+  function openDrawer() {
+    $("drawer").classList.add("on"); $("scrim").classList.add("on");
+    $("burger").setAttribute("aria-expanded", "true");
+    setTimeout(() => $("closeDrawer").focus(), 50);
+  }
+  function closeDrawer() {
+    $("drawer").classList.remove("on"); $("scrim").classList.remove("on");
+    $("burger").setAttribute("aria-expanded", "false");
+  }
+  $("burger").addEventListener("click", openDrawer);
+  $("closeDrawer").addEventListener("click", closeDrawer);
+  $("scrim").addEventListener("click", closeDrawer);
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape") closeDrawer(); });
+  window.addEventListener("hashchange", () => { if (!$("panel").hidden) route(); });
+
+  // ===== الدخول والخروج =====
+  async function isAdmin() {
+    const { data, error } = await sb.rpc("is_admin");
+    return !error && data === true;
+  }
+  function showGate(msg, ok) {
+    $("panel").hidden = true; $("gate").hidden = false;
+    $("gateMsg").textContent = msg || ""; $("gateMsg").className = "msg" + (ok ? " ok" : "");
+  }
+  async function showPanel(session) {
+    $("gate").hidden = true; $("panel").hidden = false;
+    $("who").textContent = (session && session.user && session.user.email) || "";
+    if (!location.hash) history.replaceState(null, "", "#home");
+    route();
+  }
+  async function boot() {
+    try {
+      const { data } = await sb.auth.getSession();
+      if (data && data.session && (await isAdmin())) return showPanel(data.session);
+      if (data && data.session) await sb.auth.signOut();
+    } catch (e) { /* نعرض شاشة الدخول */ }
+    showGate();
+  }
+
+  $("showPw").addEventListener("click", () => {
+    const p = $("pass"), show = p.type === "password";
+    p.type = show ? "text" : "password";
+    $("showPw").textContent = show ? "إخفاء" : "إظهار";
+  });
+
+  $("loginForm").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const email = $("email").value.trim();
+    const pass = $("pass").value;
+    if (!email || !pass) return showGate("اكتب البريد وكلمة المرور");
+    const btn = $("loginBtn"); btn.disabled = true; btn.textContent = "جاري التحقق...";
+    try {
+      const { data, error } = await sb.auth.signInWithPassword({ email: email, password: pass });
+      if (error || !data || !data.session) return showGate("بيانات الدخول غير صحيحة");
+      if (!(await isAdmin())) { await sb.auth.signOut(); return showGate("هذا الحساب ما عنده صلاحية لوحة التحكم"); }
+      $("pass").value = "";
+      showPanel(data.session);
+    } catch (err) {
+      showGate("ما قدرنا نوصل للخادم، جرب مرة ثانية");
+    } finally { btn.disabled = false; btn.textContent = "دخول"; }
+  });
+
+  $("logoutBtn").addEventListener("click", async () => {
+    await sb.auth.signOut();
+    history.replaceState(null, "", location.pathname);
+    closeDrawer();
+    showGate("تم تسجيل الخروج", true);
+  });
+
+  boot();
+})();
+</script>
+</body>
+</html>
