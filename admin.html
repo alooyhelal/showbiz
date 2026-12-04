@@ -455,15 +455,28 @@
   const cache = { cj: null, cjErr: "", ov: null, pr: null, pc: null, cats: null };
   async function loadCJ(force) {
     if (cache.cj && !force) return cache.cj;
+    const ctl = new AbortController();
+    const timer = setTimeout(() => ctl.abort(), 45000);
     try {
-      const r = await fetch(WORKER + "?action=list", { cache: "no-store" });
-      const d = await r.json();
-      cache.cj = (d.products || []).filter((p) => p.variants && p.variants.length);
+      // الوضع المتدفق: كل منتج يوصل فور جهوز تفاصيله، وما ينتظر الوسيط كل المنتجات
+      const r = await fetch(WORKER + "?action=list&stream=1", { cache: "no-store", signal: ctl.signal });
+      if (!r.ok) throw new Error("HTTP " + r.status);
+      const text = await r.text();
+      const out = [];
+      for (const line of text.split("\n")) {
+        if (!line.trim()) continue;
+        const o = JSON.parse(line);
+        if (o.error) throw new Error(o.error);
+        if (o.product) out.push(o.product);
+      }
+      cache.cj = out;
       cache.cjErr = "";
     } catch (e) {
       cache.cj = [];
-      cache.cjErr = "تعذر جلب منتجات CJ من الوسيط";
-    }
+      cache.cjErr = e.name === "AbortError"
+        ? "انتهت مهلة جلب منتجات CJ (أكثر من 45 ثانية). حدّث الصفحة بعد شوي"
+        : "تعذر جلب منتجات CJ: " + e.message;
+    } finally { clearTimeout(timer); }
     return cache.cj;
   }
   const FIXED_DEFAULT = {
@@ -478,7 +491,7 @@
     // كل جدول يتحمّل لحاله: إذا جدول ناقص (مثلاً قبل تشغيل SQL) ما يوقف الباقي
     const safe = async (q, name) => {
       try {
-        const r = await q;
+        const r = await withTimeout(q, 15000);
         if (r.error) { cache.errs.push(name + ": " + r.error.message); return []; }
         return r.data || [];
       } catch (e) { cache.errs.push(name + ": " + e.message); return []; }
@@ -989,13 +1002,20 @@
     return out;
   }
   async function apiCall(action, body) {
-    const { data } = await sb.auth.getSession();
+    const { data } = await withTimeout(sb.auth.getSession(), 8000);
     if (!data || !data.session) throw new Error("انتهت الجلسة، سجّل الدخول من جديد");
-    const r = await fetch(FN_URL, {
+    const ctl = new AbortController();
+    const timer = setTimeout(() => ctl.abort(), 15000);
+    let r;
+    try {
+      r = await fetch(FN_URL, { signal: ctl.signal,
       method: "POST",
       headers: { apikey: SB_KEY, Authorization: "Bearer " + data.session.access_token, "Content-Type": "application/json" },
       body: JSON.stringify(Object.assign({ action: action }, body || {})),
     });
+    } catch (e) {
+      throw new Error(e.name === "AbortError" ? "انتهت مهلة الطلب، جرّب مرة ثانية" : e.message);
+    } finally { clearTimeout(timer); }
     const j = await r.json().catch(() => ({}));
     if (!r.ok || j.error) throw new Error(j.error || ("HTTP " + r.status));
     return j;
@@ -1022,6 +1042,7 @@
       $("backMain").onclick = restoreMain;
     } else {
       $("who").textContent = email;
+      apiCall("me").then((me) => { if (me && me.display_name && !previewInfo()) $("who").textContent = me.display_name; }).catch(() => {});
       $("pbar").hidden = true;
       $("pbar").innerHTML = "";
     }
