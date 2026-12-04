@@ -170,6 +170,9 @@
   .nav .nlink.d2{min-height:40px;font-size:13.5px;color:var(--mut)}
   .nav .nlink.d2.on{color:var(--fg)}
   .nav .nkids .nkids{margin-inline-start:10px}
+  .nav .ci{display:inline-flex;flex:0 0 auto;color:var(--mut);width:20px;justify-content:center}
+  .nav a.on .ci{color:var(--fg)}
+  .nav .nparent.d1 .ci{color:var(--mut)}
   .sh{display:flex;align-items:center;gap:12px;padding:18px 18px 14px;border-bottom:1px solid var(--line)}
   .sh-ic{width:52px;height:52px;border-radius:16px;border:1px solid var(--line);background:var(--card2);display:flex;align-items:center;justify-content:center;color:var(--acc);flex:0 0 auto}
   .sh-t{flex:1;min-width:0;text-align:right}
@@ -482,28 +485,37 @@
     cog: svgIc('<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/>')
   };
   I.chev = svgIc('<path d="M6 9l6 6 6-6"/>');
-  const ICONS = { home: I.home, store: I.products, ads: I.banners, sales: I.orders, system: I.settings };
+  I.megaphone = svgIc('<path d="M3 11v2a1 1 0 0 0 1 1h2l5 4V6L6 10H4a1 1 0 0 0-1 1z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/>');
+  I.grid = svgIc('<rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/>');
+  I.sliders = svgIc('<path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6"/>');
+  I.wrench = svgIc('<path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.8-3.8a6 6 0 0 1-7.9 7.9l-6.6 6.6a2.1 2.1 0 0 1-3-3l6.6-6.6a6 6 0 0 1 7.9-7.9z"/>');
+  I.footer = svgIc('<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 15h18"/>');
+  I.message = svgIc('<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>');
+  I.tag = svgIc('<path d="M20.6 13.4l-7.2 7.2a2 2 0 0 1-2.8 0L3 12V3h9l8.6 8.6a2 2 0 0 1 0 2.8z"/><circle cx="7.5" cy="7.5" r="1.5"/>');
+  const ICONS = { home: I.home, store: I.products, ads: I.megaphone, sales: I.orders, system: I.settings,
+    products: I.products, categories: I.categories, banners: I.banners, homeimg: I.grid, orders: I.orders, customers: I.customers,
+    "settings-store": I.sliders, maintenance: I.wrench, footer: I.footer, contact: I.message, account: I.shield };
   // شجرة القائمة: الأيقونة للعناصر الرئيسية فقط، والباقي بخط متقطع مثل القائمة المرجعية
   const NAV = [
     { id: "home", label: "الرئيسية", icon: "home" },
     { id: "store", label: "المتجر", icon: "store", children: [
-      { id: "products", label: "المنتجات" },
-      { id: "categories", label: "الفئات" },
+      { id: "products", label: "المنتجات", icon: "products" },
+      { id: "categories", label: "الفئات", icon: "categories" },
       { id: "ads", label: "الإعلانات", icon: "ads", children: [
-        { id: "banners", label: "اعلانات الموقع العامة" },
-        { id: "home-images", label: "صور الصفحة الرئيسة" }
+        { id: "banners", label: "اعلانات الموقع العامة", icon: "banners" },
+        { id: "home-images", label: "صور الصفحة الرئيسة", icon: "homeimg" }
       ] }
     ] },
     { id: "sales", label: "المبيعات", icon: "sales", children: [
-      { id: "orders", label: "الطلبات" },
-      { id: "customers", label: "الزبائن" }
+      { id: "orders", label: "الطلبات", icon: "orders" },
+      { id: "customers", label: "الزبائن", icon: "customers" }
     ] },
     { id: "system", label: "الإعدادات", icon: "system", children: [
-      { id: "settings-store", label: "اعدادات المتجر" },
-      { id: "maintenance", label: "إدارة وضع الصيانة" },
-      { id: "footer", label: "الفوتر (Footer)" },
-      { id: "contact", label: "تواصل معنا" },
-      { id: "account", label: "الحساب و الصلاحيات" }
+      { id: "settings-store", label: "اعدادات المتجر", icon: "settings-store" },
+      { id: "maintenance", label: "إدارة وضع الصيانة", icon: "maintenance" },
+      { id: "footer", label: "الفوتر (Footer)", icon: "footer" },
+      { id: "contact", label: "تواصل معنا", icon: "contact" },
+      { id: "account", label: "الحساب و الصلاحيات", icon: "account" }
     ] }
   ];
   const openSet = new Set();
@@ -520,7 +532,8 @@
   }
   function navHtml(nodes, active, depth) {
     return nodes.map((n) => {
-      const ic = n.icon ? '<span class="ic">' + ICONS[n.icon] + "</span>" : "";
+      // العناصر الرئيسية: أيقونة داخل مربع، والفرعية: أيقونة خفيفة بدون مربع
+      const ic = n.icon ? (depth === 0 ? '<span class="ic">' : '<span class="ci">') + ICONS[n.icon] + "</span>" : "";
       if (n.children) {
         const open = openSet.has(n.id);
         return '<button type="button" class="nparent d' + depth + '" data-open="' + n.id + '" aria-expanded="' + open + '">' + ic +
