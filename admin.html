@@ -163,6 +163,8 @@
   .nav .nparent{display:flex;align-items:center;gap:12px;width:100%;min-height:46px;padding:0 12px;border:0;border-radius:12px;background:transparent;color:var(--fg);font:inherit;cursor:pointer;text-align:right}
   .nav .nparent:hover{background:var(--card2)}
   .nav .nparent .nl{flex:1;min-width:0}
+  /* مجموعة فرعية (مثل الإعلانات داخل المتجر): رأسها يبدأ من أول القائمة، وعناصرها تنزاح تحته */
+  .nav .nparent.sub{margin-inline-start:-22px;width:calc(100% + 22px);padding-inline-start:12px}
   .nav .nparent .chev{display:inline-flex;transition:transform .2s;color:var(--mut)}
   .nav .nparent .chev.up{transform:rotate(180deg)}
   .nav .nkids{margin-inline-start:22px;padding-inline-start:14px;border-inline-start:1.5px dashed var(--line)}
@@ -536,7 +538,7 @@
       const ic = n.icon ? (depth === 0 ? '<span class="ic">' : '<span class="ci">') + ICONS[n.icon] + "</span>" : "";
       if (n.children) {
         const open = openSet.has(n.id);
-        return '<button type="button" class="nparent d' + depth + '" data-open="' + n.id + '" aria-expanded="' + open + '">' + ic +
+        return '<button type="button" class="nparent d' + depth + (depth > 0 ? " sub" : "") + '" data-open="' + n.id + '" aria-expanded="' + open + '">' + ic +
           '<span class="nl">' + esc(n.label) + "</span>" + '<span class="chev' + (open ? " up" : "") + '">' + I.chev + "</span></button>" +
           '<div class="nkids"' + (open ? "" : " hidden") + ">" + navHtml(n.children, active, depth + 1) + "</div>";
       }
