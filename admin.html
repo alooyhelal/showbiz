@@ -155,6 +155,12 @@
   .stat strong{background:linear-gradient(90deg,var(--fg),var(--acc));-webkit-background-clip:text;background-clip:text;color:transparent}
   .btn.primary{box-shadow:0 10px 22px -12px rgba(245,158,75,.7)}
   .head h2{font-size:24px;letter-spacing:.2px}
+  .login h1{font-size:24px;font-weight:800}
+  .pw button{display:inline-flex;align-items:center;justify-content:center;min-width:40px;min-height:40px;inset-inline-end:4px;border-radius:10px}
+  .pw .input{padding-inline-end:52px}
+  .linkbtn.forgot{width:auto;display:block;margin:0 0 18px auto;padding:0;min-height:0;color:var(--teal);font-size:14px}
+  .login-acts{display:grid;grid-template-columns:1fr 1.6fr;gap:12px}
+  .login-acts .btn{width:100%;min-height:50px;font-size:16px}
 </style>
 </head>
 <body>
@@ -162,19 +168,22 @@
 <section id="gate">
   <form class="login" id="loginForm" novalidate>
     <div class="brand" dir="ltr">Show<b>biz</b></div>
-    <h1>دخول المشرف</h1>
-    <p class="sub">سجّل دخولك للمتابعة</p>
+    <h1>تسجيل الدخول</h1>
+    <p class="sub">أدخل بيانات حساب لوحة التحكم للمتابعة.</p>
     <label class="field"><span>البريد الإلكتروني</span>
       <input class="input" id="email" type="email" autocomplete="username" inputmode="email" placeholder="name@example.com" required>
     </label>
     <label class="field"><span>كلمة المرور</span>
       <div class="pw">
-        <input class="input" id="pass" type="password" autocomplete="current-password" placeholder="••••••••" required>
-        <button type="button" id="showPw" aria-label="إظهار كلمة المرور">إظهار</button>
+        <input class="input" id="pass" type="password" autocomplete="current-password" placeholder="أدخل كلمة المرور" required>
+        <button type="button" id="showPw" aria-label="إظهار كلمة المرور" aria-pressed="false"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></button>
       </div>
     </label>
-    <button class="btn primary" id="loginBtn" type="submit">دخول</button>
-    <button type="button" class="linkbtn" id="forgot">نسيت كلمة المرور؟</button>
+    <button type="button" class="linkbtn forgot" id="forgot">نسيت كلمة المرور؟</button>
+    <div class="login-acts">
+      <button type="button" class="btn" id="cancelLogin">إلغاء</button>
+      <button class="btn primary" id="loginBtn" type="submit">دخول</button>
+    </div>
     <p class="gate-msg" id="gateMsg" role="status" aria-live="polite"></p>
   </form>
   <form class="login" id="setForm" hidden novalidate>
@@ -370,7 +379,8 @@
   $("showPw").addEventListener("click", () => {
     const p = $("pass"), show = p.type === "password";
     p.type = show ? "text" : "password";
-    $("showPw").textContent = show ? "إخفاء" : "إظهار";
+    $("showPw").setAttribute("aria-label", show ? "إخفاء كلمة المرور" : "إظهار كلمة المرور");
+    $("showPw").setAttribute("aria-pressed", String(show));
   });
 
   $("loginForm").addEventListener("submit", async (e) => {
@@ -408,10 +418,18 @@
     } finally { btn.disabled = false; btn.textContent = "دخول"; }
   });
 
-  $("logoutBtn").addEventListener("click", async () => {
-    if (!(await ask("تبي تسجل خروجك من اللوحة؟", "تسجيل الخروج"))) return;
+  $("logoutBtn").addEventListener("click", () => {
     history.replaceState(null, "", location.pathname);
     signOutWith("تم تسجيل الخروج");
+  });
+
+  $("cancelLogin").addEventListener("click", () => {
+    $("email").value = "";
+    $("pass").value = "";
+    $("pass").type = "password";
+    $("showPw").setAttribute("aria-pressed", "false");
+    showGate("");
+    $("email").focus();
   });
 
   // ===== القائمة الجانبية =====
