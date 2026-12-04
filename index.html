@@ -160,13 +160,9 @@
   .hs { display:flex; gap:12px; overflow-x:auto; padding-bottom:8px; scrollbar-width:none; scroll-snap-type:x proximity; }
   .hs > .card { scroll-snap-align:start; }
   .pimg { position:relative; }
-  .marq { overflow:hidden; background:linear-gradient(90deg,#f59e4b,#ef4444); color:#111; border-radius:14px; margin:4px 0 16px; }
-  .marq-in { display:flex; width:max-content; animation:sbMarq 28s linear infinite; }
-  .marq-in span { padding:12px 14px; font-weight:800; font-size:15px; white-space:nowrap; font-family:'Cairo',system-ui,sans-serif; }
-  .marq-in span:nth-child(even) { position:relative; padding-inline-end:26px; margin-inline-end:6px; }
-  .marq-in span:nth-child(even)::after { content:"%"; position:absolute; inset-inline-end:-2px; top:50%; transform:translateY(-50%); width:20px; height:20px; line-height:20px; border-radius:50%; background:#111; color:#f59e4b; font-size:11px; text-align:center; }
-  @keyframes sbMarq { to { transform:translateX(-50%); } }
-  @media (prefers-reduced-motion: reduce) { .marq-in { animation:none; } }
+  .marq { display:flex; align-items:baseline; gap:12px; flex-wrap:wrap; margin:4px 0 16px; padding:12px 16px; background:var(--card); border:1px solid var(--line); border-radius:12px; }
+  .marq-t { font-weight:600; font-size:15px; color:var(--orange); }
+  .marq-s { font-size:13px; color:var(--muted); }
   .cat-badge { position:absolute; top:10px; inset-inline-start:10px; z-index:1; background:#e11d48; color:#fff; font-size:12px; font-weight:700; padding:4px 10px; border-radius:6px; max-width:calc(100% - 16px); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
   .rv-row { gap:10px; }
   .rv { flex:0 0 116px; scroll-snap-align:start; background:var(--card); border:1px solid var(--line); border-radius:14px; padding:0 0 8px; overflow:hidden; color:var(--fg); font:inherit; font-size:12px; text-align:start; cursor:pointer; }
@@ -286,7 +282,7 @@
   .opt-row select { margin-bottom:0; }
   .gateBox .pref-list { max-height:44vh; }
   /* ===== v38: نظام التصميم (هوية بصرية موحدة، الداكن أساس والفاتح يتبعه) ===== */
-  :root { --teal:#2ec4b6; --teal-d:#1ea395; --f-head:"Cairo","Tajawal",system-ui,sans-serif; --f-body:"Tajawal","Cairo",system-ui,sans-serif; --f-num:"Inter","Cairo",system-ui,sans-serif; --r-lg:18px; --shadow:0 12px 32px rgba(0,0,0,.32); }
+  :root { --teal:var(--orange); --teal-d:var(--orange-d); --f-head:"IBM Plex Sans Arabic","IBM Plex Sans",system-ui,sans-serif; --f-body:"IBM Plex Sans Arabic","IBM Plex Sans",system-ui,sans-serif; --f-num:"IBM Plex Sans Arabic","IBM Plex Sans",system-ui,sans-serif; --r-lg:16px; --shadow:0 12px 32px rgba(0,0,0,.32); }
   body { font-family:var(--f-body); font-size:15px; line-height:1.65; -webkit-font-smoothing:antialiased; }
   h1,h2,h3,h4,.logo,.cat-tile,.pb-t,.ad-s h2 { font-family:var(--f-head); font-weight:800; letter-spacing:-.01em; }
   .pname, .mtitle { font-family:var(--f-head); font-weight:700; }
@@ -331,6 +327,7 @@
   .rv-star.on { color:var(--orange); }
   .stars { color:var(--orange); }
 </style>
+<link rel="stylesheet" href="polish.css">
 <script src="version.js"></script>
 <script src="shared.js"></script>
 <script src="auth-modal.js"></script>
@@ -465,7 +462,7 @@
       confirm:"تأكيد الطلب", confirmAddrNext:"تأكيد العنوان والانتقال للخطوة التالية", back:"رجوع",
       done:"تم حفظ الطلب بنجاح", doneLocal:"تعذر الحفظ في السيرفر، تم الحفظ في هذا المتصفح فقط",
       loadErr:"تعذر تحميل المنتجات، حاول مرة ثانية", loading:"جاري التحميل...",
-      noProducts:"ما فيه منتجات متاحة حاليًا", fillAll:"املأ كل الحقول",
+      noProducts:"ما فيه منتجات متاحة حاليًا", loadFail:"تعذّر تحميل المنتجات، جرّب بعد شوي", fillAll:"املأ كل الحقول",
       dims:"الأبعاد", weight:"الوزن", noDesc:"لا توجد تفاصيل إضافية", defaultVariant:"افتراضي",
       login:"تسجيل الدخول", account:"حسابي", logout:"تسجيل الخروج", myOrders:"طلباتي", noOrders:"ما عندك طلبات بعد",
       ordersErr:"تعذر تحميل الطلبات", editProfile:"تعديل بياناتي", save:"حفظ", saved:"تم الحفظ",
@@ -474,7 +471,7 @@
       buildLabel:"النسخة", updatedLabel:"آخر تحديث",
       menuInfo:"معلومات حسابي", menuOrders:"طلباتي", menuAddr:"عناويني", menuDel:"حذف الحساب",
       cats:"الأقسام", allCats:"كل الفئات", allProductsLbl:"كل المنتجات", contactLbl:"تواصل معنا", shareBtn:"مشاركة", shareDone:"تم نسخ الرابط", other:"منتجات أخرى", seeAll:"عرض الكل", clearFilter:"مسح الفلاتر",
-      noResults:"ما لقينا نتائج", searchPh:"ابحث عن منتج", recentSearch:"آخر البحوث", recentlyHead:"شفتها مؤخراً", historyLink:"عرض الكل", popularHead:"الأكثر بحثاً", 
+      noResults:"ما لقينا نتائج", searchPh:"بحث", recentSearch:"آخر البحوث", recentlyHead:"شفتها مؤخراً", historyLink:"عرض الكل", popularHead:"الأكثر بحثاً", 
       sortDef:"الترتيب الافتراضي", sortAsc:"السعر: من الأقل إلى الأعلى", sortDesc:"السعر: من الأعلى إلى الأقل", sortName:"الاسم: من A إلى Z", sortNameDesc:"الاسم: من Z إلى A",
       isNew:"جديد", isBest:"الأكثر مبيعاً", menu:"القائمة", homeLbl:"الصفحة الرئيسية", allProducts:"كل المنتجات", resetSite:"تصفير الموقع",
       saleTitle:"الخصومات", catsHead:"الفئات", chooseColor:"اختر اللون", chooseSize:"اختر المقاس / السعة", chooseBoth:"اختر اللون والمقاس أولاً",
@@ -493,7 +490,7 @@
       confirm:"Confirm order", confirmAddrNext:"Confirm address and continue", back:"Back",
       done:"Order saved successfully", doneLocal:"Could not save to server; saved in this browser only",
       loadErr:"Could not load products, please try again", loading:"Loading...",
-      noProducts:"No products available right now", fillAll:"Please fill all fields",
+      noProducts:"No products available right now", loadFail:"Products could not load, try again shortly", fillAll:"Please fill all fields",
       dims:"Dimensions", weight:"Weight", noDesc:"No extra details", defaultVariant:"Default",
       login:"Log in", account:"My account", logout:"Log out", myOrders:"My orders", noOrders:"You have no orders yet",
       ordersErr:"Could not load orders", editProfile:"Edit my details", save:"Save", saved:"Saved",
@@ -502,7 +499,7 @@
       buildLabel:"Build", updatedLabel:"Last update",
       menuInfo:"My details", menuOrders:"My orders", menuAddr:"My addresses", menuDel:"Delete account",
       cats:"Categories", allCats:"All categories", allProductsLbl:"All products", contactLbl:"Contact us", shareBtn:"Share", shareDone:"Link copied", other:"Other products", seeAll:"See all", clearFilter:"Clear filters",
-      noResults:"No results", searchPh:"Search products", recentSearch:"Recent searches", recentlyHead:"Viewed recently", historyLink:"View all", popularHead:"Most searched", 
+      noResults:"No results", searchPh:"Search", recentSearch:"Recent searches", recentlyHead:"Viewed recently", historyLink:"View all", popularHead:"Most searched", 
       sortDef:"Default order", sortAsc:"Price: low to high", sortDesc:"Price: high to low", sortName:"Name: A to Z", sortNameDesc:"Name: Z to A",
       isNew:"New", isBest:"Best seller", menu:"Menu", homeLbl:"Home", allProducts:"All products", resetSite:"Reset site",
       saleTitle:"Discounts", catsHead:"Categories", chooseColor:"Choose color", chooseSize:"Choose size / capacity", chooseBoth:"Choose color and size first",
@@ -585,12 +582,14 @@
     location.href = "login.html";
   }
 
+  // أرقام بفواصل الآلاف وعدد خانات العملة: 255,000.00
+  const numFmt = (amount, dec) => Number(amount).toLocaleString("en-US", { minimumFractionDigits: dec, maximumFractionDigits: dec });
   function fmtFor(code, amount) {
     // الدولار: المبلغ يجي بالدولار أصلاً (سعر CJ)، فما نحوله
-    if (state.cur === "USD") { const u = Number(amount).toFixed(2); return state.lang === "ar" ? `${u} $` : `$${u}`; }
+    if (state.cur === "USD") { const u = numFmt(amount, 2); return state.lang === "ar" ? `${u} $` : `$${u}`; }
     const key = COUNTRIES[code] ? code : state.country;
     const c = COUNTRIES[key];
-    const n = Number(amount).toFixed(c.dec);
+    const n = numFmt(amount, c.dec);
     const s = ShowbizCur.sym(key, c, state.lang);
     return state.lang === "ar" ? `${n} ${s}` : `${s} ${n}`;
   }
@@ -599,7 +598,7 @@
   function fmtRange(a, b) {
     const key = COUNTRIES[state.country] ? state.country : "BH";
     const c = COUNTRIES[key];
-    const n1 = Number(a).toFixed(c.dec), n2 = Number(b).toFixed(c.dec);
+    const n1 = numFmt(a, c.dec), n2 = numFmt(b, c.dec);
     const s = ShowbizCur.sym(key, c, state.lang);
     return state.lang === "ar" ? `${n1} – ${n2} ${s}` : `${s} ${n1} – ${n2}`;
   }
@@ -1468,7 +1467,7 @@
       if (!shown.length) return `<p>${esc(t("cjNone"))}</p>`;
       return `<div class="cjnote">${esc(t("cjNote"))}</div><div class="grid">${sortItems(shown).map(p => cardHTML(p)).join("")}</div>`;
     }
-    if (!products.length) return `<p>${t("noProducts")}</p>${loadMsg ? `<p class="muted">${esc(loadMsg)}</p>` : ""}`;
+    if (!products.length) { if (loadMsg) console.warn("loadProducts:", loadMsg); return `<div class="empty-state"><p>${t("noProducts")}</p>${loadMsg ? `<p class="muted">${t("loadFail")}</p>` : ""}</div>`; }
     const filtered = filt.cat || filt.q.trim();
     if (filtered) {
       const list = filteredProducts();
@@ -1512,11 +1511,11 @@
     return `<div id="shopBody">${shopBodyHTML()}</div>`;
   }
   // شريط عروض متحرك (يتكرر لحركة مستمرة)، والحركة تقف لمن يفضّل تقليل الحركة
+  // شريط العروض: سطر ثابت بدون حركة متكررة
   function marqueeHTML() {
     const txt = state.lang === "en" ? "Today's offers" : "عروض اليوم";
-    const tail = state.lang === "en" ? "Don't miss out" : "لا يفوتك";
-    const set = Array.from({ length: 4 }, () => `<span>${txt}</span><span>${tail}</span>`).join("");
-    return `<div class="marq" aria-label="${esc(txt)} ${esc(tail)}"><div class="marq-in">${set}${set}</div></div>`;
+    const tail = state.lang === "en" ? "Discounts on selected products" : "خصومات على منتجات مختارة";
+    return `<div class="marq"><span class="marq-t">${esc(txt)}</span><span class="marq-s">${esc(tail)}</span></div>`;
   }
   // تحريك بطيء لصف الخصومات: يتوقف عند اللمس أو السحب، ويرجع بعد ثلاث ثوانٍ
   let driftTimer = 0;

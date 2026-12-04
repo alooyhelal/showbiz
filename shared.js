@@ -200,12 +200,12 @@
     });
   }
 
-  // الخطوط الموحدة: Cairo للعناوين، Tajawal للنصوص، Inter للأرقام والأسعار
+  // الخط الموحد: IBM Plex Sans Arabic مع IBM Plex Sans للحروف اللاتينية والأرقام
   function injectFonts() {
     if (document.getElementById("sbFonts")) return;
     var l = document.createElement("link");
     l.id = "sbFonts"; l.rel = "stylesheet";
-    l.href = "https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=Tajawal:wght@400;500;700&family=Inter:wght@600;800&display=swap";
+    l.href = "https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap";
     document.head.appendChild(l);
   }
   injectFonts();
@@ -315,7 +315,7 @@
       ".xb-back svg,.xb-menu svg{width:24px;height:24px}" +
       ".xb-end{position:relative;z-index:1;display:flex;align-items:center;gap:6px;white-space:nowrap}" +
       ".xb-lang{padding:7px 12px;border:1px solid #2c4168;border-radius:999px;font-size:13px;font-weight:700}" +
-      ".xb-logo{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font-family:'Cairo','Tajawal',system-ui,sans-serif;font-weight:800;font-size:22px;text-decoration:none;white-space:nowrap;direction:ltr;letter-spacing:.2px}" +
+      ".xb-logo{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font-family:'IBM Plex Sans Arabic','IBM Plex Sans',system-ui,sans-serif;font-weight:800;font-size:22px;text-decoration:none;white-space:nowrap;direction:ltr;letter-spacing:.2px}" +
       ".xb-a{color:#f59e4b}.xb-b{color:#2ec4b6}" +
       "#navMenu,#xbMenu{position:fixed !important;top:66px !important;left:12px !important;right:auto !important;inset-inline-start:auto !important;min-width:0 !important;width:min(240px,calc(100vw - 24px));background:#14213a;border:1px solid #2c4168;border-radius:12px;padding:6px;z-index:40;box-shadow:0 12px 30px rgba(0,0,0,.5)}" +
       "#navMenu.hidden,#xbMenu.hidden{display:none !important}" +
@@ -431,7 +431,7 @@
 
   // ===== أنماط مشتركة: بدون سكرول يمين ويسار، وتذييل في كل الصفحات =====
   var SHARED_CSS = [
-    ":root{--teal:#2ec4b6;--f-head:'Cairo','Tajawal',system-ui,sans-serif;--f-body:'Tajawal','Cairo',system-ui,sans-serif;--f-num:'Inter','Cairo',system-ui,sans-serif}",
+    ":root{--teal:#f59e4b;--f-head:'IBM Plex Sans Arabic','IBM Plex Sans',system-ui,sans-serif;--f-body:'IBM Plex Sans Arabic','IBM Plex Sans',system-ui,sans-serif;--f-num:'IBM Plex Sans Arabic','IBM Plex Sans',system-ui,sans-serif}",
     "body{font-family:var(--f-body)}",
     ".cartn{top:3px !important}",
     "html{overflow-x:hidden}",
