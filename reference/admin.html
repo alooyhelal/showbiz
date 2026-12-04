@@ -1,0 +1,287 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>لوحة التحكم</title>
+<style>
+  body{margin:0;font-family:system-ui,Tahoma,sans-serif;background:#0f1729;color:#e8edf7}
+  .wrap{max-width:900px;margin:0 auto;padding:16px}
+  h1{font-size:20px;margin:8px 0}
+  .note{background:#16213a;border:1px solid #2c4168;border-radius:10px;padding:10px;font-size:13px;margin-bottom:12px;line-height:1.7;color:#9aa7bd}
+  .bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px}
+  select,button,input{font:inherit;border-radius:8px;border:1px solid #2c4168;background:#16213a;color:inherit;padding:8px}
+  button{background:#f59e4b;color:#111;border:0;cursor:pointer;font-weight:700}
+  button.ghost{background:transparent;color:inherit;border:1px solid #2c4168;font-weight:400}
+  #status{font-size:13px;color:#9aa7bd}
+  .card{display:grid;grid-template-columns:120px 1fr;gap:12px;background:#16213a;border-radius:12px;padding:12px;margin-bottom:12px}
+  .card img{width:120px;height:120px;object-fit:cover;border-radius:8px;background:#0b1220}
+  .fields{display:grid;grid-template-columns:1fr 1fr;gap:8px;min-width:0}
+  .fields label{display:flex;flex-direction:column;font-size:12px;color:#9aa7bd;gap:4px;min-width:0}
+  .fields input{width:100%;box-sizing:border-box}
+  .full{grid-column:1/-1}
+  .en{direction:ltr;text-align:left}
+  .calc{grid-column:1/-1;font-size:13px;background:#0f1729;border-radius:8px;padding:8px;line-height:1.8}
+  .gate-box{max-width:360px;margin:40px auto;display:grid;gap:10px;padding:16px}
+  .gate-box label{display:flex;flex-direction:column;gap:4px;font-size:13px;color:#9aa7bd}
+  .gate-box input{width:100%;box-sizing:border-box}
+  .gate-msg{color:#f59e4b;font-size:13px;min-height:1em}
+  @media (max-width:560px){
+    .card{grid-template-columns:1fr}
+    .card img{width:100%;height:180px}
+    .fields{grid-template-columns:1fr}
+  }
+</style>
+</head>
+<body>
+<div id="gate" class="gate-box" hidden>
+  <h1>دخول الأدمن</h1>
+  <label>الإيميل<input id="email" type="email" autocomplete="username"></label>
+  <label>كلمة السر<input id="pass" type="password" autocomplete="current-password"></label>
+  <button id="loginBtn">دخول</button>
+  <p id="gateMsg" class="gate-msg"></p>
+</div>
+
+<div class="wrap" id="panel" hidden>
+  <h1>لوحة التحكم</h1>
+  <div class="note">
+    التعديلات تنحفظ في قاعدة البيانات، والدخول محمي بحسابك. الأرباح ومبالغ الشحن ما تظهر للزبائن.
+  </div>
+
+  <div class="bar">
+    <label>دولة حساب الشحن:
+      <select id="country">
+        <option value="BH">البحرين (BH)</option>
+        <option value="SA">السعودية (SA)</option>
+        <option value="AE">الإمارات (AE)</option>
+        <option value="KW">الكويت (KW)</option>
+        <option value="QA">قطر (QA)</option>
+        <option value="OM">عمان (OM)</option>
+      </select>
+    </label>
+    <button id="saveBtn">حفظ التعديلات</button>
+    <button id="logoutBtn" class="ghost">خروج</button>
+    <span id="status"></span>
+  </div>
+
+  <div id="list"></div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.50.0/dist/umd/supabase.js"></script>
+<script>
+const SB_URL = "https://fgfteqzwmtxiluqvtrak.supabase.co";
+const SB_KEY = "sb_publishable_yjE5H3v--wTK29FCi57xSA_TS3NOc5V"; // المفتاح العام، آمن للمتصفح (الصلاحيات من RLS)
+const sb = window.supabase.createClient(SB_URL, SB_KEY);
+
+const WORKER = "https://shrill-math-8abeshowbiz-api.alooyhelal.workers.dev/";
+let products = [], unit = {}, ovMap = {}, prMap = {};
+
+function esc(s) {
+  return String(s == null ? "" : s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+}
+function status(msg) { document.getElementById("status").textContent = msg; }
+
+// تكلفة CJ الأصلية لكل خيار (الوسيط يرجعها في cost)
+const costOf = v => (v.cost != null ? v.cost : v.price);
+const cheapest = p => p.variants.reduce((m, v) => (costOf(v) < costOf(m) ? v : m), p.variants[0]);
+
+// نفس المعادلة اللي يطبقها الوسيط: تكلفة CJ + مبلغ الشحن المضاف + نسبة الربح
+function finalPrice(cost, shipAdd, margin) {
+  return +(cost + shipAdd + cost * margin / 100).toFixed(2);
+}
+
+async function loadDb() {
+  const [ov, pr] = await Promise.all([
+    sb.from("product_overrides").select("*"),
+    sb.from("product_pricing").select("*"),
+  ]);
+  if (ov.error) throw ov.error;
+  if (pr.error) throw pr.error;
+  ovMap = Object.fromEntries((ov.data || []).map(r => [String(r.product_id), r]));
+  prMap = Object.fromEntries((pr.data || []).map(r => [String(r.product_id), r]));
+}
+
+async function fetchProducts() {
+  const r = await fetch(WORKER + "?action=list", { cache: "no-store" });
+  const d = await r.json();
+  return (d.products || []).filter(p => p.variants && p.variants.length);
+}
+
+// شحن كل منتج للدولة المختارة (دفعات من 10، حسب حد الوسيط)
+async function fetchUnit(country, vids) {
+  const out = {};
+  for (let i = 0; i < vids.length; i += 10) {
+    const r = await fetch(WORKER + "?action=unit", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ country, vids: vids.slice(i, i + 10) })
+    });
+    const d = await r.json();
+    Object.assign(out, d.usd || {});
+  }
+  return out;
+}
+
+function cardHTML(p) {
+  const ov = ovMap[String(p.pid)] || {};
+  const pr = prMap[String(p.pid)] || {};
+  const c = cheapest(p);
+  const img = ov.image_url || p.image || "";
+  return `<div class="card" data-pid="${esc(p.pid)}">
+    <img src="${esc(img)}" alt="" onerror="this.style.opacity=.3">
+    <div class="fields">
+      <div class="full en" style="font-size:13px;color:#9aa7bd">CJ: ${esc(p.cjNameEn || p.nameEn)} · سعر CJ: $${costOf(c).toFixed(2)}</div>
+      <label>الاسم بالعربي<input data-f="nameAr" value="${esc(ov.name_ar || "")}"></label>
+      <label>الاسم بالإنجليزي<input class="en" data-f="nameEn" value="${esc(ov.name_en || "")}"></label>
+      <label class="full">رابط الصورة (https)<input class="en" data-f="image" value="${esc(ov.image_url || "")}"></label>
+      <label>مبلغ الشحن المضاف على المنتج (دولار)<input type="number" step="0.01" min="0" max="500" data-f="shipAdd" value="${esc(pr.ship_add ?? "")}"></label>
+      <label>نسبة الربح %<input type="number" step="0.5" min="0" max="200" data-f="marginPct" value="${esc(pr.margin_pct ?? "")}"></label>
+      <div class="calc" data-calc></div>
+    </div>
+  </div>`;
+}
+
+function calcHTML(p, vals) {
+  const c = cheapest(p);
+  const cost = costOf(c);
+  const shipAdd = Number(vals.shipAdd) || 0;
+  const margin = Number(vals.marginPct) || 0;
+  const ship = unit[c.vid];
+  const cover = ship ? (shipAdd / ship * 100) : null;
+  const final = finalPrice(cost, shipAdd, margin);
+  const profit = final - cost - shipAdd;
+  const country = document.getElementById("country").value;
+  return `شحن CJ المقدّر لـ ${country}: ${ship != null ? "$" + ship.toFixed(2) : "—"}<br>
+    الشحن المضاف يغطي: ${cover != null ? cover.toFixed(0) + "%" : "—"}<br>
+    فائدتك: $${profit.toFixed(2)}<br>
+    <strong>السعر النهائي في الموقع: $${final.toFixed(2)}</strong>`;
+}
+
+function readVals(card) {
+  const vals = {};
+  card.querySelectorAll("[data-f]").forEach(i => vals[i.dataset.f] = i.value.trim());
+  return vals;
+}
+
+function updateCard(card) {
+  const p = products.find(x => String(x.pid) === card.dataset.pid);
+  if (!p) return;
+  card.querySelector("[data-calc]").innerHTML = calcHTML(p, readVals(card));
+}
+
+function updateAll() {
+  document.querySelectorAll(".card").forEach(updateCard);
+}
+
+async function save() {
+  const ovUpsert = [], ovDelete = [], prUpsert = [];
+  for (const card of document.querySelectorAll(".card")) {
+    const pid = card.dataset.pid;
+    const v = readVals(card);
+    const shipAdd = Number(v.shipAdd) || 0;
+    const margin = Number(v.marginPct) || 0;
+    if (shipAdd < 0 || shipAdd > 500 || margin < 0 || margin > 200) {
+      return status("مبلغ الشحن بين 0 و500، ونسبة الربح بين 0 و200.");
+    }
+    if (v.image && !/^https:\/\//.test(v.image)) {
+      return status("رابط الصورة لازم يبدأ بـ https://");
+    }
+    prUpsert.push({ product_id: pid, ship_add: shipAdd, margin_pct: margin });
+    if (v.nameAr || v.nameEn || v.image) {
+      ovUpsert.push({ product_id: pid, name_ar: v.nameAr || null, name_en: v.nameEn || null, image_url: v.image || null });
+    } else {
+      ovDelete.push(pid);
+    }
+  }
+
+  status("جاري الحفظ...");
+  const errs = [];
+  if (ovDelete.length) {
+    const r = await sb.from("product_overrides").delete().in("product_id", ovDelete);
+    if (r.error) errs.push(r.error.message);
+  }
+  if (ovUpsert.length) {
+    const r = await sb.from("product_overrides").upsert(ovUpsert, { onConflict: "product_id" });
+    if (r.error) errs.push(r.error.message);
+  }
+  if (prUpsert.length) {
+    const r = await sb.from("product_pricing").upsert(prUpsert, { onConflict: "product_id" });
+    if (r.error) errs.push(r.error.message);
+  }
+  if (errs.length) return status("تعذر الحفظ: " + errs.join(" | "));
+
+  await loadDb();
+  status("تم الحفظ. المتجر يتحدث خلال دقيقة تقريباً.");
+}
+
+async function refreshUnit() {
+  const country = document.getElementById("country").value;
+  status("جاري حساب شحن " + country + "...");
+  unit = await fetchUnit(country, products.map(p => cheapest(p).vid));
+  updateAll();
+  status("جاهز. عدّل ثم اضغط حفظ.");
+}
+
+async function init() {
+  status("جاري تحميل البيانات...");
+  try {
+    await loadDb();
+    products = await fetchProducts();
+  } catch (e) {
+    return status("تعذر التحميل: " + (e.message || e));
+  }
+  document.getElementById("list").innerHTML = products.map(cardHTML).join("");
+  await refreshUnit();
+}
+
+// ===== بوابة الدخول: لازم تسجيل دخول + أن الحساب موجود في جدول admins =====
+async function isAdmin() {
+  const { data, error } = await sb.rpc("is_admin");
+  return !error && data === true;
+}
+function showGate(msg) {
+  document.getElementById("panel").hidden = true;
+  document.getElementById("gate").hidden = false;
+  document.getElementById("gateMsg").textContent = msg || "";
+}
+function showPanel() {
+  document.getElementById("gate").hidden = true;
+  document.getElementById("panel").hidden = false;
+  init();
+}
+async function boot() {
+  const { data } = await sb.auth.getSession();
+  if (data && data.session) {
+    if (await isAdmin()) return showPanel();
+    await sb.auth.signOut();
+  }
+  showGate();
+}
+document.getElementById("loginBtn").addEventListener("click", async () => {
+  const email = document.getElementById("email").value.trim();
+  const pass = document.getElementById("pass").value;
+  if (!email || !pass) return showGate("اكتب الإيميل وكلمة السر");
+  const { error } = await sb.auth.signInWithPassword({ email, password: pass });
+  if (error) return showGate("بيانات الدخول غير صحيحة");
+  if (await isAdmin()) return showPanel();
+  await sb.auth.signOut();
+  showGate("هذا الحساب ما عنده صلاحية أدمن");
+});
+document.getElementById("pass").addEventListener("keydown", e => { if (e.key === "Enter") document.getElementById("loginBtn").click(); });
+document.getElementById("logoutBtn").addEventListener("click", async () => {
+  await sb.auth.signOut();
+  products = [];
+  showGate("تم الخروج");
+});
+document.getElementById("list").addEventListener("input", e => {
+  const card = e.target.closest(".card");
+  if (card) updateCard(card);
+});
+document.getElementById("country").addEventListener("change", refreshUnit);
+document.getElementById("saveBtn").addEventListener("click", save);
+
+boot();
+</script>
+</body>
+</html>
