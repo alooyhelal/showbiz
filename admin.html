@@ -1,6 +1,7 @@
 <!doctype html>
 <html lang="ar" dir="rtl">
 <head>
+<link rel="icon" type="image/jpeg" href="assets/showbiz-logo.jpg">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
@@ -156,6 +157,19 @@
   .btn.primary{box-shadow:0 10px 22px -12px rgba(245,158,75,.7)}
   .head h2{font-size:24px;letter-spacing:.2px}
   .box.sheet{max-width:520px;padding:0;overflow:hidden}
+  .brand-logo{display:block;margin:0 auto 10px;width:84px;height:84px;object-fit:contain}
+  .brand-sm{width:40px;height:40px;object-fit:contain;border-radius:12px;background:#fff;margin-inline-end:10px;flex:0 0 auto}
+  .sh-ic img{width:40px;height:40px;object-fit:contain}
+  .nav .nparent{display:flex;align-items:center;gap:12px;width:100%;min-height:46px;padding:0 12px;border:0;border-radius:12px;background:transparent;color:var(--fg);font:inherit;cursor:pointer;text-align:right}
+  .nav .nparent:hover{background:var(--card2)}
+  .nav .nparent .nl{flex:1;min-width:0}
+  .nav .nparent .chev{display:inline-flex;transition:transform .2s;color:var(--mut)}
+  .nav .nparent .chev.up{transform:rotate(180deg)}
+  .nav .nkids{margin-inline-start:22px;padding-inline-start:14px;border-inline-start:1.5px dashed var(--line)}
+  .nav .nlink.d1{min-height:42px;font-size:14px}
+  .nav .nlink.d2{min-height:40px;font-size:13.5px;color:var(--mut)}
+  .nav .nlink.d2.on{color:var(--fg)}
+  .nav .nkids .nkids{margin-inline-start:10px}
   .sh{display:flex;align-items:center;gap:12px;padding:18px 18px 14px;border-bottom:1px solid var(--line)}
   .sh-ic{width:52px;height:52px;border-radius:16px;border:1px solid var(--line);background:var(--card2);display:flex;align-items:center;justify-content:center;color:var(--acc);flex:0 0 auto}
   .sh-t{flex:1;min-width:0;text-align:right}
@@ -183,7 +197,7 @@
 
 <section id="gate">
   <form class="login" id="loginForm" novalidate>
-    <div class="brand" dir="ltr">Show<b>biz</b></div>
+    <img class="brand-logo" src="assets/showbiz-logo.jpg" alt="Showbiz" width="84" height="84">
     <h1>تسجيل الدخول</h1>
     <p class="sub">أدخل بيانات حساب لوحة التحكم للمتابعة.</p>
     <label class="field"><span>البريد الإلكتروني</span>
@@ -203,7 +217,7 @@
     <p class="gate-msg" id="gateMsg" role="status" aria-live="polite"></p>
   </form>
   <form class="login" id="setForm" hidden novalidate>
-    <div class="brand" dir="ltr">Show<b>biz</b></div>
+    <img class="brand-logo" src="assets/showbiz-logo.jpg" alt="Showbiz" width="84" height="84">
     <h1>إنشاء كلمة المرور</h1>
     <p class="sub">اكتب كلمة مرور لحسابك (8 أحرف على الأقل)</p>
     <label class="field"><span>كلمة المرور الجديدة</span><input class="input" id="np1" type="password" autocomplete="new-password" required></label>
@@ -226,7 +240,7 @@
 
 <div class="scrim" id="scrim"></div>
 <aside class="drawer" id="drawer" aria-label="القائمة">
-  <div class="dh"><b>Showbiz</b><button class="close" id="closeDrawer" aria-label="إغلاق">✕</button></div>
+  <div class="dh"><img class="brand-sm" src="assets/showbiz-logo.jpg" alt="Showbiz" width="40" height="40"><b>Showbiz</b><button class="close" id="closeDrawer" aria-label="إغلاق">✕</button></div>
   <nav class="nav" id="nav"></nav>
   <div class="foot">
     <a class="btn" href="index.html" target="_blank" rel="noopener">عرض الموقع</a>
@@ -449,15 +463,6 @@
   });
 
   // ===== القائمة الجانبية =====
-  const SECTIONS = [
-    { id: "home", label: "الرئيسية" },
-    { id: "products", label: "المنتجات", group: "المتجر" },
-    { id: "categories", label: "الفئات" },
-    { id: "banners", label: "الإعلانات" },
-    { id: "orders", label: "الطلبات", group: "المبيعات" },
-    { id: "customers", label: "الزبائن" },
-    { id: "settings", label: "الإعدادات", group: "النظام" }
-  ];
   const svgIc = (d) => '<svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + d + "</svg>";
   const I = {
     home: svgIc('<path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/>'),
@@ -476,17 +481,66 @@
     save: svgIc('<path d="M5 3h11l3 3v15H5z"/><path d="M8 3v5h7V3M8 21v-7h8v7"/>'),
     cog: svgIc('<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/>')
   };
-  const ICONS = { home: I.home, products: I.products, categories: I.categories, banners: I.banners, orders: I.orders, customers: I.customers, settings: I.settings };
-  function buildNav(active) {
-    let html = "", last = "";
-    SECTIONS.forEach((s) => {
-      if (s.group && s.group !== last) { html += '<div class="grp">' + esc(s.group) + "</div>"; last = s.group; }
-      if (!s.group && last === "") html += "";
-      const on = s.id === active;
-      html += '<a href="#' + s.id + '"' + (on ? ' class="on" aria-current="page"' : "") + ">" + '<span class="ic">' + ICONS[s.id] + "</span>" + esc(s.label) + "</a>";
-    });
-    $("nav").innerHTML = html;
+  I.chev = svgIc('<path d="M6 9l6 6 6-6"/>');
+  const ICONS = { home: I.home, store: I.products, ads: I.banners, sales: I.orders, system: I.settings };
+  // شجرة القائمة: الأيقونة للعناصر الرئيسية فقط، والباقي بخط متقطع مثل القائمة المرجعية
+  const NAV = [
+    { id: "home", label: "الرئيسية", icon: "home" },
+    { id: "store", label: "المتجر", icon: "store", children: [
+      { id: "products", label: "المنتجات" },
+      { id: "categories", label: "الفئات" },
+      { id: "ads", label: "الإعلانات", icon: "ads", children: [
+        { id: "banners", label: "اعلانات الموقع العامة" },
+        { id: "home-images", label: "صور الصفحة الرئيسة" }
+      ] }
+    ] },
+    { id: "sales", label: "المبيعات", icon: "sales", children: [
+      { id: "orders", label: "الطلبات" },
+      { id: "customers", label: "الزبائن" }
+    ] },
+    { id: "system", label: "الإعدادات", icon: "system", children: [
+      { id: "settings-store", label: "اعدادات المتجر" },
+      { id: "maintenance", label: "إدارة وضع الصيانة" },
+      { id: "footer", label: "الفوتر (Footer)" },
+      { id: "contact", label: "تواصل معنا" },
+      { id: "account", label: "الحساب و الصلاحيات" }
+    ] }
+  ];
+  const openSet = new Set();
+  // مسار الأب للعنصر الحالي (لفتح مجموعاته تلقائياً)
+  function ancestorsOf(id, nodes = NAV, trail = []) {
+    for (const n of nodes) {
+      if (n.id === id) return trail;
+      if (n.children) {
+        const r = ancestorsOf(id, n.children, trail.concat(n.id));
+        if (r) return r;
+      }
+    }
+    return null;
   }
+  function navHtml(nodes, active, depth) {
+    return nodes.map((n) => {
+      const ic = n.icon ? '<span class="ic">' + ICONS[n.icon] + "</span>" : "";
+      if (n.children) {
+        const open = openSet.has(n.id);
+        return '<button type="button" class="nparent d' + depth + '" data-open="' + n.id + '" aria-expanded="' + open + '">' + ic +
+          '<span class="nl">' + esc(n.label) + "</span>" + '<span class="chev' + (open ? " up" : "") + '">' + I.chev + "</span></button>" +
+          '<div class="nkids"' + (open ? "" : " hidden") + ">" + navHtml(n.children, active, depth + 1) + "</div>";
+      }
+      const on = n.id === active;
+      return '<a class="nlink d' + depth + (on ? " on" : "") + '" href="#' + n.id + '"' + (on ? ' aria-current="page"' : "") + ">" + ic + esc(n.label) + "</a>";
+    }).join("");
+  }
+  function buildNav(active) {
+    $("nav").innerHTML = navHtml(NAV, active, 0);
+  }
+  $("nav").addEventListener("click", (e) => {
+    const b = e.target.closest("[data-open]");
+    if (!b) return;
+    const id = b.dataset.open;
+    openSet.has(id) ? openSet.delete(id) : openSet.add(id);
+    buildNav((location.hash || "#home").slice(1));
+  });
   function openDrawer() {
     $("drawer").classList.add("on"); $("scrim").classList.add("on");
     $("burger").setAttribute("aria-expanded", "true");
@@ -504,15 +558,17 @@
   $("refresh").addEventListener("click", () => { cache.cj = null; route(); });
 
   function route() {
-    const id = (location.hash || "#home").slice(1);
-    const sec = SECTIONS.find((s) => s.id === id) || SECTIONS[0];
-    buildNav(sec.id);
-    $("pageTitle").textContent = sec.label;
-    const view = VIEWS[sec.id];
+    let id = (location.hash || "#home").slice(1);
+    if (id === "settings") id = "account";
+    if (!ROUTES[id]) id = "home";
+    (ancestorsOf(id) || []).forEach((g) => openSet.add(g));
+    buildNav(id);
+    const rt = ROUTES[id];
+    $("pageTitle").textContent = rt.label;
     $("view").innerHTML = '<div class="loading">جاري التحميل...</div>';
     closeDrawer();
     window.scrollTo(0, 0);
-    Promise.resolve().then(() => view()).catch((err) => {
+    Promise.resolve().then(() => rt.view()).catch((err) => {
       $("view").innerHTML = '<div class="empty">تعذر تحميل القسم: ' + esc(err && err.message || err) + "</div>";
     });
   }
@@ -1007,13 +1063,11 @@
     const fees = get("shipping_fees", {}), rates = get("exchange_rates", {}), carriers = get("allowed_carriers", []);
     const rowsOf = (o) => Object.entries(o).map(([k, v]) => '<div class="row" data-kv style="margin-bottom:8px"><input class="input" style="max-width:120px" value="' + esc(k) + '" aria-label="الرمز"><input class="input grow" type="number" step="0.01" value="' + esc(v) + '" aria-label="القيمة"><button class="btn sm danger" data-rm>حذف</button></div>').join("");
     $("view").innerHTML =
-      '<div class="panel-card" id="acctBox"><div class="loading">جاري تحميل الحسابات...</div></div>' +
-      '<div class="head"><div class="grow"><h2>الإعدادات</h2><p>تنحفظ في قاعدة البيانات. الموقع يقراها عند التحديث.</p></div></div>' +
+      '<div class="head"><div class="grow"><h2>اعدادات المتجر</h2><p>تنحفظ في قاعدة البيانات. الموقع يقراها عند التحديث.</p></div></div>' +
       '<div class="panel-card" data-set="shipping_fees"><h3 style="margin:0 0 8px">رسوم الشحن لكل دولة</h3><p class="muted" style="margin:0 0 10px;font-size:13px">الرمز مثل BH أو SA، والقيمة بعملة الدولة.</p><div id="fees">' + rowsOf(fees) + '</div><div class="row"><button class="btn sm" data-add="fees">+ دولة</button><span class="grow"></span><button class="btn primary sm" data-save-set="shipping_fees">حفظ</button></div></div>' +
       '<div class="panel-card" data-set="exchange_rates"><h3 style="margin:0 0 8px">أسعار الصرف (مقابل الدولار)</h3><p class="muted" style="margin:0 0 10px;font-size:13px">مثل SAR = 3.75</p><div id="rates">' + rowsOf(rates) + '</div><div class="row"><button class="btn sm" data-add="rates">+ عملة</button><span class="grow"></span><button class="btn primary sm" data-save-set="exchange_rates">حفظ</button></div></div>' +
       '<div class="panel-card" data-set="allowed_carriers"><h3 style="margin:0 0 8px">شركات الشحن المسموحة</h3><p class="muted" style="margin:0 0 10px;font-size:13px">اكتب كل شركة في سطر.</p><textarea class="input" id="carriers">' + esc((carriers || []).join("\n")) + '</textarea><div class="row" style="margin-top:8px"><span class="grow"></span><button class="btn primary sm" data-save-set="allowed_carriers">حفظ</button></div></div>';
 
-    renderAccounts();
     $("view").onclick = async (e) => {
       const add = e.target.closest("[data-add]");
       if (add) {
@@ -1137,7 +1191,7 @@
       const r = await sb.auth.setSession({ access_token: p.access_token, refresh_token: p.refresh_token });
       if (r.error) throw r.error;
       sessionStorage.removeItem(PREVIEW_KEY);
-      location.hash = "#settings";
+      location.hash = "#account";
       location.reload();
     } catch (e) {
       sessionStorage.removeItem(PREVIEW_KEY);
@@ -1173,7 +1227,8 @@
       .concat([["perms", "الصلاحيات", I.shield]]);
     const stabs = tabList.map(([k, l, ic], i) => '<button type="button" class="stab" data-t="' + k + '" aria-pressed="' + (i === 0) + '">' + ic + "<span>" + l + "</span></button>").join("");
     sheet(
-      '<div class="sh"><div class="sh-ic">' + I.cog + '</div><div class="sh-t"><h3>بيانات الحساب</h3><p>إدارة بيانات حسابك وصلاحياتك وأمان تسجيل الدخول</p></div>' +
+      '<div class="sh"><div class="sh-ic"><img src="assets/showbiz-logo.jpg" alt="" width="40" height="40"></div>' +
+        '<div class="sh-t"><h3>بيانات الحساب</h3><p>إدارة بيانات حسابك وصلاحياتك وأمان تسجيل الدخول</p></div>' +
         '<button type="button" class="sh-x" data-x aria-label="إغلاق">' + I.x + "</button></div>" +
       '<div class="stabs">' + stabs + '<button type="button" class="stab out" id="outBtn">' + I.out + "<span>تسجيل الخروج</span></button></div>" +
       '<div class="sbody">' +
@@ -1345,14 +1400,28 @@
     catch (e) { toast("تعذر الحذف: " + e.message, "err"); }
   }
 
-  const VIEWS = {
-    home: viewHome,
-    products: viewProducts,
-    categories: viewCategories,
-    banners: viewBanners,
-    orders: viewOrders,
-    customers: viewCustomers,
-    settings: viewSettings,
+  function viewSoon(label) {
+    $("view").innerHTML = '<div class="head"><div class="grow"><h2>' + esc(label) + "</h2><p>هذا القسم قيد البناء، وبيتفعّل في التحديث الجاي.</p></div></div>";
+  }
+  async function viewAccount() {
+    $("view").innerHTML =
+      '<div class="head"><div class="grow"><h2>الحساب والصلاحيات</h2><p>حسابات لوحة التحكم وصلاحياتها.</p></div></div>' +
+      '<div class="panel-card" id="acctBox"><div class="loading">جاري تحميل الحسابات...</div></div>';
+    renderAccounts();
+  }
+  const ROUTES = {
+    "home": { label: "الرئيسية", view: viewHome },
+    "products": { label: "المنتجات", view: viewProducts },
+    "categories": { label: "الفئات", view: viewCategories },
+    "banners": { label: "اعلانات الموقع العامة", view: viewBanners },
+    "home-images": { label: "صور الصفحة الرئيسة", view: () => viewSoon("صور الصفحة الرئيسة") },
+    "orders": { label: "الطلبات", view: viewOrders },
+    "customers": { label: "الزبائن", view: viewCustomers },
+    "settings-store": { label: "اعدادات المتجر", view: viewSettings },
+    "maintenance": { label: "إدارة وضع الصيانة", view: () => viewSoon("إدارة وضع الصيانة") },
+    "footer": { label: "الفوتر (Footer)", view: () => viewSoon("الفوتر (Footer)") },
+    "contact": { label: "تواصل معنا", view: () => viewSoon("تواصل معنا") },
+    "account": { label: "الحساب و الصلاحيات", view: viewAccount },
   };
 
   boot();
