@@ -190,6 +190,31 @@
   .scard-h{padding:14px 16px;font-weight:800;border-bottom:1px solid var(--line)}
   .scard-b{padding:14px 16px}
   .btn.full{width:100%;min-height:50px;gap:10px}
+  .acc-add{margin-bottom:12px}
+  .acc-sum{padding:14px 16px;border:1px solid var(--line);border-radius:16px;background:var(--card);margin-bottom:12px}
+  .acc-sum b{display:block;font-size:17px}
+  .acc-sum small{color:var(--mut);font-size:13px}
+  .acc-card{border:1px solid var(--line);border-radius:18px;background:var(--card);padding:14px;margin-bottom:14px;min-width:0}
+  .acc-top{display:flex;align-items:center;gap:12px;min-width:0}
+  .acc-ic{width:48px;height:48px;border-radius:14px;background:var(--card2);display:flex;align-items:center;justify-content:center;color:var(--teal);flex:0 0 auto}
+  .acc-id{flex:1;min-width:0;text-align:right}
+  .acc-id b{display:block;font-size:16px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .acc-id small{display:block;color:var(--mut);font-size:12.5px;overflow-wrap:anywhere}
+  .acc-pills{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0}
+  .ap{display:inline-flex;align-items:center;min-height:28px;padding:0 10px;border-radius:999px;border:1px solid var(--line);color:var(--mut);font-size:12px;font-weight:700}
+  .ap-main{color:#c4b5fd;border-color:#4c3f7a;background:rgba(124,58,237,.12)}
+  .ap-ok{color:var(--ok);border-color:#1f5a48;background:rgba(52,211,153,.08)}
+  .ap-bad{color:var(--err);border-color:#5a2a2a;background:rgba(248,113,113,.08)}
+  .ap-wait{color:#ffd7a8;border-color:#6b4a22}
+  .acc-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .acc-tile{border:1px solid var(--line);border-radius:14px;background:var(--card2);padding:10px 12px;min-width:0}
+  .acc-tile.full{grid-column:1/-1}
+  .acc-tile small{display:block;color:var(--mut);font-size:12px}
+  .acc-tile b{display:block;font-size:14px;overflow-wrap:anywhere}
+  .acc-foot{margin-top:12px}
+  .acc-check{gap:10px;padding:8px 0;min-height:44px;font-size:14px;cursor:pointer}
+  .acc-check input{width:20px;height:20px;margin:0}
+  .acc-perms .acc-check{min-height:44px}
   .mwarn{border:1px solid rgba(245,158,75,.45);background:rgba(245,158,75,.08);color:#ffd7a8;border-radius:16px;padding:14px 16px;margin:14px 0 18px;font-size:14px;line-height:1.8}
   .mcard{display:flex;align-items:center;gap:12px;padding:14px;border:1px solid var(--line);border-radius:16px;background:var(--card);margin-bottom:12px;min-width:0}
   .mic{width:44px;height:44px;border-radius:14px;background:var(--card2);display:flex;align-items:center;justify-content:center;color:var(--teal);flex:0 0 auto}
@@ -284,6 +309,8 @@
   const WORKER = "https://shrill-math-8abeshowbiz-api.alooyhelal.workers.dev/";
   const FN_URL = SB_URL + "/functions/v1/admin-users";
   const sb = window.supabase.createClient(SB_URL, SB_KEY, { auth: { persistSession: true, autoRefreshToken: true } });
+  let liveSession = null;
+  sb.auth.onAuthStateChange((_ev, sess) => { liveSession = sess; });
 
   const MAX_FAILS = 5, LOCK_MS = 2 * 60 * 1000, SESSION_MS = 60 * 60 * 1000;
   const LOCK_KEY = "sbadm_lock";
@@ -500,6 +527,8 @@
     out: svgIc('<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="M16 17l5-5-5-5M21 12H9"/>'),
     x: svgIc('<path d="M6 6l12 12M18 6L6 18"/>'),
     save: svgIc('<path d="M5 3h11l3 3v15H5z"/><path d="M8 3v5h7V3M8 21v-7h8v7"/>'),
+    userPlus: svgIc('<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M19 8v6M22 11h-6"/>'),
+    trash: svgIc('<path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14"/>'),
     cart: svgIc('<circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.7 13.4a2 2 0 0 0 2 1.6h9.7a2 2 0 0 0 2-1.6L23 6H6"/>'),
     cog: svgIc('<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/>')
   };
@@ -1138,13 +1167,9 @@
   // ===== الحسابات: المعاينة والتبديل وإدارة المشرفين =====
   const PREVIEW_KEY = "sbadm_main";
   const PERMS = [
-    ["p1", "لوحة التحكم والتسجيلات"], ["p2", "الإحصائيات"], ["p3", "الإدارة والمتابعة"],
-    ["p4", "إعدادات التعليم الديني"], ["p5", "التواصل والإشعارات"], ["p6", "قراءات الأدعية"],
-    ["p7", "إعدادات لوحة التحكم والحسابات"]
+    ["products", "المنتجات"], ["categories", "الفئات"], ["banners", "الإعلانات"], ["orders", "الطلبات"],
+    ["customers", "الزبائن"], ["settings", "اعدادات المتجر"], ["maintenance", "إدارة وضع الصيانة"], ["accounts", "الحساب والصلاحيات"]
   ];
-  function previewInfo() {
-    try { return JSON.parse(sessionStorage.getItem(PREVIEW_KEY)) || null; } catch (e) { return null; }
-  }
   function permChecks(perms, disabled) {
     return PERMS.map(([k, l]) => '<label class="row" style="gap:8px;padding:6px 0"><input type="checkbox" data-perm="' + k + '"' + (perms && perms[k] ? " checked" : "") + (disabled ? " disabled" : "") + "> " + esc(l) + "</label>").join("");
   }
@@ -1154,15 +1179,19 @@
     return out;
   }
   async function apiCall(action, body) {
-    const { data } = await withTimeout(sb.auth.getSession(), 8000);
-    if (!data || !data.session) throw new Error("انتهت الجلسة، سجّل الدخول من جديد");
+    let sess = liveSession;
+    if (!sess) {
+      const { data } = await withTimeout(sb.auth.getSession(), 8000);
+      sess = data && data.session;
+    }
+    if (!sess) throw new Error("انتهت الجلسة، سجّل الدخول من جديد");
     const ctl = new AbortController();
     const timer = setTimeout(() => ctl.abort(), 15000);
     let r;
     try {
       r = await fetch(FN_URL, { signal: ctl.signal,
       method: "POST",
-      headers: { apikey: SB_KEY, Authorization: "Bearer " + data.session.access_token, "Content-Type": "application/json" },
+      headers: { apikey: SB_KEY, Authorization: "Bearer " + sess.access_token, "Content-Type": "application/json" },
       body: JSON.stringify(Object.assign({ action: action }, body || {})),
     });
     } catch (e) {
@@ -1341,48 +1370,60 @@
   async function renderAccounts() {
     const box = $("acctBox");
     if (!box) return;
+    box.innerHTML = '<div class="loading">جاري تحميل الحسابات...</div>';
     let accounts;
     try { accounts = (await apiCall("list")).accounts || []; }
     catch (e) {
-      box.innerHTML = '<h3 style="margin:0 0 8px">الحسابات والصلاحيات</h3><div class="empty">' + esc(e.message) + "</div>";
+      box.innerHTML = '<div class="empty">' + esc(e.message) + '<div style="margin-top:10px"><button class="btn sm" type="button" data-acc-retry>إعادة المحاولة</button></div></div>';
+      box.onclick = (ev) => { if (ev.target.closest("[data-acc-retry]")) renderAccounts(); };
       return;
     }
     box.innerHTML =
-      '<div class="row" style="justify-content:space-between;margin-bottom:10px"><div><h3 style="margin:0">الحسابات والصلاحيات</h3><div class="muted" style="font-size:13px">' + accounts.length + " حساب</div></div>" +
-      '<button class="btn primary sm" type="button" data-acc-add>+ إضافة حساب جديد</button></div>' +
+      '<button class="btn primary full acc-add" type="button" data-acc-add>' + I.userPlus + "<span>إضافة حساب جديد</span></button>" +
+      '<div class="acc-sum"><b>' + accounts.length + " حساب</b><small>إدارة الحسابات والصلاحيات والمعاينة من مكان واحد.</small></div>" +
       accounts.map(accountCard).join("");
     box.onclick = (e) => {
       if (e.target.closest("[data-acc-add]")) return addAccountModal();
-      const b = e.target.closest("[data-acc]");
+      const b = e.target.closest("[data-acc='manage']");
       if (!b) return;
       const acc = accounts.find((x) => x.user_id === b.closest("[data-uid]").dataset.uid);
-      if (!acc) return;
-      if (b.dataset.acc === "preview") return startPreview(acc.user_id, acc.email);
-      if (b.dataset.acc === "manage") return manageAccountModal(acc);
-      if (b.dataset.acc === "delete") return deleteAccount(acc);
+      if (acc) manageAccountModal(acc);
     };
   }
   function accountCard(a) {
-    const pills = (a.is_main ? '<span class="pill teal">الأساسي</span>' : '<span class="pill">حساب إضافي</span>') +
-      (a.enabled ? '<span class="pill ok">مفعّل</span>' : '<span class="pill bad">مقفل</span>');
-    const buttons = a.is_main ? "" :
-      '<button class="btn sm" type="button" data-acc="preview">فتح المعاينة</button>' +
-      '<button class="btn sm" type="button" data-acc="manage">إدارة الحساب</button>' +
-      '<button class="btn sm danger" type="button" data-acc="delete">حذف</button>';
-    return '<div class="panel-card" data-uid="' + esc(a.user_id) + '" style="margin:10px 0">' +
-      '<div class="row" style="justify-content:space-between"><div style="min-width:0"><b>' + esc(a.display_name || a.email) + '</b><div class="muted" style="font-size:13px;overflow-wrap:anywhere">' + esc(a.email) + (a.phone ? " · " + esc(a.phone) : "") + '</div></div><div class="row">' + pills + "</div></div>" +
-      (buttons ? '<div class="row" style="margin-top:10px">' + buttons + "</div>" : "") + "</div>";
+    const pills =
+      (a.is_main ? '<span class="ap ap-main">الحساب الأساسي</span>' : '<span class="ap">حساب إضافي</span>') +
+      (a.enabled ? '<span class="ap ap-ok">مفعّل</span>' : '<span class="ap ap-bad">مقفل</span>') +
+      (a.last_login ? "" : '<span class="ap ap-wait">بانتظار أول دخول</span>');
+    const permCount = Object.values(a.permissions || {}).filter(Boolean).length;
+    const perms = a.is_main ? "كل الصلاحيات" : permCount + " صلاحية";
+    const last = a.last_login ? new Date(a.last_login).toLocaleString("ar-BH", { dateStyle: "medium", timeStyle: "short" }) : "لم يسجل دخول بعد";
+    return '<div class="acc-card" data-uid="' + esc(a.user_id) + '">' +
+      '<div class="acc-top"><span class="acc-ic">' + (a.is_main ? I.shield : I.user) + "</span>" +
+        '<div class="acc-id"><b>' + esc(a.display_name || a.email) + "</b><small>" + esc(a.email) + (a.phone ? " · " + esc(a.phone) : "") + "</small></div></div>" +
+      '<div class="acc-pills">' + pills + "</div>" +
+      '<div class="acc-grid">' +
+        '<div class="acc-tile"><small>الصلاحيات</small><b>' + perms + "</b></div>" +
+        '<div class="acc-tile"><small>تبديل الحسابات</small><b>' + (a.is_main ? "مسموح" : "غير مسموح") + "</b></div>" +
+        '<div class="acc-tile full"><small>آخر دخول</small><b>' + esc(last) + "</b></div>" +
+      "</div>" +
+      '<div class="acc-foot"><button class="btn full" type="button" data-acc="manage">' + I.sliders + "<span>إدارة الحساب</span></button></div></div>";
   }
   function addAccountModal() {
-    modal("إضافة حساب جديد",
-      '<div class="fgrid"><label class="field full"><span>اسم الحساب الظاهر</span><input class="input" data-f="name"></label>' +
-      '<label class="field"><span>رقم الهاتف</span><input class="input" data-f="phone" inputmode="tel"></label>' +
-      '<label class="field"><span>البريد الإلكتروني *</span><input class="input" data-f="email" type="email" inputmode="email"></label></div>' +
-      '<label class="row" style="gap:8px;margin-bottom:8px"><input type="checkbox" data-f="enabled" checked> الحساب مفعّل</label>' +
-      '<label class="row" style="gap:8px;margin-bottom:8px"><input type="checkbox" data-f="notify"> المشرف المسؤول عن التنبيهات</label>' +
-      '<h4 style="margin:12px 0 4px">الصلاحيات (مؤقتة)</h4>' + permChecks({}, false) +
-      '<p class="muted" style="font-size:13px">بعد الحفظ يوصل الإيميل للمستخدم لينشئ كلمة المرور بنفسه.</p>' +
-      '<div class="acts"><button class="btn ghost" type="button" data-x>إلغاء</button><button class="btn primary" type="button" data-save>حفظ الحساب</button></div>',
+    sheet(
+      '<div class="sh"><div class="sh-ic">' + I.userPlus + '</div><div class="sh-t"><h3>إضافة حساب جديد</h3><p>يوصل الإيميل للمستخدم لينشئ كلمة المرور بنفسه</p></div>' +
+        '<button type="button" class="sh-x" data-x aria-label="إغلاق">' + I.x + "</button></div>" +
+      '<div class="sbody">' +
+        '<div class="scard"><div class="scard-h">بيانات الحساب</div><div class="scard-b">' +
+          '<label class="field"><span>البريد الإلكتروني *</span><input class="input" data-f="email" type="email" inputmode="email" autocomplete="off"></label>' +
+          '<label class="field"><span>اسم الحساب الظاهر</span><input class="input" data-f="name"></label>' +
+          '<label class="field" style="margin-bottom:0"><span>رقم الهاتف</span><input class="input" data-f="phone" inputmode="tel"></label>' +
+          '<label class="row acc-check"><input type="checkbox" data-f="enabled" checked><span>الحساب مفعّل</span></label>' +
+          '<label class="row acc-check"><input type="checkbox" data-f="notify"><span>المشرف المسؤول عن التنبيهات</span></label>' +
+        "</div></div>" +
+        '<div class="scard"><div class="scard-h">الصلاحيات</div><div class="scard-b acc-perms">' + permChecks({}, false) + "</div></div>" +
+        '<button class="btn primary full" type="button" data-save>' + I.save + "<span>حفظ وإرسال الدعوة</span></button>" +
+      "</div>",
       (m, close) => {
         const g = (k) => m.querySelector('[data-f="' + k + '"]');
         m.querySelector("[data-save]").onclick = async () => {
@@ -1399,16 +1440,25 @@
       });
   }
   function manageAccountModal(a) {
-    modal("إدارة الحساب",
-      '<div class="tabs"><button type="button" data-t="info" aria-pressed="true">بيانات الحساب</button><button type="button" data-t="perms" aria-pressed="false">الصلاحيات</button><button type="button" data-t="act" aria-pressed="false">النشاط</button></div>' +
-      '<div data-pane="info"><div class="fgrid"><label class="field full"><span>اسم الحساب الظاهر</span><input class="input" data-f="name" value="' + esc(a.display_name || "") + '"></label>' +
-      '<label class="field"><span>رقم الهاتف</span><input class="input" data-f="phone" value="' + esc(a.phone || "") + '"></label>' +
-      '<label class="field"><span>البريد</span><input class="input" value="' + esc(a.email) + '" disabled></label></div>' +
-      '<label class="row" style="gap:8px;margin-bottom:8px"><input type="checkbox" data-f="enabled"' + (a.enabled ? " checked" : "") + "> الحساب مفعّل</label>" +
-      '<label class="row" style="gap:8px;margin-bottom:8px"><input type="checkbox" data-f="notify"' + (a.notify_owner ? " checked" : "") + "> المشرف المسؤول عن التنبيهات</label></div>" +
-      '<div data-pane="perms" hidden>' + permChecks(a.permissions, false) + "</div>" +
-      '<div data-pane="act" hidden><p class="muted">سجل النشاط يُضاف في تحديث لاحق.</p></div>' +
-      '<div class="acts"><button class="btn ghost" type="button" data-x>إلغاء</button><button class="btn primary" type="button" data-save>حفظ</button></div>',
+    const tabs = [["info", "بيانات الحساب", I.user], ["perms", "الصلاحيات", I.shield]].concat(a.is_main ? [] : [["preview", "المعاينة", I.swap]]);
+    sheet(
+      '<div class="sh"><div class="sh-ic"><img src="assets/showbiz-logo.jpg" alt="" width="40" height="40"></div>' +
+        '<div class="sh-t"><h3>' + esc(a.display_name || a.email) + "</h3><p>" + esc(a.email) + "</p></div>" +
+        '<button type="button" class="sh-x" data-x aria-label="إغلاق">' + I.x + "</button></div>" +
+      '<div class="stabs">' + tabs.map(([k, l, ic], i) => '<button type="button" class="stab" data-t="' + k + '" aria-pressed="' + (i === 0) + '">' + ic + "<span>" + l + "</span></button>").join("") + "</div>" +
+      '<div class="sbody">' +
+        '<div data-pane="info"><div class="scard"><div class="scard-h">معلومات الحساب</div><div class="scard-b">' +
+          '<label class="field"><span>اسم الحساب الظاهر</span><input class="input" data-f="name" value="' + esc(a.display_name || "") + '"></label>' +
+          '<label class="field"><span>رقم الهاتف</span><input class="input" data-f="phone" value="' + esc(a.phone || "") + '"></label>' +
+          '<label class="field"><span>البريد الإلكتروني</span><input class="input" value="' + esc(a.email) + '" disabled></label>' +
+          '<label class="row acc-check"><input type="checkbox" data-f="enabled"' + (a.enabled ? " checked" : "") + "><span>الحساب مفعّل</span></label>" +
+          '<label class="row acc-check"><input type="checkbox" data-f="notify"' + (a.notify_owner ? " checked" : "") + "><span>المشرف المسؤول عن التنبيهات</span></label>" +
+        "</div></div></div>" +
+        '<div data-pane="perms" hidden><div class="scard"><div class="scard-h">الصلاحيات</div><div class="scard-b acc-perms">' + permChecks(a.permissions, false) + "</div></div></div>" +
+        (a.is_main ? "" : '<div data-pane="preview" hidden><div class="scard"><div class="scard-h">معاينة الحساب</div><div class="scard-b"><p class="muted" style="font-size:13px;margin:0 0 10px">تفتح لوحة هذا الحساب كما يراها، بدون كلمة مروره. ترجع للحساب الأساسي بزر واحد.</p><button class="btn primary full" type="button" data-prev>' + I.swap + "<span>فتح المعاينة</span></button></div></div></div>") +
+        '<button class="btn primary full" type="button" data-save>' + I.save + "<span>حفظ التغييرات</span></button>" +
+        (a.is_main ? "" : '<button class="btn danger full" type="button" data-del style="margin-top:10px">' + I.trash + "<span>حذف الحساب</span></button>") +
+      "</div>",
       (m, close) => {
         const g = (k) => m.querySelector('[data-f="' + k + '"]');
         m.querySelectorAll("[data-t]").forEach((t) => {
@@ -1417,12 +1467,18 @@
             m.querySelectorAll("[data-pane]").forEach((p) => { p.hidden = p.dataset.pane !== t.dataset.t; });
           };
         });
+        const prev = m.querySelector("[data-prev]");
+        if (prev) prev.onclick = () => { close(); startPreview(a.user_id, a.email); };
+        const del = m.querySelector("[data-del]");
+        if (del) del.onclick = async () => { close(); await deleteAccount(a); };
         m.querySelector("[data-save]").onclick = async () => {
+          const btn = m.querySelector("[data-save]");
+          btn.disabled = true;
           try {
             await apiCall("update", { user_id: a.user_id, display_name: g("name").value.trim(), phone: g("phone").value.trim(), enabled: g("enabled").checked, notify_owner: g("notify").checked, permissions: readPerms(m) });
             toast("تم حفظ الحساب");
             close(); renderAccounts();
-          } catch (e) { toast("تعذر الحفظ: " + e.message, "err"); }
+          } catch (e) { btn.disabled = false; toast("تعذر الحفظ: " + e.message, "err"); }
         };
       });
   }
@@ -1482,7 +1538,7 @@
   async function viewAccount() {
     $("view").innerHTML =
       '<div class="head"><div class="grow"><h2>الحساب والصلاحيات</h2><p>حسابات لوحة التحكم وصلاحياتها.</p></div></div>' +
-      '<div class="panel-card" id="acctBox"><div class="loading">جاري تحميل الحسابات...</div></div>';
+      '<div id="acctBox"><div class="loading">جاري تحميل الحسابات...</div></div>';
     renderAccounts();
   }
   const ROUTES = {
