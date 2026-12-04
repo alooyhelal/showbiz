@@ -190,6 +190,22 @@
   .scard-h{padding:14px 16px;font-weight:800;border-bottom:1px solid var(--line)}
   .scard-b{padding:14px 16px}
   .btn.full{width:100%;min-height:50px;gap:10px}
+  .mwarn{border:1px solid rgba(245,158,75,.45);background:rgba(245,158,75,.08);color:#ffd7a8;border-radius:16px;padding:14px 16px;margin:14px 0 18px;font-size:14px;line-height:1.8}
+  .mcard{display:flex;align-items:center;gap:12px;padding:14px;border:1px solid var(--line);border-radius:16px;background:var(--card);margin-bottom:12px;min-width:0}
+  .mic{width:44px;height:44px;border-radius:14px;background:var(--card2);display:flex;align-items:center;justify-content:center;color:var(--teal);flex:0 0 auto}
+  .mtxt{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px;text-align:right}
+  .mtxt b{font-size:15px}
+  .mtxt small{color:var(--mut);font-size:12.5px}
+  .mst{font-size:12.5px;font-weight:700;margin-top:4px}
+  .mst.ok{color:var(--ok)}
+  .mst.off{color:var(--err)}
+  .tg{position:relative;display:inline-block;width:52px;height:30px;flex:0 0 auto}
+  .tg input{position:absolute;opacity:0;width:0;height:0;margin:0}
+  .tg span{position:absolute;inset:0;border-radius:999px;background:#3a4a6e;transition:background .2s;cursor:pointer}
+  .tg span::after{content:"";position:absolute;width:24px;height:24px;border-radius:50%;background:#fff;top:3px;inset-inline-start:3px;transition:transform .2s}
+  .tg input:checked + span{background:var(--acc)}
+  .tg input:checked + span::after{transform:translateX(-22px)}
+  .tg input:focus-visible + span{outline:2px solid var(--teal);outline-offset:2px}
   .login h1{font-size:24px;font-weight:800}
   .pw button{display:inline-flex;align-items:center;justify-content:center;min-width:40px;min-height:40px;inset-inline-end:4px;border-radius:10px}
   .pw .input{padding-inline-end:52px}
@@ -484,6 +500,7 @@
     out: svgIc('<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="M16 17l5-5-5-5M21 12H9"/>'),
     x: svgIc('<path d="M6 6l12 12M18 6L6 18"/>'),
     save: svgIc('<path d="M5 3h11l3 3v15H5z"/><path d="M8 3v5h7V3M8 21v-7h8v7"/>'),
+    cart: svgIc('<circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.7 13.4a2 2 0 0 0 2 1.6h9.7a2 2 0 0 0 2-1.6L23 6H6"/>'),
     cog: svgIc('<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/>')
   };
   I.chev = svgIc('<path d="M6 9l6 6 6-6"/>');
@@ -1418,6 +1435,50 @@
   function viewSoon(label) {
     $("view").innerHTML = '<div class="head"><div class="grow"><h2>' + esc(label) + "</h2><p>هذا القسم قيد البناء، وبيتفعّل في التحديث الجاي.</p></div></div>";
   }
+  // ===== إدارة وضع الصيانة: تغييرات مؤقتة تُطبق فقط بعد "حفظ ونشر التغييرات" =====
+  const MT_ITEMS = [
+    { k: "home", l: "الرئيسية", d: "الصفحة الرئيسية للموقع", ic: "home" },
+    { k: "products", l: "المنتجات", d: "صفحة التصفح وتفاصيل المنتج", ic: "products" },
+    { k: "cart", l: "السلة والدفع", d: "سلة المشتريات وخطوات الدفع", ic: "cart" },
+    { k: "account", l: "الحساب والطلبات", d: "صفحات حساب العميل وطلباته", ic: "user" },
+    { k: "auth", l: "تسجيل الدخول", d: "تسجيل الدخول وإنشاء الحساب", ic: "key" },
+    { k: "contact", l: "تواصل معنا", d: "صفحة التواصل", ic: "message" }
+  ];
+  const MT_ICONS = { home: I.home, products: I.products, cart: I.cart, user: I.user, key: I.key, message: I.message };
+  async function viewMaintenance() {
+    const { data, error } = await sb.from("settings").select("value").eq("key", "maintenance").maybeSingle();
+    if (error) throw new Error(error.message);
+    const draft = Object.assign(Object.fromEntries(MT_ITEMS.map((x) => [x.k, false])), (data && data.value) || {});
+    const rows = () => MT_ITEMS.map((x) => {
+      const on = !!draft[x.k];
+      return '<div class="mcard"><span class="mic">' + MT_ICONS[x.ic] + "</span>" +
+        '<div class="mtxt"><b>' + x.l + "</b><small>" + x.d + '</small><span class="mst ' + (on ? "off" : "ok") + '">' + (on ? "في وضع الصيانة" : "يعمل بشكل طبيعي") + "</span></div>" +
+        '<label class="tg"><input type="checkbox" data-mt="' + x.k + '"' + (on ? " checked" : "") + '><span></span></label></div>';
+    }).join("");
+    $("view").innerHTML =
+      '<div class="head"><div class="grow"><h2>إدارة وضع الصيانة</h2><p>فعّل وضع الصيانة للموقع الذي تريد إيقافه مؤقتاً للزوار. المواقع غير المفعّلة تستمر بالعمل بشكل طبيعي.</p></div></div>' +
+      '<div class="mwarn">لا يتم تطبيق أي تغيير على المواقع إلا بعد الضغط على حفظ ونشر التغييرات. جميع المواقع تكون خارج وضع الصيانة افتراضياً ما لم تحفظ حالة أخرى.</div>' +
+      '<div id="mlist">' + rows() + "</div>" +
+      '<button class="btn primary full" id="mSave" type="button">' + I.save + "<span>حفظ ونشر التغييرات</span></button>";
+    const list = $("mlist");
+    list.addEventListener("change", (e) => {
+      const cb = e.target.closest("[data-mt]");
+      if (!cb) return;
+      draft[cb.dataset.mt] = cb.checked;
+      list.innerHTML = rows();
+    });
+    $("mSave").onclick = async () => {
+      const btn = $("mSave");
+      btn.disabled = true;
+      try {
+        const { error: e2 } = await sb.from("settings").upsert({ key: "maintenance", value: draft }, { onConflict: "key" });
+        if (e2) throw new Error(e2.message);
+        toast("تم حفظ ونشر التغييرات");
+      } catch (e) {
+        toast("تعذر الحفظ: " + e.message, "err");
+      } finally { btn.disabled = false; }
+    };
+  }
   async function viewAccount() {
     $("view").innerHTML =
       '<div class="head"><div class="grow"><h2>الحساب والصلاحيات</h2><p>حسابات لوحة التحكم وصلاحياتها.</p></div></div>' +
@@ -1433,7 +1494,7 @@
     "orders": { label: "الطلبات", view: viewOrders },
     "customers": { label: "الزبائن", view: viewCustomers },
     "settings-store": { label: "اعدادات المتجر", view: viewSettings },
-    "maintenance": { label: "إدارة وضع الصيانة", view: () => viewSoon("إدارة وضع الصيانة") },
+    "maintenance": { label: "إدارة وضع الصيانة", view: viewMaintenance },
     "footer": { label: "الفوتر (Footer)", view: () => viewSoon("الفوتر (Footer)") },
     "contact": { label: "تواصل معنا", view: () => viewSoon("تواصل معنا") },
     "account": { label: "الحساب و الصلاحيات", view: viewAccount },
