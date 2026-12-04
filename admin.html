@@ -181,13 +181,24 @@
   .sh-t h3{margin:0;font-size:18px}
   .sh-t p{margin:2px 0 0;font-size:12px;color:var(--mut)}
   .sh-x{width:44px;height:44px;border-radius:14px;border:1px solid var(--line);background:var(--card2);color:var(--fg);cursor:pointer;display:flex;align-items:center;justify-content:center;flex:0 0 auto}
-  .stabs{display:flex;flex-wrap:wrap;gap:8px;padding:12px 14px;border-bottom:1px solid var(--line)}
+  .stabs{display:flex;flex-wrap:nowrap;gap:8px;padding:12px 14px;border-bottom:1px solid var(--line);overflow-x:auto;scrollbar-width:none}
+  .stabs::-webkit-scrollbar{display:none}
+  .stab{flex:0 0 auto}
+  .stab svg{flex:0 0 auto}
   .stab{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 12px;border-radius:12px;border:1px solid transparent;background:transparent;color:var(--mut);cursor:pointer;white-space:nowrap;font-weight:700;font-size:13px}
   .stab[aria-pressed="true"]{background:rgba(46,196,182,.14);border-color:rgba(46,196,182,.4);color:var(--teal)}
   .stab.out{color:#ffb4b4;border-color:#4a2a2a;background:rgba(248,113,113,.08);margin-inline-start:auto}
   .sbody{padding:14px}
   .scard{border:1px solid var(--line);border-radius:16px;background:var(--card2);margin-bottom:12px;overflow:hidden}
-  .scard-h{padding:14px 16px;font-weight:800;border-bottom:1px solid var(--line)}
+  .scard-h{padding:14px 16px;font-weight:800;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:10px}
+  .scard-h svg{color:var(--teal);flex:0 0 auto}
+  .hint{font-size:13px;margin:0 0 14px;line-height:1.7}
+  .pw-eye{position:absolute;inset-inline-end:6px;top:50%;transform:translateY(-50%);width:40px;height:40px;border:0;background:transparent;color:var(--mut);cursor:pointer;display:flex;align-items:center;justify-content:center;border-radius:10px}
+  .perm-owner{border:1px solid var(--line);border-radius:14px;background:var(--card);padding:14px}
+  .perm-owner-h{display:flex;align-items:center;gap:8px;font-weight:800;margin-bottom:12px}
+  .perm-owner-h svg{color:var(--teal)}
+  .perm-all{display:inline-flex;align-items:center;gap:8px;min-height:40px;padding:0 14px;font-size:14px}
+  .perm-all svg{color:var(--ok)}
   .scard-b{padding:14px 16px}
   .btn.full{width:100%;min-height:50px;gap:10px}
   .acc-add{margin-bottom:12px}
@@ -527,6 +538,9 @@
     out: svgIc('<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="M16 17l5-5-5-5M21 12H9"/>'),
     x: svgIc('<path d="M6 6l12 12M18 6L6 18"/>'),
     save: svgIc('<path d="M5 3h11l3 3v15H5z"/><path d="M8 3v5h7V3M8 21v-7h8v7"/>'),
+    eye: svgIc('<path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7-11-7-11-7z"/><circle cx="12" cy="12" r="3"/>'),
+    login: svgIc('<path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4M10 17l5-5-5-5M15 12H3"/>'),
+    check: svgIc('<path d="M20 6 9 17l-5-5"/>'),
     userPlus: svgIc('<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M19 8v6M22 11h-6"/>'),
     trash: svgIc('<path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14"/>'),
     cart: svgIc('<circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.7 13.4a2 2 0 0 0 2 1.6h9.7a2 2 0 0 0 2-1.6L23 6H6"/>'),
@@ -1283,10 +1297,18 @@
     const email = s.user.email;
     const phone = me.phone || s.user.phone || "";
     const isMain = !!me.is_main;
-    const tabList = [["info", "بيانات الحساب", I.user], ["pass", "كلمة المرور", I.key]]
+    const tabList = [["info", "بيانات الحساب", I.user]]
       .concat(isMain ? [["switch", "تبديل الحساب", I.swap]] : [])
-      .concat([["perms", "الصلاحيات", I.shield]]);
+      .concat([["pass", "كلمة المرور", I.key], ["perms", "الصلاحيات", I.shield]]);
     const stabs = tabList.map(([k, l, ic], i) => '<button type="button" class="stab" data-t="' + k + '" aria-pressed="' + (i === 0) + '">' + ic + "<span>" + l + "</span></button>").join("");
+    const eyeBtn = (id) => '<button type="button" class="pw-eye" data-eye-for="' + id + '" aria-label="إظهار أو إخفاء">' + I.eye + "</button>";
+    const grantedNames = PERMS.filter(([k]) => me.permissions && me.permissions[k]).map(([, l]) => l);
+    const permBody = isMain
+      ? '<div class="perm-owner"><div class="perm-owner-h">' + I.shield + "<span>الحساب الأساسي</span></div>" +
+        '<span class="ap ap-main perm-all">' + I.check + "<span>جميع الصلاحيات</span></span></div>"
+      : (grantedNames.length
+          ? '<div class="acc-pills">' + grantedNames.map((n) => '<span class="ap ap-ok">' + esc(n) + "</span>").join("") + "</div>"
+          : '<p class="muted hint">لا توجد صلاحيات ممنوحة لهذا الحساب بعد.</p>');
     sheet(
       '<div class="sh"><div class="sh-ic"><img src="assets/showbiz-logo.jpg" alt="" width="40" height="40"></div>' +
         '<div class="sh-t"><h3>بيانات الحساب</h3><p>إدارة بيانات حسابك وصلاحياتك وأمان تسجيل الدخول</p></div>' +
@@ -1294,7 +1316,7 @@
       '<div class="stabs">' + stabs + '<button type="button" class="stab out" id="outBtn">' + I.out + "<span>تسجيل الخروج</span></button></div>" +
       '<div class="sbody">' +
       '<div data-pane="info">' +
-        '<div class="scard"><div class="scard-h">معلومات الحساب</div><div class="scard-b">' +
+        '<div class="scard"><div class="scard-h">' + I.user + "<span>معلومات الحساب</span></div><div class=\"scard-b\">" +
           '<label class="field"><span>اسم الحساب الظاهر</span><input class="input" id="sName" value="' + esc(me.display_name || "") + '"></label>' +
           '<label class="field"><span>رقم الهاتف</span><div class="row"><input class="input grow" id="sPhone" value="' + esc(phone) + '" readonly><button class="btn sm" type="button" id="sPen" aria-label="تغيير رقم الهاتف">✎</button></div></label>' +
           '<div id="sOtp" hidden><button class="btn sm" type="button" id="sSend">إرسال رمز التحقق</button>' +
@@ -1304,13 +1326,16 @@
         "</div></div>" +
         '<button class="btn primary full" type="button" id="sSaveName">' + I.save + "<span>حفظ بيانات الحساب</span></button>" +
       "</div>" +
-      '<div data-pane="pass" hidden><div class="scard"><div class="scard-h">تغيير كلمة المرور</div><div class="scard-b">' +
-        '<label class="field"><span>كلمة المرور الحالية</span><input class="input" id="pCur" type="password" autocomplete="current-password"></label>' +
-        '<label class="field"><span>كلمة المرور الجديدة (8 أحرف على الأقل)</span><input class="input" id="pNew" type="password" autocomplete="new-password"></label>' +
-        '<label class="field" style="margin-bottom:0"><span>تأكيد كلمة المرور الجديدة</span><input class="input" id="pNew2" type="password" autocomplete="new-password"></label>' +
-      '</div></div><button class="btn primary full" type="button" id="pSave">' + I.save + "<span>تغيير كلمة المرور</span></button></div>" +
-      (isMain ? '<div data-pane="switch" hidden><div class="scard"><div class="scard-h">تبديل الحساب</div><div class="scard-b"><p class="muted" style="font-size:13px;margin-top:0">تعاين حساب أي مشرف إضافي بدون كلمة مروره، لتشوف صلاحياته كما يشوفها.</p><div id="swList"><div class="loading">جاري تحميل الحسابات...</div></div></div></div></div>' : "") +
-      '<div data-pane="perms" hidden><div class="scard"><div class="scard-h">الصلاحيات</div><div class="scard-b"><p class="muted" style="font-size:13px;margin:0">الصلاحيات تُحدد من الإدارة لكل حساب، وستظهر هنا عند تفعيلها.</p></div></div></div>' +
+      (isMain ? '<div data-pane="switch" hidden><div class="scard"><div class="scard-h">' + I.swap + "<span>التبديل بين الحسابات</span></div><div class=\"scard-b\">" +
+        '<p class="muted hint">تعاين حساب أي مشرف إضافي بدون كلمة مروره، لتشوف صلاحياته كما يشوفها.</p>' +
+        '<div id="swList"><div class="loading">جاري تحميل الحسابات...</div></div></div></div></div>' : "") +
+      '<div data-pane="pass" hidden><div class="scard"><div class="scard-h">' + I.key + "<span>تغيير كلمة المرور</span></div><div class=\"scard-b\">" +
+        '<label class="field"><span>كلمة المرور الحالية</span><div class="pw"><input class="input" id="pCur" type="password" autocomplete="current-password">' + eyeBtn("pCur") + "</div></label>" +
+        '<label class="field"><span>كلمة المرور الجديدة (8 أحرف على الأقل)</span><div class="pw"><input class="input" id="pNew" type="password" autocomplete="new-password">' + eyeBtn("pNew") + "</div></label>" +
+        '<label class="field" style="margin-bottom:0"><span>تأكيد كلمة المرور الجديدة</span><div class="pw"><input class="input" id="pNew2" type="password" autocomplete="new-password">' + eyeBtn("pNew2") + "</div></label>" +
+        '<p class="muted hint">لتغيير كلمة المرور يجب كتابة كلمة المرور الحالية أولاً، ثم كلمة المرور الجديدة وتأكيدها.</p>' +
+      '</div></div><button class="btn primary full" type="button" id="pSave">' + I.key + "<span>تغيير كلمة المرور</span></button></div>" +
+      '<div data-pane="perms" hidden><div class="scard"><div class="scard-h">' + I.shield + "<span>الصلاحيات الممنوحة لهذا الحساب</span></div><div class=\"scard-b\">" + permBody + "</div></div></div>" +
       "</div>",
       (m, close) => {
         const $m = (id) => m.querySelector("#" + id);
@@ -1319,6 +1344,9 @@
             m.querySelectorAll("[data-t]").forEach((x) => x.setAttribute("aria-pressed", String(x === t)));
             m.querySelectorAll("[data-pane]").forEach((p) => { p.hidden = p.dataset.pane !== t.dataset.t; });
           };
+        });
+        m.querySelectorAll("[data-eye-for]").forEach((b) => {
+          b.onclick = () => { const i = $m(b.dataset.eyeFor); i.type = i.type === "password" ? "text" : "password"; };
         });
         $m("sPen").onclick = () => { $m("sPhone").readOnly = false; $m("sPhone").focus(); $m("sOtp").hidden = false; };
         $m("sSaveName").onclick = async () => {
@@ -1355,7 +1383,8 @@
             const others = (j.accounts || []).filter((a) => !a.is_main);
             const box = $m("swList");
             if (!others.length) { box.innerHTML = '<div class="empty">ما فيه حسابات إضافية بعد</div>'; return; }
-            box.innerHTML = '<div class="row"><select class="input grow" id="swSel">' + others.map((a) => '<option value="' + esc(a.user_id) + '" data-email="' + esc(a.email) + '">' + esc(a.display_name || a.email) + "</option>").join("") + '</select><button class="btn primary" type="button" id="swGo">دخول</button></div>';
+            box.innerHTML = '<label class="field" style="margin-bottom:12px"><span>اختر الحساب</span><select class="input" id="swSel">' + others.map((a) => '<option value="' + esc(a.user_id) + '" data-email="' + esc(a.email) + '">' + esc(a.display_name || a.email) + "</option>").join("") + "</select></label>" +
+              '<button class="btn primary full" type="button" id="swGo">' + I.login + "<span>دخول</span></button>";
             $m("swGo").onclick = () => {
               const o = $m("swSel").selectedOptions[0];
               close();
