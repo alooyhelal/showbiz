@@ -392,18 +392,42 @@
     }
     return cache.cj;
   }
+  const FIXED_DEFAULT = {
+    home: { label: "الرئيسية", hidden: false, hide_products: false },
+    all_categories: { label: "كل الفئات", hidden: false, hide_products: false },
+    all_products: { label: "كل المنتجات", hidden: false, hide_products: false },
+    contact: { label: "تواصل معنا", hidden: false, hide_products: false },
+  };
+  cache.errs = [];
   async function loadDb() {
-    const [ov, pr, pc, cats] = await Promise.all([
-      sb.from("product_overrides").select("*"),
-      sb.from("product_pricing").select("*"),
-      sb.from("product_categories").select("*").order("position", { ascending: true }),
-      sb.from("categories").select("*").order("position", { ascending: true }),
+    cache.errs = [];
+    // كل جدول يتحمّل لحاله: إذا جدول ناقص (مثلاً قبل تشغيل SQL) ما يوقف الباقي
+    const safe = async (q, name) => {
+      try {
+        const r = await q;
+        if (r.error) { cache.errs.push(name + ": " + r.error.message); return []; }
+        return r.data || [];
+      } catch (e) { cache.errs.push(name + ": " + e.message); return []; }
+    };
+    const [ov, pr, pc, cats, set] = await Promise.all([
+      safe(sb.from("product_overrides").select("*"), "product_overrides"),
+      safe(sb.from("product_pricing").select("*"), "product_pricing"),
+      safe(sb.from("product_categories").select("*").order("position", { ascending: true }), "product_categories"),
+      safe(sb.from("categories").select("*").order("position", { ascending: true }), "categories"),
+      safe(sb.from("settings").select("*"), "settings"),
     ]);
-    for (const r of [ov, pr, pc, cats]) if (r.error) throw new Error(r.error.message);
-    cache.ov = Object.fromEntries(ov.data.map((r) => [String(r.product_id), r]));
-    cache.pr = Object.fromEntries(pr.data.map((r) => [String(r.product_id), r]));
-    cache.pc = pc.data;
-    cache.cats = cats.data;
+    cache.ov = Object.fromEntries(ov.map((r) => [String(r.product_id), r]));
+    cache.pr = Object.fromEntries(pr.map((r) => [String(r.product_id), r]));
+    cache.pc = pc;
+    cache.cats = cats;
+    const fx = set.find((r) => r.key === "fixed_sections");
+    cache.fixed = Object.assign({}, FIXED_DEFAULT, fx && fx.value ? fx.value : {});
+  }
+  function errBox() {
+    if (!cache.errs || !cache.errs.length) return "";
+    return '<div class="panel-card" style="border-color:#5a2a2a"><b style="color:var(--err)">بعض البيانات ما انحملت</b>' +
+      '<p class="muted" style="margin:6px 0 0;font-size:13px">غالباً لازم تشغّل ملف <b>supabase/admin_v2.sql</b> في Supabase SQL Editor.</p>' +
+      '<p class="muted" style="margin:6px 0 0;font-size:12px;overflow-wrap:anywhere">' + esc(cache.errs.join(" | ")) + "</p></div>";
   }
   const costOf = (v) => (v.cost != null ? v.cost : v.price);
   const cheapest = (p) => p.variants.reduce((m, v) => (costOf(v) < costOf(m) ? v : m), p.variants[0]);
@@ -430,7 +454,7 @@
     const stat = (label, val) => '<div class="stat panel-card"><small>' + esc(label) + "</small><strong>" + esc(val) + "</strong></div>";
     $("view").innerHTML =
       '<div class="head"><div class="grow"><h2>أهلاً بك</h2><p>ملخص سريع للمتجر.</p></div></div>' +
-      (cache.cjErr ? '<div class="panel-card pill bad">' + esc(cache.cjErr) + "</div>" : "") +
+      errBox() + (cache.cjErr ? '<div class="panel-card pill bad">' + esc(cache.cjErr) + "</div>" : "") +
       '<div class="stats">' +
       stat("المنتجات الظاهرة", visible) +
       stat("المنتجات المخفية", hiddenCount) +
@@ -449,7 +473,7 @@
     cache.pc.forEach((r) => { (catOfProduct[String(r.product_id)] = catOfProduct[String(r.product_id)] || []).push(r.category_id); });
     $("view").innerHTML =
       '<div class="head"><div class="grow"><h2>المنتجات</h2><p>كلها من CJ. التعديلات تنحفظ في قاعدة البيانات، والمنتج المخفي ما يظهر للزبون.</p></div></div>' +
-      (cache.cjErr ? '<div class="panel-card pill bad">' + esc(cache.cjErr) + "</div>" : "") +
+      errBox() + (cache.cjErr ? '<div class="panel-card pill bad">' + esc(cache.cjErr) + "</div>" : "") +
       '<div class="panel-card row"><input class="input grow" id="pSearch" type="search" placeholder="ابحث بالاسم أو رقم المنتج" value="' + esc(prodSearch) + '"></div>' +
       '<div class="tabs" role="group" aria-label="فلترة">' +
       [["all", "الكل"], ["visible", "ظاهر"], ["hidden", "مخفي"], ["nocat", "بدون فئة"]].map(([k, l]) =>
@@ -583,10 +607,10 @@
     const selected = selCat && cache.cats.find((c) => c.id === selCat);
     const catProducts = selected ? cache.pc.filter((r) => r.category_id === selCat).sort((a, b) => a.position - b.position) : [];
     const cjMap = Object.fromEntries(cj.map((p) => [String(p.pid), p]));
-    $("view").innerHTML =
+    $("view").innerHTML = errBox() +
       '<div class="head"><div class="grow"><h2>الفئات</h2><p>الفئات الرئيسية تظهر في الصفحة الرئيسية وفي القائمة الجانبية بنفس الترتيب هنا.</p></div>' +
       '<button class="btn primary" id="addRoot">+ فئة رئيسية</button></div>' +
-      '<div class="panel-card">' + (roots.length ? '<ul class="tree">' + roots.map(node).join("") + "</ul>" : '<div class="empty">ما فيه فئات بعد. أضف أول فئة رئيسية.</div>') + "</div>" +
+      fixedHTML() + '<div class="panel-card">' + (roots.length ? '<ul class="tree">' + roots.map(node).join("") + "</ul>" : '<div class="empty">ما فيه فئات بعد. أضف أول فئة رئيسية.</div>') + "</div>" +
       (selected ? '<div class="panel-card"><h3 style="margin:0 0 4px">منتجات: ' + esc(selected.name_ar) + '</h3><p class="muted" style="margin:0 0 8px;font-size:13px">رتّب المنتجات داخل هذه الفئة بالأسهم. المنتجات تُضاف من قسم المنتجات.</p>' +
         (catProducts.length ? '<div class="prod-list">' + catProducts.map((r, i) => {
           const p = cjMap[String(r.product_id)];
@@ -596,6 +620,8 @@
         }).join("") + "</div>" : '<div class="empty">ما فيه منتجات في هذه الفئة بعد</div>') + "</div>" : "");
 
     $("view").onclick = async (e) => {
+      const fx = e.target.closest("[data-fixed]");
+      if (fx) return setFixed(fx.dataset.fixed, fx.dataset.fmode);
       const add = e.target.closest("#addRoot");
       if (add) return createCat(null);
       const row = e.target.closest("[data-cid]");
@@ -615,6 +641,30 @@
       const inp = e.target.closest("[data-cf]");
       if (inp) renameCat(inp.closest("[data-cid]").dataset.cid);
     };
+  }
+  function fixedHTML() {
+    const rows = Object.keys(FIXED_DEFAULT).map((k) => {
+      const f = cache.fixed[k] || FIXED_DEFAULT[k];
+      const badge = f.hidden ? (f.hide_products ? '<span class="pill bad">مخفي مع منتجاته</span>' : '<span class="pill bad">مخفي</span>') : '<span class="pill ok">ظاهر</span>';
+      return '<div class="node" data-fixed-row="' + k + '"><div class="names" style="flex:1 1 220px"><b>' + esc(f.label || FIXED_DEFAULT[k].label) + '</b> <span class="muted" style="font-size:12px">(ثابت، ما يتعدل اسمه)</span></div>' + badge +
+        '<div class="acts">' +
+          (f.hidden ? '<button class="btn sm" data-fixed="' + k + '" data-fmode="show">إظهار</button>' :
+            '<button class="btn sm" data-fixed="' + k + '" data-fmode="cat">إخفاء القسم</button>' +
+            '<button class="btn sm" data-fixed="' + k + '" data-fmode="all">إخفاء مع منتجاته</button>') +
+        "</div></div>";
+    }).join("");
+    return '<div class="panel-card"><h3 style="margin:0 0 4px">الأقسام الثابتة</h3><p class="muted" style="margin:0 0 10px;font-size:13px">هذي الأقسام موجودة دائماً في الموقع. تقدر تخفيها فقط.</p>' + rows + "</div>";
+  }
+  async function setFixed(key, mode) {
+    const cur = Object.assign({}, cache.fixed[key] || FIXED_DEFAULT[key]);
+    if (mode === "all" && !(await ask("إخفاء القسم مع كل منتجاته من الموقع؟", "إخفاء"))) return;
+    if (mode === "cat") { cur.hidden = true; cur.hide_products = false; }
+    else if (mode === "all") { cur.hidden = true; cur.hide_products = true; }
+    else { cur.hidden = false; cur.hide_products = false; }
+    const next = Object.assign({}, cache.fixed, { [key]: cur });
+    const { error } = await sb.from("settings").upsert({ key: "fixed_sections", value: next, updated_at: new Date().toISOString() }, { onConflict: "key" });
+    if (error) return toast("تعذر التحديث: " + error.message, "err");
+    toast("تم التحديث"); await loadDb(); viewCategories();
   }
   async function createCat(parentId) {
     const sibs = cache.cats.filter((c) => (c.parent_id || null) === (parentId || null));
