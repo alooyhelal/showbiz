@@ -155,6 +155,22 @@
   .stat strong{background:linear-gradient(90deg,var(--fg),var(--acc));-webkit-background-clip:text;background-clip:text;color:transparent}
   .btn.primary{box-shadow:0 10px 22px -12px rgba(245,158,75,.7)}
   .head h2{font-size:24px;letter-spacing:.2px}
+  .box.sheet{max-width:520px;padding:0;overflow:hidden}
+  .sh{display:flex;align-items:center;gap:12px;padding:18px 18px 14px;border-bottom:1px solid var(--line)}
+  .sh-ic{width:52px;height:52px;border-radius:16px;border:1px solid var(--line);background:var(--card2);display:flex;align-items:center;justify-content:center;color:var(--acc);flex:0 0 auto}
+  .sh-t{flex:1;min-width:0;text-align:right}
+  .sh-t h3{margin:0;font-size:18px}
+  .sh-t p{margin:2px 0 0;font-size:12px;color:var(--mut)}
+  .sh-x{width:44px;height:44px;border-radius:14px;border:1px solid var(--line);background:var(--card2);color:var(--fg);cursor:pointer;display:flex;align-items:center;justify-content:center;flex:0 0 auto}
+  .stabs{display:flex;flex-wrap:wrap;gap:8px;padding:12px 14px;border-bottom:1px solid var(--line)}
+  .stab{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 12px;border-radius:12px;border:1px solid transparent;background:transparent;color:var(--mut);cursor:pointer;white-space:nowrap;font-weight:700;font-size:13px}
+  .stab[aria-pressed="true"]{background:rgba(46,196,182,.14);border-color:rgba(46,196,182,.4);color:var(--teal)}
+  .stab.out{color:#ffb4b4;border-color:#4a2a2a;background:rgba(248,113,113,.08);margin-inline-start:auto}
+  .sbody{padding:14px}
+  .scard{border:1px solid var(--line);border-radius:16px;background:var(--card2);margin-bottom:12px;overflow:hidden}
+  .scard-h{padding:14px 16px;font-weight:800;border-bottom:1px solid var(--line)}
+  .scard-b{padding:14px 16px}
+  .btn.full{width:100%;min-height:50px;gap:10px}
   .login h1{font-size:24px;font-weight:800}
   .pw button{display:inline-flex;align-items:center;justify-content:center;min-width:40px;min-height:40px;inset-inline-end:4px;border-radius:10px}
   .pw .input{padding-inline-end:52px}
@@ -442,7 +458,25 @@
     { id: "customers", label: "الزبائن" },
     { id: "settings", label: "الإعدادات", group: "النظام" }
   ];
-  const ICONS = { home: "🏠", products: "🛍️", categories: "🗂️", banners: "🖼️", orders: "🧾", customers: "👥", settings: "⚙️" };
+  const svgIc = (d) => '<svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + d + "</svg>";
+  const I = {
+    home: svgIc('<path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/>'),
+    products: svgIc('<path d="M5 8h14l-1 12H6L5 8z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/>'),
+    categories: svgIc('<path d="M3 7h7l2 2h9v10H3z"/>'),
+    banners: svgIc('<rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="M21 16l-5-5-8 8"/>'),
+    orders: svgIc('<path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/>'),
+    customers: svgIc('<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.3 3.5-5 6.5-5s5.7 1.7 6.5 5"/><circle cx="17" cy="9" r="2.5"/><path d="M17 14.5c2.2.3 3.8 1.9 4.5 4.5"/>'),
+    settings: svgIc('<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/>'),
+    user: svgIc('<circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/>'),
+    key: svgIc('<circle cx="8" cy="15" r="4"/><path d="M11 12l9-9M17 6l3 3M14 9l2 2"/>'),
+    swap: svgIc('<path d="M7 7h12l-3-3M17 17H5l3 3"/>'),
+    shield: svgIc('<path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M9 12l2 2 4-4"/>'),
+    out: svgIc('<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="M16 17l5-5-5-5M21 12H9"/>'),
+    x: svgIc('<path d="M6 6l12 12M18 6L6 18"/>'),
+    save: svgIc('<path d="M5 3h11l3 3v15H5z"/><path d="M8 3v5h7V3M8 21v-7h8v7"/>'),
+    cog: svgIc('<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/>')
+  };
+  const ICONS = { home: I.home, products: I.products, categories: I.categories, banners: I.banners, orders: I.orders, customers: I.customers, settings: I.settings };
   function buildNav(active) {
     let html = "", last = "";
     SECTIONS.forEach((s) => {
@@ -1113,6 +1147,17 @@
   }
 
   // ----- بيانات حسابي: الاسم، الهاتف بالـ OTP، كلمة المرور، تبديل الحساب، الخروج -----
+  function sheet(bodyHtml, onMount) {
+    const m = document.createElement("div");
+    m.className = "modal";
+    m.innerHTML = '<div class="box sheet" role="dialog" aria-modal="true">' + bodyHtml + "</div>";
+    const close = () => m.remove();
+    m.addEventListener("click", (e) => { if (e.target === m || e.target.closest("[data-x]")) close(); });
+    document.body.appendChild(m);
+    if (onMount) onMount(m, close);
+    return m;
+  }
+
   async function selfModal() {
     if (previewInfo()) return toast("أنت في وضع المعاينة، ارجع للحساب الأساسي أولاً", "err");
     const { data } = await sb.auth.getSession();
@@ -1123,28 +1168,34 @@
     const email = s.user.email;
     const phone = me.phone || s.user.phone || "";
     const isMain = !!me.is_main;
-    const tabs = [["info", "بيانات الحساب"], ["pass", "كلمة المرور"]]
-      .concat(isMain ? [["switch", "تبديل الحساب"]] : [])
-      .concat([["out", "تسجيل الخروج"]]);
-    modal("بيانات الحساب",
-      '<div class="tabs">' + tabs.map(([k, l], i) => '<button type="button" data-t="' + k + '" aria-pressed="' + (i === 0) + '">' + l + "</button>").join("") + "</div>" +
+    const tabList = [["info", "بيانات الحساب", I.user], ["pass", "كلمة المرور", I.key]]
+      .concat(isMain ? [["switch", "تبديل الحساب", I.swap]] : [])
+      .concat([["perms", "الصلاحيات", I.shield]]);
+    const stabs = tabList.map(([k, l, ic], i) => '<button type="button" class="stab" data-t="' + k + '" aria-pressed="' + (i === 0) + '">' + ic + "<span>" + l + "</span></button>").join("");
+    sheet(
+      '<div class="sh"><div class="sh-ic">' + I.cog + '</div><div class="sh-t"><h3>بيانات الحساب</h3><p>إدارة بيانات حسابك وصلاحياتك وأمان تسجيل الدخول</p></div>' +
+        '<button type="button" class="sh-x" data-x aria-label="إغلاق">' + I.x + "</button></div>" +
+      '<div class="stabs">' + stabs + '<button type="button" class="stab out" id="outBtn">' + I.out + "<span>تسجيل الخروج</span></button></div>" +
+      '<div class="sbody">' +
       '<div data-pane="info">' +
-        '<label class="field"><span>البريد الإلكتروني</span><input class="input" value="' + esc(email) + '" disabled></label>' +
-        '<label class="field"><span>اسم الحساب الظاهر</span><input class="input" id="sName" value="' + esc(me.display_name || "") + '"></label>' +
-        '<label class="field"><span>رقم الهاتف</span><div class="row"><input class="input grow" id="sPhone" value="' + esc(phone) + '" readonly><button class="btn sm" type="button" id="sPen" aria-label="تغيير رقم الهاتف">✎</button></div></label>' +
-        '<div id="sOtp" hidden><button class="btn sm" type="button" id="sSend">إرسال رمز التحقق</button>' +
-          '<label class="field" style="margin-top:10px"><span>رمز التحقق (OTP)</span><input class="input" id="sCode" inputmode="numeric" autocomplete="one-time-code"></label>' +
-          '<button class="btn primary sm" type="button" id="sVerify">تأكيد الرقم</button></div>' +
-        '<div class="acts" style="justify-content:flex-start"><button class="btn primary" type="button" id="sSaveName">حفظ الاسم</button></div>' +
+        '<div class="scard"><div class="scard-h">معلومات الحساب</div><div class="scard-b">' +
+          '<label class="field"><span>اسم الحساب الظاهر</span><input class="input" id="sName" value="' + esc(me.display_name || "") + '"></label>' +
+          '<label class="field"><span>رقم الهاتف</span><div class="row"><input class="input grow" id="sPhone" value="' + esc(phone) + '" readonly><button class="btn sm" type="button" id="sPen" aria-label="تغيير رقم الهاتف">✎</button></div></label>' +
+          '<div id="sOtp" hidden><button class="btn sm" type="button" id="sSend">إرسال رمز التحقق</button>' +
+            '<label class="field" style="margin-top:10px"><span>رمز التحقق (OTP)</span><input class="input" id="sCode" inputmode="numeric" autocomplete="one-time-code"></label>' +
+            '<button class="btn primary sm" type="button" id="sVerify">تأكيد الرقم</button></div>' +
+          '<label class="field" style="margin-bottom:0"><span>البريد الإلكتروني</span><input class="input" value="' + esc(email) + '" disabled></label>' +
+        "</div></div>" +
+        '<button class="btn primary full" type="button" id="sSaveName">' + I.save + "<span>حفظ بيانات الحساب</span></button>" +
       "</div>" +
-      '<div data-pane="pass" hidden>' +
+      '<div data-pane="pass" hidden><div class="scard"><div class="scard-h">تغيير كلمة المرور</div><div class="scard-b">' +
         '<label class="field"><span>كلمة المرور الحالية</span><input class="input" id="pCur" type="password" autocomplete="current-password"></label>' +
         '<label class="field"><span>كلمة المرور الجديدة (8 أحرف على الأقل)</span><input class="input" id="pNew" type="password" autocomplete="new-password"></label>' +
-        '<label class="field"><span>تأكيد كلمة المرور الجديدة</span><input class="input" id="pNew2" type="password" autocomplete="new-password"></label>' +
-        '<div class="acts" style="justify-content:flex-start"><button class="btn primary" type="button" id="pSave">تغيير كلمة المرور</button></div>' +
-      "</div>" +
-      (isMain ? '<div data-pane="switch" hidden><p class="muted" style="font-size:13px">تعاين حساب أي مشرف إضافي بدون كلمة مروره، لتشوف صلاحياته كما يشوفها.</p><div id="swList"><div class="loading">جاري تحميل الحسابات...</div></div></div>' : "") +
-      '<div data-pane="out" hidden><p class="muted">بيخرجك من لوحة التحكم.</p><div class="acts" style="justify-content:flex-start"><button class="btn danger" type="button" id="outBtn">تسجيل الخروج</button></div></div>',
+        '<label class="field" style="margin-bottom:0"><span>تأكيد كلمة المرور الجديدة</span><input class="input" id="pNew2" type="password" autocomplete="new-password"></label>' +
+      '</div></div><button class="btn primary full" type="button" id="pSave">' + I.save + "<span>تغيير كلمة المرور</span></button></div>" +
+      (isMain ? '<div data-pane="switch" hidden><div class="scard"><div class="scard-h">تبديل الحساب</div><div class="scard-b"><p class="muted" style="font-size:13px;margin-top:0">تعاين حساب أي مشرف إضافي بدون كلمة مروره، لتشوف صلاحياته كما يشوفها.</p><div id="swList"><div class="loading">جاري تحميل الحسابات...</div></div></div></div></div>' : "") +
+      '<div data-pane="perms" hidden><div class="scard"><div class="scard-h">الصلاحيات</div><div class="scard-b"><p class="muted" style="font-size:13px;margin:0">الصلاحيات تُحدد من الإدارة لكل حساب، وستظهر هنا عند تفعيلها.</p></div></div></div>' +
+      "</div>",
       (m, close) => {
         const $m = (id) => m.querySelector("#" + id);
         m.querySelectorAll("[data-t]").forEach((t) => {
