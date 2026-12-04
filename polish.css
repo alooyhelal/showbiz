@@ -1,0 +1,113 @@
+/* ===== v158: تنظيف التصميم (unslop) =====
+   برتقالي واحد للتمييز، بدون تدرجات ولا توهج، أوزان 400 إلى 600،
+   مسافات على شبكة 4px، زوايا 10 للأزرار و16 للبطاقات، حركة هادئة.
+   المحددات تبدأ بـ :root عشان تغلب الأنماط اللي تنحقن بعدها من shared.js و ui.js */
+
+:root {
+  --line: #222d42;
+  --muted: #98a3b6;
+  --blue: var(--orange);
+  --dot: #2e3a52;
+  --shadow: 0 8px 24px rgba(0, 0, 0, .28);
+  --ease: cubic-bezier(.2, .7, .2, 1);
+}
+
+/* ---------- الخط والأوزان ---------- */
+:root body { line-height: 1.7; }
+:root h1, :root h2, :root h3, :root h4,
+:root .logo, :root .cat-tile, :root .pb-t, :root .ad-s h2, :root .ad h2 {
+  font-weight: 600; letter-spacing: 0; line-height: 1.4;
+}
+:root .pname { font-weight: 500; }
+:root .mtitle { font-weight: 600; }
+:root button, :root .btnlink, :root .sd-go, :root .sd-addc-full,
+:root .ui-mini .ui-add-full, :root .pref-btn, :root .sortbox, :root .sortmenu button,
+:root .chip, :root .tile, :root .catpanel .ct-name, :root .side .ct-name { font-weight: 500; }
+:root button.ghost, :root button.linkbtn, :root .ui-mini .ui-det { font-weight: 400; }
+:root .price, :root .price.sale .now, :root .sd-price, :root .ui-mini-p { font-weight: 600; }
+:root .price { color: var(--fg); }
+:root .price.sale .now { color: var(--orange); }
+:root .announce { font-weight: 500; padding: 8px 0; }
+:root .badge, :root .cat-badge, :root .ad .adtag, :root .price .pct, :root .cartn,
+:root .plus1, :root .sd-oos { letter-spacing: 0; font-weight: 600; }
+:root .stars { letter-spacing: 0; }
+:root .sd-go, :root .sd-emp-t, :root .sd-fold, :root .sd-all, :root .sd-name,
+:root .ui-h, :root .sd-qty span, :root .sd-ok, :root .sd-alert { font-weight: 500; }
+:root .sugg .sg-h a, :root .rv-all { font-weight: 500; }
+:root .totop .arr { font-weight: 500; }
+
+/* ---------- لون واحد للتمييز ---------- */
+:root .sec-h { padding-inline-start: 0; border-inline-start: 0; }
+:root .sec-h .linkbtn { color: var(--orange); font-weight: 400; text-decoration: none; }
+:root .sec-h .linkbtn:hover { text-decoration: underline; }
+:root .dot.on, :root .ad-dots .ad-dot.on { background: var(--orange); }
+:root .badge.alt { background: var(--card2); color: var(--fg); }
+:root .cat-badge { background: rgba(11, 18, 32, .78); color: var(--fg); border-radius: 6px; padding: 4px 8px; }
+:root .price .pct { background: rgba(245, 158, 75, .14); color: var(--orange); border-radius: 6px; padding: 2px 6px; }
+:root .ad-s.v1, :root .ad-s.v2 { background: var(--card2); }
+:root .cat-tile:hover { border-color: rgba(238, 242, 247, .16); }
+:root #pmodal .pp-sec h4 { padding-inline-start: 0; }
+:root #pmodal .pp-sec h4::before { display: none; }
+:root .sfoot-brand, :root .sfoot-brand b { color: var(--fg); font-weight: 600; }
+:root .logo-b { color: inherit; }
+
+/* ---------- الظلال: هادئة ومحايدة ---------- */
+:root .catpanel, :root .sugg, :root .menu, :root .sortmenu { box-shadow: var(--shadow); }
+:root .side, :root .sd { box-shadow: 0 0 0 1px var(--line); }
+:root .badge, :root .pb { box-shadow: none; }
+:root .toast, :root .ui-toast { box-shadow: var(--shadow); }
+:root .heartbtn { box-shadow: 0 1px 4px rgba(0, 0, 0, .16); }
+:root .fly { box-shadow: 0 4px 12px rgba(0, 0, 0, .32); }
+
+/* ---------- الزوايا ---------- */
+:root .card, :root .sk-card, :root .cat-tile, :root .rv-card, :root .ad-s,
+:root .modal, :root .rv-form { border-radius: 16px; }
+:root .tile, :root .rv, :root .pb, :root .ui-bar, :root .ui-mini, :root .sortmenu,
+:root .toast, :root .ui-toast, :root .sd-coupon, :root .cjnote { border-radius: 12px; }
+:root .searchbox input, :root .sortbox, :root .pref-btn, :root .pref-item,
+:root .ad button, :root .sd-go { border-radius: 10px; }
+:root .pb-cta, :root .chip, :root .ad .adtag, :root .badge, :root .sd-oos { border-radius: 8px; }
+:root .ui-mini .ui-add-full, :root .ui-mini .ui-det, :root .sd-addc-full { border-radius: 10px; }
+
+/* ---------- المسافات على شبكة 4 ---------- */
+:root select, :root input { padding: 12px; }
+:root:root .searchbox input { height: 40px; padding-block: 0; padding-inline: 40px 12px; }
+:root .sortbox { height: 40px; padding: 0 12px; }
+:root .sortlbl { line-height: 38px; }
+:root .badge { padding: 4px 8px; }
+:root .chip { padding: 8px 12px; }
+:root .catpanel button, :root .side .catlink, :root .sortmenu button { padding: 8px 12px; }
+:root .pref-item { padding: 12px; }
+:root .pbody { padding: 12px; }
+:root .row2 { gap: 8px; margin-top: 8px; }
+:root .modal, :root .rv-form { padding: 20px; }
+:root .ad-s { padding: 20px 52px 16px; }
+:root .ad .adtag { padding: 4px 8px; }
+:root .ad button { padding: 8px 16px; }
+:root .pb { padding: 12px; gap: 4px; }
+:root .pb-cta { padding: 4px 8px; }
+:root .cat-grid, :root .cat-grid2, :root .tiles, :root .pbanners, :root .rv-row,
+:root .ui-grid, :root .ui-hrow { gap: 12px; }
+:root .hrow2, :root .hd-row2 { margin-top: 12px; }
+:root .toast { padding: 16px 24px; font-size: 15px; font-weight: 500; }
+:root .ui-toast { padding: 12px 20px; font-weight: 500; }
+:root .cjnote { padding: 12px; }
+:root .empty-state { padding: 32px 0; }
+:root .empty-state p { margin: 0 0 4px; }
+
+/* ---------- الحركة ---------- */
+:root .card { transition: border-color .2s var(--ease); }
+:root .card:hover { transform: none; box-shadow: none; border-color: rgba(238, 242, 247, .16); }
+:root .card:hover .pimg img { transform: none; }
+:root .cat-tile { transition: border-color .2s var(--ease); }
+:root .cat-tile:hover { transform: none; }
+:root button { transition: transform .12s var(--ease), background-color .15s var(--ease), color .15s var(--ease), border-color .15s var(--ease); }
+:root button:active { transform: scale(.97); }
+@keyframes sbPress { 0% { transform: scale(1); } 50% { transform: scale(.96); } 100% { transform: scale(1); } }
+@keyframes sbPop { 0% { transform: scale(1); } 50% { transform: scale(1.08); } 100% { transform: scale(1); } }
+:root .jump { animation: sbPress .2s var(--ease); }
+:root .bounce { animation: sbPop .24s var(--ease); }
+:root #pmodal .modal.enter { animation: ppIn .32s var(--ease) both; }
+
+/* ---------- لوحة المفاتيح ---------- */
+:root button:focus-visible, :root a:focus-visible { outline: 2px solid var(--orange); outline-offset: 2px; }
