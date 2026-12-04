@@ -140,6 +140,14 @@
   th,td{padding:10px 12px;text-align:right;border-bottom:1px solid var(--line);white-space:nowrap}
   th{font-size:12px;color:var(--mut);font-weight:600;background:var(--card2)}
   tr.click{cursor:pointer}
+  @media (max-width:640px){
+    .tbl-wrap{overflow:visible;border:0;background:transparent}
+    table,tbody{display:block;width:100%}
+    thead{display:none}
+    tr{display:flex;flex-wrap:wrap;gap:4px 12px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 12px;margin-bottom:10px}
+    td{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;width:100%;min-width:0;padding:6px 0;border:0;white-space:normal;overflow-wrap:anywhere;text-align:start}
+    td::before{content:attr(data-label);color:var(--mut);font-size:12px;flex:0 0 auto}
+  }
   tr.click:hover td{background:#182240}
   @media (prefers-reduced-motion:reduce){.drawer,.scrim,.toast{transition:none!important;animation:none!important}}
   .pbar{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin:12px auto 0;max-width:1100px;padding:12px 14px;border-radius:14px;background:#2a2112;border:1px solid #6b4f1d;color:#ffe2b0;font-size:14px}
@@ -181,9 +189,7 @@
   .sh-t h3{margin:0;font-size:18px}
   .sh-t p{margin:2px 0 0;font-size:12px;color:var(--mut)}
   .sh-x{width:44px;height:44px;border-radius:14px;border:1px solid var(--line);background:var(--card2);color:var(--fg);cursor:pointer;display:flex;align-items:center;justify-content:center;flex:0 0 auto}
-  .stabs{display:flex;flex-wrap:nowrap;gap:8px;padding:12px 14px;border-bottom:1px solid var(--line);overflow-x:auto;scrollbar-width:none}
-  .stabs::-webkit-scrollbar{display:none}
-  .stab{flex:0 0 auto}
+  .stabs{display:flex;flex-wrap:wrap;gap:8px;padding:12px 14px;border-bottom:1px solid var(--line)}
   .stab svg{flex:0 0 auto}
   .stab{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 12px;border-radius:12px;border:1px solid transparent;background:transparent;color:var(--mut);cursor:pointer;white-space:nowrap;font-weight:700;font-size:13px}
   .stab[aria-pressed="true"]{background:rgba(46,196,182,.14);border-color:rgba(46,196,182,.4);color:var(--teal)}
@@ -1086,7 +1092,7 @@
     $("view").innerHTML =
       '<div class="head"><div class="grow"><h2>الطلبات</h2><p>آخر 100 طلب. اضغط على الطلب لتغيير الحالة أو إضافة رقم التتبع.</p></div></div>' +
       (data.length ? '<div class="tbl-wrap"><table><thead><tr><th>التاريخ</th><th>رقم الطلب</th><th>الحالة</th><th>الإجمالي</th><th>التتبع</th></tr></thead><tbody>' +
-        data.map((o) => '<tr class="click" data-oid="' + esc(o.id) + '"><td>' + esc(fmtDate(o.created_at)) + "</td><td>" + esc(String(o.id).slice(0, 8)) + "</td><td>" + esc(o.status || "—") + "</td><td>" + esc(o.total != null ? o.total : "—") + "</td><td>" + esc(o.tracking_number || "—") + "</td></tr>").join("") +
+        data.map((o) => '<tr class="click" data-oid="' + esc(o.id) + '"><td data-label="التاريخ">' + esc(fmtDate(o.created_at)) + '</td><td data-label="رقم الطلب">' + esc(String(o.id).slice(0, 8)) + '</td><td data-label="الحالة">' + esc(o.status || "—") + '</td><td data-label="الإجمالي">' + esc(o.total != null ? o.total : "—") + '</td><td data-label="التتبع">' + esc(o.tracking_number || "—") + "</td></tr>").join("") +
         "</tbody></table></div>" : '<div class="empty">ما فيه طلبات بعد</div>');
     $("view").onclick = (e) => {
       const tr = e.target.closest("[data-oid]");
@@ -1121,7 +1127,7 @@
       const s = q.trim().toLowerCase();
       const list = data.filter((c) => !s || [c.first_name, c.last_name, c.email, c.phone].some((v) => String(v || "").toLowerCase().includes(s)));
       $("cList").innerHTML = list.length ? '<div class="tbl-wrap"><table><thead><tr><th>الاسم</th><th>الجوال</th><th>الإيميل</th></tr></thead><tbody>' +
-        list.map((c) => "<tr><td>" + esc(((c.first_name || "") + " " + (c.last_name || "")).trim() || "—") + "</td><td>" + esc(c.phone || "—") + "</td><td>" + esc(c.email || "—") + "</td></tr>").join("") +
+        list.map((c) => '<tr><td data-label="الاسم">' + esc(((c.first_name || "") + " " + (c.last_name || "")).trim() || "—") + '</td><td data-label="الجوال">' + esc(c.phone || "—") + '</td><td data-label="الإيميل">' + esc(c.email || "—") + "</td></tr>").join("") +
         "</tbody></table></div>" : '<div class="empty">ما فيه زبائن تطابق البحث</div>';
     };
     $("view").innerHTML = '<div class="head"><div class="grow"><h2>الزبائن</h2><p>' + data.length + ' زبون (أول 500)</p></div></div>' +
