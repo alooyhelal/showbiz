@@ -397,6 +397,7 @@
 <div class="toasts" id="toasts" aria-live="polite"></div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.50.0/dist/umd/supabase.js"></script>
+<script src="home-ads.js"></script>
 <script>
 (function () {
   "use strict";
@@ -1103,65 +1104,78 @@
     await loadDb(); viewCategories();
   }
 
-  // ===== الإعلانات =====
-  const BANNER_SLOTS = [
-    { section: "offers", title: "تحت الخصومات", count: 4 },
-    { section: "electronics", title: "تحت الإلكترونيات", count: 3 },
-    { section: "extra", title: "الصورتان", count: 2 },
-  ];
+  // ===== الإعلانات: مجموعات صور الصفحة الرئيسية =====
+  // الترتيب في الموقع: الخصومات ثم المجموعة 1، وبعدها كل قسمين المجموعة التالية، وتتكرر من الأول
+  // تكرار مجموعة يضيف نسخة منها في آخر القائمة. الصورة الفاضية تظهر في الموقع برقمها
+  let adsDraft = null;
   async function viewBanners() {
-    const { data, error } = await sb.from("banners").select("*").order("position", { ascending: true });
-    if (error) throw new Error(error.message);
-    const byKey = {};
-    data.forEach((b) => { byKey[b.section + ":" + b.position] = b; });
-    $("view").innerHTML =
-      '<div class="head"><div class="grow"><h2>الإعلانات</h2><p>صور الصفحة الرئيسية. كل صورة عادية، أو قابلة للضغط برابط. المخفي ما يظهر.</p></div></div>' +
-      BANNER_SLOTS.map((s) => '<div class="panel-card"><h3 style="margin:0 0 10px">' + esc(s.title) + "</h3>" +
-        Array.from({ length: s.count }, (_, i) => bannerRow(s.section, i, byKey[s.section + ":" + i])).join("") + "</div>").join("");
+    adsDraft = await ShowbizHomeAds.load(sb);
+    drawAds();
     $("view").onclick = (e) => {
-      const b = e.target.closest("[data-bsave]");
-      if (b) saveBanner(b.closest(".bn"));
-      const h = e.target.closest("[data-bhide]");
-      if (h) toggleBannerHidden(h.closest(".bn"));
+      const b = e.target.closest("[data-ads-act]");
+      if (!b) return;
+      const gi = Number(b.dataset.g), act = b.dataset.adsAct;
+      if (act === "dup") {
+        adsDraft.groups.push(JSON.parse(JSON.stringify(adsDraft.groups[gi])));
+        drawAds(); toast("انضافت نسخة في آخر القائمة، اضغط حفظ");
+      } else if (act === "del") {
+        if (adsDraft.groups.length <= 1) return toast("لازم تبقى مجموعة وحدة على الأقل", "err");
+        adsDraft.groups.splice(gi, 1); drawAds();
+      } else if (act === "up" || act === "down") {
+        const j = act === "up" ? gi - 1 : gi + 1;
+        if (j < 0 || j >= adsDraft.groups.length) return;
+        const g = adsDraft.groups; [g[gi], g[j]] = [g[j], g[gi]]; drawAds();
+      } else if (act === "save") {
+        saveAds(b);
+      }
     };
-    $("view").onchange = (e) => {
-      const m = e.target.closest("[data-bmode]");
-      if (m) { const row = m.closest(".bn"); row.querySelector("[data-blink]").disabled = m.value !== "link"; }
+    $("view").oninput = (e) => {
+      const inp = e.target.closest("[data-ads-f]");
+      if (!inp) return;
+      const im = adsDraft.groups[Number(inp.dataset.g)].images[Number(inp.dataset.i)];
+      im[inp.dataset.adsF] = inp.value.trim();
+      if (inp.dataset.adsF === "url") {
+        const pv = inp.closest(".bn").querySelector("img");
+        pv.src = ShowbizHomeAds.httpsOnly(im.url) || ShowbizHomeAds.placeholder(Number(inp.dataset.g) + 1, Number(inp.dataset.i) + 1, "ar");
+      }
     };
   }
-  function bannerRow(section, pos, b) {
-    const img = b ? safeUrl(b.image_url) : "";
-    const mode = b && b.link_url ? "link" : "plain";
-    return '<div class="bn" data-section="' + esc(section) + '" data-pos="' + pos + '"' + (b ? ' data-id="' + esc(b.id) + '"' : "") + ">" +
-      (img ? '<img src="' + esc(img) + '" alt="" loading="lazy" referrerpolicy="no-referrer">' : '<div class="pimg" style="width:90px;height:90px;border-radius:10px;background:var(--card)"></div>') +
-      '<div style="min-width:0"><div class="row" style="justify-content:space-between"><span class="slot">الموضع ' + (pos + 1) + "</span><span class=\"pill " + (b && b.hidden ? "bad" : "ok") + '">' + (b && b.hidden ? "مخفي" : "ظاهر") + "</span></div>" +
-      '<label class="field"><span>رابط الصورة (https فقط)</span><input class="input" data-bimg value="' + esc(b ? b.image_url : "") + '" inputmode="url"></label>' +
-      '<div class="row"><label class="row" style="gap:6px"><input type="radio" name="m' + esc(section) + pos + '" value="plain" data-bmode' + (mode === "plain" ? " checked" : "") + '> عادية</label>' +
-      '<label class="row" style="gap:6px"><input type="radio" name="m' + esc(section) + pos + '" value="link" data-bmode' + (mode === "link" ? " checked" : "") + "> قابلة للضغط</label></div>" +
-      '<label class="field" style="margin-top:8px"><span>الرابط عند الضغط</span><input class="input" data-blink value="' + esc(b ? b.link_url || "" : "") + '" ' + (mode === "link" ? "" : "disabled") + "></label>" +
-      '<div class="row"><button class="btn sm" data-bhide type="button">' + (b && b.hidden ? "إظهار" : "إخفاء") + '</button><span class="grow"></span><button class="btn primary sm" data-bsave type="button">حفظ</button></div>' +
+  function drawAds() {
+    const n = adsDraft.groups.length;
+    $("view").innerHTML =
+      '<div class="head"><div class="grow"><h2>إعلانات الموقع العامة</h2><p>صور الصفحة الرئيسية. المجموعة 1 تحت الخصومات، وبعدها كل قسمين تجي المجموعة التالية، وتتكرر من الأول. الصورة الفاضية تظهر برقمها</p></div>' +
+      '<button class="btn primary" data-ads-act="save" type="button">حفظ</button></div>' +
+      adsDraft.groups.map((g, gi) =>
+        '<div class="panel-card"><div class="row" style="margin-bottom:12px"><h3 style="margin:0" class="grow">تصنيف ' + (gi + 1) + ' <span class="muted" style="font-weight:400;font-size:14px">· ' + (g.count === 2 ? "صورتين" : g.count + " صور") + "</span></h3>" +
+        '<button class="btn sm ghost" data-ads-act="up" data-g="' + gi + '" type="button" aria-label="تحريك لفوق"' + (gi === 0 ? " disabled" : "") + '>↑</button>' +
+        '<button class="btn sm ghost" data-ads-act="down" data-g="' + gi + '" type="button" aria-label="تحريك لتحت"' + (gi === n - 1 ? " disabled" : "") + '>↓</button>' +
+        '<button class="btn sm" data-ads-act="dup" data-g="' + gi + '" type="button">تكرار</button>' +
+        (n > 1 ? '<button class="btn sm danger" data-ads-act="del" data-g="' + gi + '" type="button">حذف</button>' : "") + "</div>" +
+        g.images.map((im, i) => adImgRow(gi, i, im)).join("") + "</div>").join("") +
+      '<div class="row" style="justify-content:flex-end"><button class="btn primary" data-ads-act="save" type="button">حفظ</button></div>';
+  }
+  function adImgRow(gi, i, im) {
+    const src = ShowbizHomeAds.httpsOnly(im.url) || ShowbizHomeAds.placeholder(gi + 1, i + 1, "ar");
+    return '<div class="bn"><img src="' + esc(src) + '" alt="" loading="lazy" referrerpolicy="no-referrer">' +
+      '<div style="min-width:0"><span class="slot">صورة ' + (i + 1) + "</span>" +
+      '<label class="field"><span>رابط الصورة (https فقط)</span><input class="input" data-ads-f="url" data-g="' + gi + '" data-i="' + i + '" value="' + esc(im.url || "") + '" inputmode="url" dir="ltr"></label>' +
+      '<label class="field" style="margin-bottom:0"><span>رابط عند الضغط (اختياري)</span><input class="input" data-ads-f="link" data-g="' + gi + '" data-i="' + i + '" value="' + esc(im.link || "") + '" inputmode="url" dir="ltr"></label>' +
       "</div></div>";
   }
-  async function saveBanner(row) {
-    const section = row.dataset.section, pos = Number(row.dataset.pos), id = row.dataset.id || null;
-    const img = row.querySelector("[data-bimg]").value.trim();
-    const mode = row.querySelector("[data-bmode]:checked").value;
-    const link = row.querySelector("[data-blink]").value.trim();
-    if (!safeUrl(img)) return toast("رابط الصورة لازم يبدأ بـ https://", "err");
-    if (mode === "link" && !safeUrl(link)) return toast("الرابط عند الضغط لازم يبدأ بـ https://", "err");
-    const hidden = id ? (await sb.from("banners").select("hidden").eq("id", id).single()).data?.hidden || false : false;
-    const payload = { section, position: pos, image_url: img, link_url: mode === "link" ? link : null, hidden, updated_at: new Date().toISOString() };
-    const { error } = id ? await sb.from("banners").update(payload).eq("id", id) : await sb.from("banners").insert(payload);
-    if (error) return toast("تعذر الحفظ: " + error.message, "err");
-    toast("تم حفظ الإعلان"); viewBanners();
-  }
-  async function toggleBannerHidden(row) {
-    const id = row.dataset.id;
-    if (!id) return toast("احفظ الصورة أولاً", "err");
-    const { data } = await sb.from("banners").select("hidden").eq("id", id).single();
-    const { error } = await sb.from("banners").update({ hidden: !(data && data.hidden), updated_at: new Date().toISOString() }).eq("id", id);
-    if (error) return toast("تعذر التحديث: " + error.message, "err");
-    viewBanners();
+  async function saveAds(btn) {
+    for (const [gi, g] of adsDraft.groups.entries()) {
+      for (const [i, im] of g.images.entries()) {
+        if (im.url && !safeUrl(im.url)) return toast("تصنيف " + (gi + 1) + "، صورة " + (i + 1) + ": رابط الصورة لازم يبدأ بـ https://", "err");
+        if (im.link && !safeUrl(im.link)) return toast("تصنيف " + (gi + 1) + "، صورة " + (i + 1) + ": الرابط لازم يبدأ بـ https://", "err");
+      }
+    }
+    btn.disabled = true;
+    try {
+      adsDraft = await ShowbizHomeAds.save(sb, adsDraft);
+      toast("تم الحفظ، الصور تتغير في الموقع"); drawAds();
+    } catch (e) {
+      toast("تعذر الحفظ: " + (e.message || e), "err"); btn.disabled = false;
+    }
   }
 
   // ===== الطلبات (قراءة مباشرة من Supabase) =====
