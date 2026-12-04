@@ -419,7 +419,6 @@
 </div>
 
 <script src="locations.js"></script>
-<script src="demo-catalog.js"></script>
 <script>try { history.scrollRestoration = "manual"; } catch (e) {}</script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.50.0/dist/umd/supabase.js" onerror="document.write('<script src=\'https://unpkg.com/@supabase/supabase-js@2.50.0/dist/umd/supabase.js\'><\/script>')"></script>
 <script>
@@ -724,19 +723,6 @@
 
   async function loadProducts() {
     loadError = false; loadMsg = "";
-    // منتجات تجريبية في هذه المرحلة.
-    // لرجوع الجلب الحقيقي: احذف هذا البلوك فقط.
-    if (window.SHOWBIZ_DEMO) {
-      products = window.SHOWBIZ_DEMO.products.map(normalizeProduct);
-      usingDemo = true;
-      rawCount = products.length;
-      loadMsg = "وضع تجريبي (منتجات وهمية)";
-      buildCatRoot();
-      loaded = true;
-      applyHash(); render(); window.scrollTo(0, 0); openFromQuery();
-      openFromUrl();
-      return;
-    }
     try {
       const res = await fetch(WORKER_URL + "?action=list", { cache: "no-store" });
       if (!res.ok) loadMsg = "HTTP " + res.status;
@@ -763,12 +749,6 @@
       products = [];
     }
     usingDemo = false;
-    if (!products.length && window.SHOWBIZ_DEMO) {
-      products = window.SHOWBIZ_DEMO.products.map(normalizeProduct);
-      usingDemo = true;
-      loadError = false;
-      loadMsg = "وضع تجريبي (منتجات وهمية)";
-    }
     buildCatRoot();
     loaded = true;
     applyHash(); render(); window.scrollTo(0, 0); openFromQuery();
