@@ -1,0 +1,554 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta name="robots" content="noindex, nofollow">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1, user-scalable=no">
+<title>Showbiz عناويني</title>
+<style>
+  :root { --bg:#0c1628; --card:#14213a; --card2:#1a2b4a; --field:#1d2f50; --line:#2c4168; --fg:#f2f5fa; --muted:#9aa8bf; --orange:#f59e4b; --orange-d:#e0852f; --err:#ff8593; --errbg:rgba(255,133,147,.12); --ok:#5fd39a; --okbg:rgba(95,211,154,.12); color-scheme:dark; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--fg); font-family:system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif; padding-left:max(16px, env(safe-area-inset-left, 0px)); padding-right:max(16px, env(safe-area-inset-right, 0px)); }
+  .wrap { max-width:560px; margin:0 auto; padding-block:18px 40px; }
+  .hdr { display:flex; justify-content:space-between; align-items:center; gap:10px; margin-bottom:18px; }
+  .brand { font-weight:800; font-size:18px; color:var(--fg); text-decoration:none; }
+  .brand b { color:var(--orange); }
+  .tools { display:flex; gap:8px; align-items:center; }
+  .navwrap { position:relative; }
+  .menu { position:absolute; top:calc(100% + 6px); inset-inline-start:0; min-width:220px; background:var(--card); border:1px solid var(--line); border-radius:12px; padding:6px; z-index:30; box-shadow:0 12px 30px rgba(0,0,0,.5); }
+  .menu a { display:block; padding:10px 12px; border-radius:8px; color:var(--fg); text-decoration:none; font-size:14px; }
+  .menu a:hover { background:var(--card2); }
+  .menu a.cur { color:var(--orange); font-weight:700; }
+  .menu .btn { width:100%; margin-top:4px; }
+  h1 { font-size:22px; margin:0 0 4px; }
+  h2 { font-size:17px; margin:0 0 12px; }
+  h3 { font-size:16px; margin:0 0 8px; }
+  .sub { color:var(--muted); font-size:13px; margin:0 0 14px; line-height:1.7; }
+  .btn { border:0; border-radius:12px; padding:12px 16px; font-size:14px; font-weight:700; cursor:pointer; font-family:inherit; text-decoration:none; display:inline-block; text-align:center; }
+  .btn:disabled { opacity:.5; cursor:not-allowed; }
+  .btn-main { background:var(--orange); color:#111; }
+  .btn-main:hover:not(:disabled) { background:var(--orange-d); }
+  .btn-line { background:transparent; color:var(--fg); border:1px solid var(--line); }
+  .btn-danger { background:#b42339; color:#fff; }
+  .btn-sm { padding:8px 12px; font-size:13px; border-radius:10px; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:18px; padding:20px 18px; margin-bottom:16px; }
+  .grid { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+  .full { grid-column:1 / -1; }
+  @media (max-width:480px) { .grid { grid-template-columns:1fr; } }
+  label { display:block; font-size:13px; font-weight:600; color:var(--muted); margin:0 0 6px; }
+  label.req::after { content:" *"; color:#ff5d6c; font-weight:800; }
+  input, select { width:100%; padding:12px 13px; border:1px solid var(--line); border-radius:12px; background:var(--field); color:var(--fg); font-size:15px; font-family:inherit; min-width:0; }
+  input:focus, select:focus { outline:2px solid var(--orange); outline-offset:0; }
+  option { background:var(--card); color:var(--fg); }
+  .actions { display:flex; gap:10px; margin-top:16px; flex-wrap:wrap; justify-content:flex-end; }
+  .msg { border-radius:10px; padding:10px 12px; font-size:14px; line-height:1.6; margin-bottom:14px; border:1px solid transparent; }
+  .msg.ok { color:var(--ok); background:var(--okbg); border-color:rgba(95,211,154,.35); }
+  .msg.err { color:var(--err); background:var(--errbg); border-color:rgba(255,133,147,.35); }
+  .item .line { color:var(--muted); font-size:13px; line-height:1.7; word-break:break-word; }
+  .item .line.main { color:var(--fg); font-size:14px; }
+  .item .actions { margin-top:12px; }
+  .item { position:relative; }
+  .flagc { position:absolute; top:14px; inset-inline-end:16px; line-height:0; }
+  .flagimg { width:24px; height:18px; border-radius:2px; object-fit:cover; vertical-align:middle; }
+  .item h3 { padding-inline-end:36px; }
+  .ltr { direction:ltr; }
+  .ver { text-align:center; color:var(--muted); font-size:12px; margin-top:22px; direction:ltr; }
+  .loading { padding:8px 0; }
+  .hidden { display:none !important; }
+</style>
+<script src="version.js"></script>
+<script src="shared.js"></script>
+<script src="flags.js"></script>
+<style>
+  .acct-hd { position:relative; display:flex; justify-content:space-between; align-items:center; gap:10px; padding:8px 0 14px; margin-bottom:14px; border-bottom:1px solid var(--line, #2c4168); }
+  .acct-brand { position:absolute; left:50%; transform:translateX(-50%); font-weight:800; font-size:18px; color:var(--fg, #f2f5fa); text-decoration:none; }
+  .acct-brand b { color:var(--orange, #f59e4b); }
+  .acct-back { width:38px; height:38px; border-radius:12px; display:inline-flex; align-items:center; justify-content:center; color:var(--fg, #f2f5fa); border:1px solid var(--line, #2c4168); text-decoration:none; z-index:1; }
+  html[dir=rtl] .acct-back svg { transform:scaleX(-1); }
+  .acct-hd .tools { z-index:1; }
+  .menu { position:fixed !important; top:64px; left:12px !important; right:auto !important; min-width:0 !important; width:min(240px, calc(100vw - 24px)); }
+  .icon-del { padding:8px 10px; }
+  .icon-del svg { width:18px; height:18px; }
+</style>
+</head>
+<body data-lite data-xbar data-xhide=".acct-hd">
+<div class="wrap">
+  <div class="acct-hd">
+    <a class="acct-back" href="index.html" aria-label="back"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" width="20" height="20"><path d="M15 6l-6 6 6 6"/></svg></a>
+    <a class="acct-brand" href="index.html">Show<b>biz</b></a>
+    <div class="tools">
+      <button class="btn btn-line btn-sm" id="langBtn" type="button"></button>
+      <div class="navwrap">
+        <button class="btn btn-line btn-sm" id="menuBtn" type="button" data-icon="menu" aria-label="menu"></button>
+        <div class="menu hidden" id="navMenu">
+          <a href="index.html" data-k="navStore"></a>
+          <a href="account.html" data-k="navAccount"></a>
+          <a href="addresses.html" class="cur" data-k="navAddr"></a>
+          <a href="delete-account.html" data-k="navDel"></a>
+          <button class="btn btn-line btn-sm" id="navLogout" type="button" data-k="logout"></button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="loading" class="loading" data-k="loading" aria-hidden="true"><div class="sk-b sk-title"></div><div class="sk-b sk-row"></div><div class="sk-b sk-row"></div><div class="sk-b sk-row"></div></div>
+
+  <div id="page" class="hidden">
+    <h1 data-k="title"></h1>
+    <p class="sub" data-k="intro"></p>
+
+    <div class="card" id="formCard">
+      <h2 id="formTitle"></h2>
+      <div id="msg" class="msg hidden"></div>
+
+      <div class="grid">
+        <div class="full"><label for="aLabel" class="req" data-k="addrName"></label><input id="aLabel" maxlength="40"></div>
+        <div class="full"><label for="aCountry" class="req" data-k="country"></label><select id="aCountry"></select></div>
+      </div>
+
+      <div id="chain" class="grid" style="margin-top:12px;"></div>
+      <div id="fields" class="grid" style="margin-top:12px;"></div>
+
+      <div class="grid" style="margin-top:12px;">
+        <div class="full"><label for="pNum" class="req" data-k="phone"></label><div class="phrow2"><select id="pCc" class="ltr" aria-label="Country code"></select><input id="pNum" class="ltr" dir="ltr" inputmode="numeric" autocomplete="tel-national"></div></div>
+        <div class="full"><label for="aRecip" data-k="recipient"></label><input id="aRecip" maxlength="60" placeholder="Showbiz"></div>
+      </div>
+      <style>.phrow2{display:flex;gap:8px;direction:ltr;align-items:center}.phrow2 .fsel-wrap{width:136px;flex:0 0 auto}.phrow2 .fsel-wrap select{width:100% !important}.phrow2 input{flex:1;min-width:0}</style>
+
+      <div class="actions">
+        <button class="btn btn-line" id="cancelBtn" type="button" data-k="cancel"></button>
+        <button class="btn btn-main" id="saveBtn" type="button" data-k="save"></button>
+      </div>
+    </div>
+
+    <h2 data-k="savedTitle"></h2>
+    <div id="list"></div>
+    <button class="btn btn-main" id="addBtn" type="button" hidden style="width:100%;margin-top:14px">إضافة عنوان جديد</button>
+  </div>
+
+  <div class="ver" id="ver"></div>
+</div>
+
+<script src="locations.js"></script>
+<script src="addr-fields.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.50.0/dist/umd/supabase.js" onerror="document.write('<script src=\'https://unpkg.com/@supabase/supabase-js@2.50.0/dist/umd/supabase.js\'><\/script>')"></script>
+<script>
+
+  const SUPABASE_URL = "https://fgfteqzwmtxiluqvtrak.supabase.co";
+  const SUPABASE_KEY = "sb_publishable_yjE5H3v--wTK29FCi57xSA_TS3NOc5V";
+
+
+  const T = {
+    ar: {
+      title: "عناويني", intro: "أضف عناوين التوصيل. القوائم تتغير حسب الدولة، وكل مستوى يظهر تحت اللي قبله.", loading: "جاري التحميل...",
+      newAddr: "إضافة عنوان", editAddr: "تعديل العنوان", addrName: "اسم العنوان", country: "الدولة",
+      phoneCode: "رمز الدولة", phone: "رقم الهاتف", recipient: "الاسم (اختياري)", save: "حفظ العنوان", cancel: "إلغاء",
+      savedTitle: "عناويني المحفوظة", none: "ما عندك عناوين محفوظة بعد", edit: "تعديل", del: "حذف", confirmDel: "تأكيد الحذف",
+      choose: "اختر...", errLabel: "اكتب اسم العنوان", errArea: "أكمل اختيار الموقع حتى آخر مستوى",
+      errField: "أكمل الحقل: ", errPhone: "رقم الجوال لازم يكون {n} أرقام",
+      saved: "تم حفظ العنوان", updated: "تم تحديث العنوان", deleted: "تم حذف العنوان", err: "حدث خطأ",
+      storeErr: "تعذّر حفظ العنوان في حسابك، حاول مرة ثانية", phoneLbl: "الهاتف: ", recipLbl: "المستلم: ",
+      navStore: "المتجر", navAccount: "معلومات الحساب", navAddr: "عناويني", navDel: "حذف الحساب", logout: "تسجيل الخروج", switchLabel: "English"
+    },
+    en: {
+      title: "My addresses", intro: "Add your delivery addresses. Each list changes based on the country and the level above it.", loading: "Loading...",
+      newAddr: "Add address", editAddr: "Edit address", addrName: "Address name", country: "Country",
+      phoneCode: "Country code", phone: "Phone number", recipient: "Recipient name (optional)", save: "Save address", cancel: "Cancel",
+      savedTitle: "Saved addresses", none: "You have no saved addresses yet", edit: "Edit", del: "Delete", confirmDel: "Confirm delete",
+      choose: "Select...", errLabel: "Enter an address name", errArea: "Complete the location down to the last level",
+      errField: "Complete the field: ", errPhone: "Phone number must be {n} digits",
+      saved: "Address saved", updated: "Address updated", deleted: "Address deleted", err: "Something went wrong",
+      storeErr: "Could not save the address to your account, please try again", phoneLbl: "Phone: ", recipLbl: "Recipient: ",
+      navStore: "Store", navAccount: "Account details", navAddr: "My addresses", navDel: "Delete account", logout: "Log out", switchLabel: "العربية"
+    }
+  };
+
+
+  const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+  const $ = (id) => document.getElementById(id);
+  const L = () => T[lang];
+  const digits = (s) => String(s || "").replace(/\D/g, "");
+
+  let lang = "ar";
+  let user = null;
+  let editId = null;          // معرّف العنوان اللي ينعدل حاليًا
+  let curCountry = "BH";
+  let chosen = [];            // اختيارات القوائم المتسلسلة (معرّفات)
+  let vals = {};              // قيم حقول التفاصيل
+  let list = [];
+
+  function readState() { try { return JSON.parse(localStorage.getItem("showbiz_state") || "{}"); } catch (e) { return {}; } }
+  function writeState(patch) { try { const st = readState(); Object.assign(st, patch); localStorage.setItem("showbiz_state", JSON.stringify(st)); } catch (e) {} }
+  { const st = readState(); if (st.lang === "en" || st.lang === "ar") lang = st.lang; }
+
+  // ===== التخزين (لكل مستخدم، في هذا المتصفح) =====
+  function storeKey() { return "showbiz_addr2_" + user.id; }
+  function loadList() { return list || []; }
+  function uid() { return Date.now().toString(36) + Math.random().toString(36).slice(2, 7); }
+
+  // ===== أسماء =====
+  function txt(n) { return lang === "en" && n.en ? n.en : n.ar; }
+  function countryName(c) { return lang === "en" ? c.en : c.ar; }
+  function fieldsKey() { return FIELDS[curCountry] ? curCountry : "BH"; }
+  function pathNames(path) {
+    return path.map(id => { const n = findNode(id); return n ? txt(n) : id; }).join(" ← ");
+  }
+
+  // ===== رسائل =====
+  function showMsg(type, text) { const m = $("msg"); m.className = "msg " + type; m.textContent = text; }
+  function hideMsg() { $("msg").className = "msg hidden"; }
+
+  // ===== الدولة ورمز الجوال =====
+  function fillCountries() {
+    const s = $("aCountry");
+    s.innerHTML = "";
+    getCountries().forEach(c => s.appendChild(new Option(countryName(c), c.code)));
+    s.value = curCountry;
+    ShowbizFlags.attach(s);
+  }
+  function fillPhoneCodes(sel) {
+    const s = $("pCc");
+    s.innerHTML = "";
+    PHONE_CODES.forEach(p => s.appendChild(new Option(p.dial, p.dial)));
+    if (sel) s.value = sel;
+    syncPhoneHint();
+    ShowbizFlags.attach(s);
+  }
+
+  // ===== القوائم المتسلسلة =====
+  // تمشي على الشجرة: كل اختيار يفتح مستوى جديد إذا كان العنصر عنده تابعين
+  function renderChain() {
+    const box = $("chain");
+    box.innerHTML = "";
+    let items = getTopLevel(curCountry);
+    for (let depth = 0; items.length; depth++) {
+      const wrap = document.createElement("div");
+      wrap.className = "full";
+      const lab = document.createElement("label");
+      const tl = TYPE_LABEL[items[0].type] || TYPE_LABEL.area;
+      lab.textContent = lang === "en" ? tl[1] : tl[0];
+      lab.className = "req";
+      const sel = document.createElement("select");
+      sel.appendChild(new Option(L().choose, ""));
+      items.forEach(n => sel.appendChild(new Option(txt(n), n.id)));
+      sel.value = chosen[depth] || "";
+      const d = depth;
+      sel.addEventListener("change", () => {
+        chosen = chosen.slice(0, d);
+        chosen[d] = sel.value;
+        renderChain();
+      });
+      wrap.append(lab, sel);
+      box.appendChild(wrap);
+
+      const picked = items.find(n => n.id === chosen[depth]);
+      if (!picked) break;
+      items = getChildren(picked);
+    }
+  }
+
+  // يتحقق إن الاختيار وصل لآخر مستوى ويرجّع المسار
+  function chainResult() {
+    const path = [];
+    let items = getTopLevel(curCountry);
+    let node = null;
+    for (let d = 0; items.length; d++) {
+      node = items.find(n => n.id === chosen[d]) || null;
+      if (!node) return { ok: false, path: [] };
+      path.push(node.id);
+      items = getChildren(node);
+    }
+    return { ok: !!node, path: path };
+  }
+
+  // ===== حقول التفاصيل حسب الدولة =====
+  // v42: حد أرقام الجوال والمثال حسب رمز الدولة
+  const PH_EX = { "+973": "36123456", "+966": "512345678", "+971": "501234567", "+965": "51234567", "+974": "33123456", "+968": "91234567" };
+  const FIELD_EX = { building: "123", street: "1234", complex: "456", flat: "12", makani: "1234567890", pobox: "12345" };
+  function syncPhoneHint() {
+    const s = $("pCc"), n = $("pNum");
+    if (!s || !n) return;
+    const p = PHONE_CODES.find(x => x.dial === s.value) || PHONE_CODES[0];
+    n.maxLength = p.len;
+    n.placeholder = PH_EX[p.dial] || "";
+  }
+  function renderFields() {
+    const box = $("fields");
+    box.innerHTML = "";
+    FIELDS[fieldsKey()].forEach(f => {
+      const d = document.createElement("div");
+      const lab = document.createElement("label");
+      lab.htmlFor = "f_" + f.k;
+      lab.textContent = lang === "en" ? f.en : f.ar;
+      if (f.req) lab.className = "req";
+      const inp = document.createElement("input");
+      inp.id = "f_" + f.k;
+      inp.value = vals[f.k] || "";
+      inp.placeholder = FIELD_EX[f.k] || "";
+      inp.addEventListener("input", () => ShowbizCore.setFieldErr(inp, ""));
+      if (f.digits) {
+        inp.className = "ltr";
+        inp.dir = "ltr";
+        inp.inputMode = "numeric";
+        inp.addEventListener("input", () => { inp.value = digits(inp.value); vals[f.k] = inp.value; });
+      } else {
+        inp.addEventListener("input", () => { vals[f.k] = inp.value; });
+      }
+      d.append(lab, inp);
+      box.appendChild(d);
+    });
+  }
+
+  let formOpen = false;
+  // الفورم يظهر تلقائياً إذا ما فيه عناوين، وإذا فيه عناوين يظهر بعد الضغط على "إضافة عنوان جديد"
+  function syncForm() {
+    const hasAny = loadList().length > 0;
+    const showForm = !hasAny || formOpen || !!editId;
+    $("formCard").hidden = !showForm;
+    $("addBtn").hidden = !hasAny || showForm;
+  }
+  const flagImg = (code) => ShowbizFlags.img(code, "flagimg");
+  function resetForm() {
+    formOpen = false;
+    editId = null;
+    curCountry = "BH";
+    chosen = [];
+    vals = {};
+    $("aLabel").value = "";
+    $("pNum").value = "";
+    $("aRecip").value = "";
+    $("formTitle").textContent = L().newAddr;
+    fillCountries();
+    $("pCc").value = getCountry(curCountry).dial;
+    renderChain();
+    renderFields();
+  }
+
+  function startEdit(a) {
+    editId = a.id;
+    syncForm();
+    curCountry = a.country;
+    chosen = a.path.slice();
+    vals = Object.assign({}, a.fields || {});
+    $("aLabel").value = a.label;
+    const pc = PHONE_CODES.find(p => (a.phone || "").startsWith(p.dial)) || PHONE_CODES[0];
+    $("pCc").value = pc.dial;
+    $("pNum").value = (a.phone || "").slice(pc.dial.length);
+    $("aRecip").value = a.recipient || "";
+    $("formTitle").textContent = L().editAddr;
+    hideMsg();
+    fillCountries();
+    renderChain();
+    renderFields();
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+
+  // ===== الحفظ =====
+  async function save() {
+    hideMsg();
+    ShowbizCore.clearFieldErrs($("formCard"));
+    const wasEdit = editId;
+    // كل الأخطاء تظهر تحت الحقول الناقصة، وبعدين ينتقل المستخدم لأول خلل
+    let bad = false;
+    const label = $("aLabel").value.trim();
+    if (!label) { ShowbizCore.setFieldErr($("aLabel"), L().errLabel); bad = true; }
+
+    const r = chainResult();
+    if (!r.ok) { ShowbizCore.setFieldErr($("chain"), L().errArea); bad = true; }
+
+    const fields = {};
+    for (const f of FIELDS[fieldsKey()]) {
+      const inp = $("f_" + f.k);
+      let v = (vals[f.k] || "").trim();
+      if (f.digits) v = digits(v);
+      if (f.req && !v) { ShowbizCore.setFieldErr(inp, L().errField + (lang === "en" ? f.en : f.ar)); bad = true; }
+      fields[f.k] = v;
+    }
+
+    const pc = PHONE_CODES.find(p => p.dial === $("pCc").value) || PHONE_CODES[0];
+    const num = digits($("pNum").value);
+    if (num.length !== pc.len) { ShowbizCore.setFieldErr($("pNum"), L().errPhone.replace("{n}", pc.len)); bad = true; }
+    if (bad) { ShowbizCore.focusFirstErr($("formCard")); return; }
+
+    const entry = {
+      id: editId || uid(),
+      label: label,
+      country: curCountry,
+      path: r.path,
+      fields: fields,
+      phone: pc.dial + num,
+      recipient: $("aRecip").value.trim()
+    };
+
+    // نحفظ في Supabase، وإذا فشل ما نعرض أنه انحفظ
+    try { await ShowbizCore.upsertAddress(sb, user.id, entry); }
+    catch (e) { return showMsg("err", L().storeErr); }
+    list = await ShowbizCore.fetchAddresses(sb, user.id);
+
+    // جاي من السلة: نرجع لها ومعها العنوان الجديد مختار
+    const back = localStorage.getItem("showbiz_next");
+    if (back === "checkout" || back === "cart") {
+      localStorage.removeItem("showbiz_next");
+      localStorage.setItem("showbiz_pick_addr", entry.id);
+      location.href = "cart.html#address";
+      return;
+    }
+    resetForm();
+    showMsg("ok", wasEdit ? L().updated : L().saved);
+    renderList();
+  }
+
+  // ===== عرض العناوين المحفوظة =====
+  function renderList() {
+    // جاي من زر "إضافة عنوان جديد" في الإتمام أو السلة: يفتح النافذة مباشرة
+    if (localStorage.getItem("showbiz_open_add") === "1") { localStorage.removeItem("showbiz_open_add"); formOpen = true; }
+    const box = $("list");
+    box.innerHTML = "";
+    const arr = loadList();
+    list = arr;
+    if (!arr.length) {
+      const p = document.createElement("p");
+      p.className = "sub";
+      p.textContent = L().none;
+      box.appendChild(p);
+      return;
+    }
+    arr.forEach(a => {
+      const card = document.createElement("div");
+      card.className = "card item";
+
+      const h = document.createElement("h3");
+      h.textContent = a.label;
+      card.appendChild(h);
+
+      const c = getCountry(a.country);
+      const flag = document.createElement("span");
+      flag.className = "flagc";
+      flag.innerHTML = flagImg(a.country);
+      card.appendChild(flag);
+
+      const main = document.createElement("div");
+      main.className = "line main";
+      main.textContent = pathNames(a.path).split(" ← ").join(" - ");
+      card.appendChild(main);
+
+      (FIELDS[a.country] || FIELDS.BH).forEach(f => {
+        if (a.fields && a.fields[f.k]) {
+          const d = document.createElement("div");
+          d.className = "line";
+          d.textContent = (lang === "en" ? f.en : f.ar) + ": " + a.fields[f.k];
+          card.appendChild(d);
+        }
+      });
+
+      const ph = document.createElement("div");
+      ph.className = "line ltr";
+      ph.textContent = (lang === "en" ? "Phone: " : T.ar.phoneLbl) + a.phone;
+      card.appendChild(ph);
+
+      if (a.recipient) {
+        const rc = document.createElement("div");
+        rc.className = "line";
+        rc.textContent = (lang === "en" ? "Recipient: " : T.ar.recipLbl) + a.recipient;
+        card.appendChild(rc);
+      }
+
+      const acts = document.createElement("div");
+      acts.className = "actions";
+
+      const edit = document.createElement("button");
+      edit.className = "btn btn-line btn-sm";
+      edit.type = "button";
+      edit.textContent = L().edit;
+      edit.addEventListener("click", () => startEdit(a));
+
+      const del = document.createElement("button");
+      del.className = "btn btn-danger btn-sm icon-del";
+      del.type = "button";
+      del.setAttribute("aria-label", L().del);
+      del.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 7h14M9 7V5h6v2M7 7l1 12h8l1-12"/></svg>';
+      del.addEventListener("click", () => {
+        ShowbizCore.confirmDel("address", () => {
+          ShowbizCore.deleteAddress(sb, user.id, a.id).then(async () => {
+            list = await ShowbizCore.fetchAddresses(sb, user.id);
+            if (editId === a.id) resetForm();
+            showMsg("ok", L().deleted);
+            renderList();
+          }).catch(() => showMsg("err", L().storeErr));
+        });
+      });
+
+      acts.append(edit, del);
+      card.appendChild(acts);
+      box.appendChild(card);
+    });
+    syncForm();
+  }
+
+  // ===== اللغة =====
+  function apply() {
+    document.documentElement.lang = lang;
+    document.documentElement.dir = lang === "ar" ? "rtl" : "ltr";
+    document.title = "Showbiz " + L().title;
+    document.querySelectorAll("[data-k]").forEach(el => { el.textContent = L()[el.dataset.k]; });
+    $("langBtn").textContent = L().switchLabel;
+    $("formTitle").textContent = editId ? L().editAddr : L().newAddr;
+    fillCountries();
+    renderChain();
+    renderFields();
+    renderList();
+  }
+
+  async function logout() {
+    ShowbizCore.clearLogin();
+    try { await sb.auth.signOut(); } catch (e) {}
+    location.replace("index.html");
+  }
+
+  async function init() {
+    const ok = await ShowbizCore.enforceLogin(sb);
+    let session = null;
+    try { const { data } = await sb.auth.getSession(); session = data && data.session; } catch (e) {}
+    if (!ok || !session) { location.replace("login.html"); return; }
+    user = session.user;
+    list = await ShowbizCore.fetchAddresses(sb, user.id);
+
+    fillPhoneCodes("+973");
+    resetForm();
+    $("loading").classList.add("hidden");
+    $("page").classList.remove("hidden");
+    apply();
+  }
+
+  // ===== الأحداث =====
+  $("aCountry").addEventListener("change", () => {
+    curCountry = $("aCountry").value;
+    chosen = [];
+    vals = {};
+    const c = getCountry(curCountry);
+    if (c && PHONE_CODES.some(p => p.dial === c.dial)) $("pCc").value = c.dial;
+    syncPhoneHint();
+    renderChain();
+    renderFields();
+  });
+  $("pCc").addEventListener("change", syncPhoneHint);
+  $("pNum").addEventListener("input", () => { $("pNum").value = digits($("pNum").value); ShowbizCore.setFieldErr($("pNum"), ""); });
+  $("saveBtn").addEventListener("click", save);
+  $("cancelBtn").addEventListener("click", () => { hideMsg(); resetForm(); syncForm(); });
+  $("addBtn").addEventListener("click", () => { hideMsg(); resetForm(); formOpen = true; syncForm(); $("formCard").scrollIntoView({ behavior: "smooth", block: "start" }); });
+  $("langBtn").addEventListener("click", () => {
+    lang = lang === "ar" ? "en" : "ar";
+    writeState({ lang: lang });
+    apply();
+  });
+  $("menuBtn").addEventListener("click", (e) => { e.stopPropagation(); $("navMenu").classList.toggle("hidden"); });
+  document.addEventListener("click", (e) => {
+    if (!e.target.closest(".navwrap")) $("navMenu").classList.add("hidden");
+  });
+  $("navLogout").addEventListener("click", logout);
+
+  init();
+</script>
+<div id="verLine" style="text-align:center;font:12px monospace;color:#6b7a94;padding:10px 12px 18px;direction:ltr"></div>
+</body>
+</html>
