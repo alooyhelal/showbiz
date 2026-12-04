@@ -1,0 +1,23 @@
+<!-- قالب الإيميل الترحيبي: الصقه في Supabase > Authentication > Email Templates > Invite user
+     واستخدم العنوان: تم إنشاء حسابك في لوحة التحكم -->
+<div dir="rtl" style="font-family:Tahoma,Segoe UI,sans-serif;background:#0b1220;color:#eef2f7;padding:24px">
+  <div style="max-width:520px;margin:auto;background:#131c2e;border:1px solid #26334f;border-radius:16px;padding:28px">
+    <p>السلام عليكم ورحمة الله وبركاته،</p>
+    <h2 style="margin:8px 0 16px">تم إنشاء حسابك في لوحة التحكم</h2>
+    <p>تم إنشاء حساب لوحة التحكم الخاص بك في <b>شوبيز</b>.</p>
+    <div style="background:#1a2540;border-radius:12px;padding:14px;margin:16px 0">
+      <div>اسم المستخدم: <b>{{ .Email }}</b></div>
+      <div>كلمة المرور: يجب إنشاؤها عند تسجيل الدخول لأول مرة.</div>
+    </div>
+    <h3 style="margin:18px 0 8px">إنشاء كلمة المرور لأول مرة</h3>
+    <ol style="line-height:1.9">
+      <li>افتح الرابط أدناه، وهو يفتح صفحة لوحة التحكم.</li>
+      <li>اكتب كلمة مرور جديدة (8 أحرف على الأقل) وأكدها.</li>
+      <li>بعدها سجّل الدخول باستخدام بريدك الإلكتروني وكلمة المرور التي أنشأتها.</li>
+    </ol>
+    <p style="text-align:center;margin:24px 0">
+      <a href="{{ .ConfirmationURL }}" style="display:inline-block;background:#f59e4b;color:#111;text-decoration:none;font-weight:800;padding:14px 28px;border-radius:12px">تسجيل الدخول الآن</a>
+    </p>
+    <p style="color:#93a1b8;font-size:13px">إذا لم تطلب هذا الحساب، تجاهل هذه الرسالة.</p>
+  </div>
+</div>
