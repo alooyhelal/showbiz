@@ -1159,7 +1159,9 @@
     const groups = adDraft.map((g, gi) => {
       const imgs = g.images.map((im, ii) =>
         '<div class="adg-img"><span class="slot">الصورة ' + (ii + 1) + "</span>" +
-          '<input class="input" data-gsrc="' + gi + "-" + ii + '" value="' + esc(im.src) + '" placeholder="رابط الصورة https (اختياري)" inputmode="url">' +
+          (im.src ? '<img src="' + esc(im.src) + '" alt="" loading="lazy" style="width:72px;height:72px;object-fit:cover;border-radius:10px">' : "") +
+          '<input class="input" type="file" accept="image/*" data-gfile="' + gi + "-" + ii + '" aria-label="رفع صورة من الجهاز">' +
+          '<input class="input" data-gsrc="' + gi + "-" + ii + '" value="' + esc(im.src) + '" placeholder="أو رابط الصورة https (اختياري)" inputmode="url">' +
           '<input class="input" data-glink="' + gi + "-" + ii + '" value="' + esc(im.link) + '" placeholder="رابط عند الضغط (اختياري)" inputmode="url"></div>').join("");
       return '<div class="panel-card adg">' +
         '<div class="adg-h"><input class="input" data-gtitle="' + gi + '" value="' + esc(g.title) + '" aria-label="اسم التصنيف">' +
@@ -1184,6 +1186,25 @@
       const b = e.target.closest("[data-gact]");
       if (b && !b.disabled) adAction(b.dataset.gact, Number(b.dataset.g));
     };
+    $("view").onchange = (e) => {
+      const f = e.target.closest ? e.target.closest("[data-gfile]") : null;
+      if (f && f.files && f.files[0]) { const [gi, ii] = f.dataset.gfile.split("-").map(Number); uploadAdImage(gi, ii, f.files[0]); }
+    };
+  }
+  // رفع صورة من الجهاز إلى التخزين (bucket: ad-images) ثم تعبئة رابطها تلقائياً
+  async function uploadAdImage(gi, ii, file) {
+    if (!/^image\/(png|jpe?g|webp|gif)$/i.test(file.type)) return toast("اختر صورة PNG أو JPG أو WEBP أو GIF", "err");
+    if (file.size > 5 * 1024 * 1024) return toast("حجم الصورة لازم يكون أقل من 5MB", "err");
+    readAdDraft();
+    const ext = ((file.name.split(".").pop() || "jpg").toLowerCase().replace(/[^a-z0-9]/g, "")) || "jpg";
+    const path = "home/" + Date.now() + "-" + gi + "-" + ii + "." + ext;
+    toast("جاري رفع الصورة...");
+    const up = await sb.storage.from("ad-images").upload(path, file, { contentType: file.type, cacheControl: "3600", upsert: false });
+    if (up.error) return toast("تعذر رفع الصورة: " + up.error.message, "err");
+    const pub = sb.storage.from("ad-images").getPublicUrl(path);
+    adDraft[gi].images[ii].src = pub.data.publicUrl;
+    drawAdGroups();
+    toast("تم رفع الصورة. اضغط حفظ الكل");
   }
   // ===== صور الصفحة الرئيسة: نفس ترتيب الصفحة الرئيسية بدون منتجات =====
   async function viewHomeImages() {
