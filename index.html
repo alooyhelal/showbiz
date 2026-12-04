@@ -240,6 +240,12 @@
   .pbanners.n3 .pb { min-height:96px; padding:10px; }
   .pbanners.n3 .pb-t { font-size:13px; }
   .pbanners.n3 .pb-cta { font-size:11px; padding:3px 8px; }
+  .pbanners { grid-template-columns:repeat(var(--cols,2),minmax(0,1fr)); }
+  .pb-n { font-size:26px; font-weight:800; line-height:1; opacity:.95; }
+  .pb.has-img { padding:0; min-height:118px; overflow:hidden; position:relative; }
+  .pb-im { position:absolute; inset:0; display:block; }
+  .pb-im img { width:100%; height:100%; object-fit:cover; display:block; }
+  .sec-slot { height:200px; margin-top:12px; }
   .mtitle { transition:font-size .2s, color .2s; }
   #pmodal .modal { margin:0; max-width:none; width:100%; min-height:100%; border-radius:0; padding:0 16px 40px; box-sizing:border-box; background:var(--card); }
   #pmodal { display:block; padding:0; overflow-y:auto; background:var(--card); z-index:40; }
@@ -517,6 +523,7 @@
   function save() { try { localStorage.setItem("showbiz_state", JSON.stringify(state)); } catch (e) {} }
 
   let products = [], loaded = false, loadError = false, rawCount = 0, loadMsg = "";
+  let adGroups = null; // تصنيفات الإعلانات من لوحة التحكم (settings: home_ad_groups)
   // منتجات CJ للتجربة: قسم منفصل، والمنتجات الوهمية تبقى كما هي
   const CJ_WORKER = "https://shrill-math-8abeshowbiz-api.alooyhelal.workers.dev/";
   let mainProducts = null, cjProducts = null, cjLoading = false, cjMode = false, cjErr = "";
@@ -722,6 +729,21 @@
   let openCats = new Set();
   let catRoot = { kids: [], uncat: [] };
 
+  // تصنيفات الإعلانات: عدد الصور لكل تصنيف، والروابط https فقط. إذا ما فيه شي محفوظ نستخدم الافتراضي
+  async function loadAdGroups() {
+    try {
+      const { data, error } = await sb.from("settings").select("value").eq("key", "home_ad_groups").maybeSingle();
+      if (!error && data) adGroups = cleanAdGroups(data.value);
+    } catch (e) { adGroups = null; }
+  }
+  function safeHttps(u) { const s = String(u || "").trim(); return /^https:\/\/[^\s"'<>]+$/i.test(s) ? s : ""; }
+  function cleanAdGroups(v) {
+    if (!Array.isArray(v)) return null;
+    const out = v.slice(0, 30).map(g => ({
+      images: (Array.isArray(g && g.images) ? g.images : []).slice(0, 6).map(im => ({ src: safeHttps(im && im.src), link: safeHttps(im && im.link) }))
+    })).filter(g => g.images.length);
+    return out.length ? out : null;
+  }
   async function loadProducts() {
     loadError = false; loadMsg = "";
     try {
@@ -750,6 +772,7 @@
       products = [];
     }
     usingDemo = false;
+    await loadAdGroups();
     buildCatRoot();
     loaded = true;
     applyHash(); render(); window.scrollTo(0, 0); openFromQuery();
@@ -1443,16 +1466,26 @@
     else if (k === "prev") adGo(adIdx - 1);
     else if (k === "go") adGo(Number(b.dataset.i));
   });
-  // بانرات ترويجية: عدد الصور يتغير من قسم لقسم (4، 2، 3...) عشان ما يصير نمط مكرر
-  const BANNER_PAT = [4, 2, 3, 2, 4, 3];
+  // بانرات ترويجية: كل قسم ياخذ تصنيف الصور بالترتيب (4، 2، 3...) ويعيد من أول القائمة
+  const AD_DEFAULT_GROUPS = [4, 2, 3].map(n => ({ images: Array.from({ length: n }, () => ({ src: "", link: "" })) }));
   const BANNER_CLR = [["#e8590c", "#e8590c"], ["#0ca678", "#0ca678"], ["#f08c00", "#f08c00"], ["#c92a2a", "#c92a2a"], ["#2f9e44", "#2f9e44"], ["#d9480f", "#d9480f"]];
   function bannersHTML(key, label, idx) {
-    const n = BANNER_PAT[idx % BANNER_PAT.length];
+    const groups = adGroups || AD_DEFAULT_GROUPS;
+    const imgs = groups[idx % groups.length].images;
     const [c1, c2] = BANNER_CLR[idx % BANNER_CLR.length];
     const subs = state.lang === "en" ? ["Selected offers", "Limited discounts", "New arrivals", "Best sellers"] : ["عروض مختارة", "خصومات محدودة", "وصل حديثاً", "الأكثر طلباً"];
-    const tiles = Array.from({ length: n }, (_, j) =>
-      `<button type="button" class="pb" data-cat="${esc(key)}" style="--c1:${c1};--c2:${c2}"><span class="pb-t">${esc(label)}</span><span class="pb-s">${subs[j % subs.length]}</span><span class="pb-cta">${t("shopNow")}</span></button>`).join("");
-    return `<div class="pbanners n${n}">${tiles}</div>`;
+    const tiles = imgs.map((im, j) => {
+      if (im.src) {
+        const img = `<span class="pb-im"><img src="${esc(im.src)}" alt="" loading="lazy" referrerpolicy="no-referrer"></span>`;
+        return im.link
+          ? `<a class="pb has-img" href="${esc(im.link)}" target="_blank" rel="noopener">${img}</a>`
+          : `<button type="button" class="pb has-img" data-cat="${esc(key)}">${img}</button>`;
+      }
+      // صورة فارغة: مكان مؤقت برقمها
+      return `<button type="button" class="pb" data-cat="${esc(key)}" style="--c1:${c1};--c2:${c2}"><span class="pb-n">${j + 1}</span><span class="pb-t">${esc(label)}</span><span class="pb-s">${subs[j % subs.length]}</span><span class="pb-cta">${t("shopNow")}</span></button>`;
+    }).join("");
+    const cols = imgs.length === 4 ? 2 : Math.min(imgs.length, 3); // 4 صور = شبكة 2×2
+    return `<div class="pbanners" style="--cols:${cols}">${tiles}</div>`;
   }
   function shopBodyHTML() {
     if (!loaded) return `<div class="sk-grid" aria-label="${esc(t("loading"))}">${Array.from({ length: 6 }, () => `<div class="sk-card"><div class="sk-img"></div><div class="sk-l w"></div><div class="sk-l s"></div></div>`).join("")}</div>`;
@@ -1497,10 +1530,12 @@
     let secIdx = 0;
     if (sale.length) {
       html += `<div class="sec-h"><h3>${t("saleTitle")}</h3><button class="linkbtn" data-cat="${SALE}">${t("seeAll")}</button></div><div class="hs drift"><div class="trk">${sortItems(sale).map(p => cardHTML(p, true)).join("")}${sortItems(sale).map(p => cardHTML(p, true)).join("")}</div></div>`;
+      html += `<div class="sec-slot" aria-hidden="true"></div>`;
       html += bannersHTML(SALE, t("saleTitle"), secIdx++);
     }
     tops.forEach(n => {
       html += `<div class="sec-h"><h3>${esc(catLabel(n.id))}</h3><button class="linkbtn" data-cat="${esc(n.key)}">${t("seeAll")}</button></div><div class="hs">${sortItems(allItems(n)).map(p => cardHTML(p)).join("")}</div>`;
+      html += `<div class="sec-slot" aria-hidden="true"></div>`;
       html += bannersHTML(n.key, catLabel(n.id), secIdx++);
     });
     if (catRoot.uncat.length) html += `<div class="sec-h"><h3>${esc(t("other"))}</h3></div><div class="hs">${sortItems(catRoot.uncat).map(p => cardHTML(p)).join("")}</div>`;

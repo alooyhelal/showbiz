@@ -337,6 +337,17 @@
   .scrim{transition:opacity .2s var(--ease)}
   .toast{animation:tin .2s var(--ease)}
   .nav .nparent .chev{transition:transform .2s var(--ease)}
+.adg{margin-bottom:14px}
+  .adg-h{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+  .adg-h .input{flex:1 1 160px;min-width:0}
+  .adg-acts{display:flex;gap:6px}
+  .adg-acts .btn{min-width:44px;min-height:44px;padding:0 10px}
+  .adg-count{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:12px 0}
+  .adg-step{display:flex;align-items:center;gap:10px}
+  .adg-step .btn{min-width:44px;min-height:44px;padding:0 12px;font-size:18px}
+  .adg-step b{min-width:28px;text-align:center}
+  .adg-img{display:grid;gap:6px;padding:10px;border:1px solid var(--line);border-radius:12px;margin-bottom:10px}
+  .adg-img .slot{font-size:12px;color:var(--mut)}
 </style>
 </head>
 <body>
@@ -1103,65 +1114,92 @@
     await loadDb(); viewCategories();
   }
 
-  // ===== الإعلانات =====
-  const BANNER_SLOTS = [
-    { section: "offers", title: "تحت الخصومات", count: 4 },
-    { section: "electronics", title: "تحت الإلكترونيات", count: 3 },
-    { section: "extra", title: "الصورتان", count: 2 },
-  ];
+  // ===== إعلانات الموقع العامة: تصنيفات الصور تحت أقسام الصفحة الرئيسية =====
+  // كل تصنيف له عدد صور، والأقسام تاخذ التصنيفات بالترتيب وتعيد من أول القائمة
+  const AD_MAX = 6;
+  const AD_DEFAULT = [4, 2, 3].map((n, i) => ({ title: "تصنيف رقم " + (i + 1), images: Array.from({ length: n }, () => ({ src: "", link: "" })) }));
+  let adDraft = [];
+  const adSvg = (d) => '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + d + "</svg>";
+  const AD_UP = adSvg('<path d="M6 15l6-6 6 6"/>'), AD_DOWN = adSvg('<path d="M6 9l6 6 6-6"/>');
+  const AD_COPY = adSvg('<rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/>'), AD_DEL = I.trash;
   async function viewBanners() {
-    const { data, error } = await sb.from("banners").select("*").order("position", { ascending: true });
+    const { data, error } = await sb.from("settings").select("value").eq("key", "home_ad_groups").maybeSingle();
     if (error) throw new Error(error.message);
-    const byKey = {};
-    data.forEach((b) => { byKey[b.section + ":" + b.position] = b; });
+    const saved = data && Array.isArray(data.value) && data.value.length ? data.value : null;
+    adDraft = (saved || AD_DEFAULT).map((g, gi) => ({
+      title: String(g.title || "تصنيف رقم " + (gi + 1)),
+      images: (g.images || []).slice(0, AD_MAX).map((im) => ({ src: String(im.src || ""), link: String(im.link || "") }))
+    }));
+    drawAdGroups();
+  }
+  // يقرأ ما كتبته في الحقول قبل أي تعديل بنيوي (إضافة، نسخ، حذف، ترتيب، عدد صور)
+  function readAdDraft() {
+    const v = $("view");
+    adDraft = adDraft.map((g, gi) => ({
+      title: v.querySelector('[data-gtitle="' + gi + '"]').value.trim(),
+      images: g.images.map((im, ii) => ({
+        src: v.querySelector('[data-gsrc="' + gi + "-" + ii + '"]').value.trim(),
+        link: v.querySelector('[data-glink="' + gi + "-" + ii + '"]').value.trim()
+      }))
+    }));
+  }
+  function drawAdGroups() {
+    const groups = adDraft.map((g, gi) => {
+      const imgs = g.images.map((im, ii) =>
+        '<div class="adg-img"><span class="slot">الصورة ' + (ii + 1) + "</span>" +
+          '<input class="input" data-gsrc="' + gi + "-" + ii + '" value="' + esc(im.src) + '" placeholder="رابط الصورة https (اختياري)" inputmode="url">' +
+          '<input class="input" data-glink="' + gi + "-" + ii + '" value="' + esc(im.link) + '" placeholder="رابط عند الضغط (اختياري)" inputmode="url"></div>').join("");
+      return '<div class="panel-card adg">' +
+        '<div class="adg-h"><input class="input" data-gtitle="' + gi + '" value="' + esc(g.title) + '" aria-label="اسم التصنيف">' +
+          '<div class="adg-acts">' +
+            '<button class="btn sm" type="button" data-gact="up" data-g="' + gi + '" aria-label="تحريك للأعلى"' + (gi === 0 ? " disabled" : "") + ">" + AD_UP + "</button>" +
+            '<button class="btn sm" type="button" data-gact="down" data-g="' + gi + '" aria-label="تحريك للأسفل"' + (gi === adDraft.length - 1 ? " disabled" : "") + ">" + AD_DOWN + "</button>" +
+            '<button class="btn sm" type="button" data-gact="copy" data-g="' + gi + '" aria-label="نسخ التصنيف">' + AD_COPY + "</button>" +
+            '<button class="btn sm danger" type="button" data-gact="del" data-g="' + gi + '" aria-label="حذف التصنيف">' + AD_DEL + "</button>" +
+          "</div></div>" +
+        '<div class="adg-count"><span class="muted">عدد الصور</span><div class="adg-step">' +
+          '<button class="btn sm" type="button" data-gact="fewer" data-g="' + gi + '" aria-label="صورة أقل"' + (g.images.length <= 1 ? " disabled" : "") + ">−</button>" +
+          "<b>" + g.images.length + "</b>" +
+          '<button class="btn sm" type="button" data-gact="more" data-g="' + gi + '" aria-label="صورة أكثر"' + (g.images.length >= AD_MAX ? " disabled" : "") + ">+</button></div></div>" +
+        imgs + "</div>";
+    }).join("");
     $("view").innerHTML =
-      '<div class="head"><div class="grow"><h2>الإعلانات</h2><p>صور الصفحة الرئيسية. كل صورة عادية، أو قابلة للضغط برابط. المخفي ما يظهر.</p></div></div>' +
-      BANNER_SLOTS.map((s) => '<div class="panel-card"><h3 style="margin:0 0 10px">' + esc(s.title) + "</h3>" +
-        Array.from({ length: s.count }, (_, i) => bannerRow(s.section, i, byKey[s.section + ":" + i])).join("") + "</div>").join("");
+      '<div class="head"><div class="grow"><h2>اعلانات الموقع العامة</h2><p>كل تصنيف يعرض عدد صوره تحت قسم في الصفحة الرئيسية، والأقسام تاخذ التصنيفات بالترتيب وتعيد من أول القائمة. الصورة الفارغة تظهر برقمها كمكان مؤقت.</p></div></div>' +
+      groups +
+      '<button class="btn full" type="button" data-gact="add" style="margin-bottom:10px">+ تصنيف جديد</button>' +
+      '<button class="btn primary full" type="button" data-gact="save">حفظ الكل</button>';
     $("view").onclick = (e) => {
-      const b = e.target.closest("[data-bsave]");
-      if (b) saveBanner(b.closest(".bn"));
-      const h = e.target.closest("[data-bhide]");
-      if (h) toggleBannerHidden(h.closest(".bn"));
-    };
-    $("view").onchange = (e) => {
-      const m = e.target.closest("[data-bmode]");
-      if (m) { const row = m.closest(".bn"); row.querySelector("[data-blink]").disabled = m.value !== "link"; }
+      const b = e.target.closest("[data-gact]");
+      if (b && !b.disabled) adAction(b.dataset.gact, Number(b.dataset.g));
     };
   }
-  function bannerRow(section, pos, b) {
-    const img = b ? safeUrl(b.image_url) : "";
-    const mode = b && b.link_url ? "link" : "plain";
-    return '<div class="bn" data-section="' + esc(section) + '" data-pos="' + pos + '"' + (b ? ' data-id="' + esc(b.id) + '"' : "") + ">" +
-      (img ? '<img src="' + esc(img) + '" alt="" loading="lazy" referrerpolicy="no-referrer">' : '<div class="pimg" style="width:90px;height:90px;border-radius:10px;background:var(--card)"></div>') +
-      '<div style="min-width:0"><div class="row" style="justify-content:space-between"><span class="slot">الموضع ' + (pos + 1) + "</span><span class=\"pill " + (b && b.hidden ? "bad" : "ok") + '">' + (b && b.hidden ? "مخفي" : "ظاهر") + "</span></div>" +
-      '<label class="field"><span>رابط الصورة (https فقط)</span><input class="input" data-bimg value="' + esc(b ? b.image_url : "") + '" inputmode="url"></label>' +
-      '<div class="row"><label class="row" style="gap:6px"><input type="radio" name="m' + esc(section) + pos + '" value="plain" data-bmode' + (mode === "plain" ? " checked" : "") + '> عادية</label>' +
-      '<label class="row" style="gap:6px"><input type="radio" name="m' + esc(section) + pos + '" value="link" data-bmode' + (mode === "link" ? " checked" : "") + "> قابلة للضغط</label></div>" +
-      '<label class="field" style="margin-top:8px"><span>الرابط عند الضغط</span><input class="input" data-blink value="' + esc(b ? b.link_url || "" : "") + '" ' + (mode === "link" ? "" : "disabled") + "></label>" +
-      '<div class="row"><button class="btn sm" data-bhide type="button">' + (b && b.hidden ? "إظهار" : "إخفاء") + '</button><span class="grow"></span><button class="btn primary sm" data-bsave type="button">حفظ</button></div>' +
-      "</div></div>";
+  function adAction(act, gi) {
+    readAdDraft();
+    const G = adDraft;
+    if (act === "save") return saveAdGroups();
+    if (act === "add") G.push({ title: "تصنيف رقم " + (G.length + 1), images: Array.from({ length: 4 }, () => ({ src: "", link: "" })) });
+    if (act === "up" && gi > 0) [G[gi - 1], G[gi]] = [G[gi], G[gi - 1]];
+    if (act === "down" && gi < G.length - 1) [G[gi + 1], G[gi]] = [G[gi], G[gi + 1]];
+    if (act === "copy") G.splice(gi + 1, 0, JSON.parse(JSON.stringify(G[gi])));
+    if (act === "del") {
+      if (G.length === 1) return toast("لازم يبقى تصنيف واحد على الأقل", "err");
+      G.splice(gi, 1);
+    }
+    if (act === "more" && G[gi].images.length < AD_MAX) G[gi].images.push({ src: "", link: "" });
+    if (act === "fewer" && G[gi].images.length > 1) G[gi].images.pop();
+    drawAdGroups();
   }
-  async function saveBanner(row) {
-    const section = row.dataset.section, pos = Number(row.dataset.pos), id = row.dataset.id || null;
-    const img = row.querySelector("[data-bimg]").value.trim();
-    const mode = row.querySelector("[data-bmode]:checked").value;
-    const link = row.querySelector("[data-blink]").value.trim();
-    if (!safeUrl(img)) return toast("رابط الصورة لازم يبدأ بـ https://", "err");
-    if (mode === "link" && !safeUrl(link)) return toast("الرابط عند الضغط لازم يبدأ بـ https://", "err");
-    const hidden = id ? (await sb.from("banners").select("hidden").eq("id", id).single()).data?.hidden || false : false;
-    const payload = { section, position: pos, image_url: img, link_url: mode === "link" ? link : null, hidden, updated_at: new Date().toISOString() };
-    const { error } = id ? await sb.from("banners").update(payload).eq("id", id) : await sb.from("banners").insert(payload);
+  async function saveAdGroups() {
+    readAdDraft();
+    for (const g of adDraft) for (const im of g.images) {
+      if (im.src && !safeUrl(im.src)) return toast("رابط الصورة لازم يبدأ بـ https://", "err");
+      if (im.link && !safeUrl(im.link)) return toast("رابط الضغط لازم يبدأ بـ https://", "err");
+    }
+    const value = adDraft.map((g, gi) => ({ title: g.title || "تصنيف رقم " + (gi + 1), images: g.images.map((im) => ({ src: im.src, link: im.link })) }));
+    const { error } = await sb.from("settings").upsert({ key: "home_ad_groups", value: value, updated_at: new Date().toISOString() }, { onConflict: "key" });
     if (error) return toast("تعذر الحفظ: " + error.message, "err");
-    toast("تم حفظ الإعلان"); viewBanners();
-  }
-  async function toggleBannerHidden(row) {
-    const id = row.dataset.id;
-    if (!id) return toast("احفظ الصورة أولاً", "err");
-    const { data } = await sb.from("banners").select("hidden").eq("id", id).single();
-    const { error } = await sb.from("banners").update({ hidden: !(data && data.hidden), updated_at: new Date().toISOString() }).eq("id", id);
-    if (error) return toast("تعذر التحديث: " + error.message, "err");
-    viewBanners();
+    toast("تم حفظ الإعلانات");
+    adDraft = value; drawAdGroups();
   }
 
   // ===== الطلبات (قراءة مباشرة من Supabase) =====
