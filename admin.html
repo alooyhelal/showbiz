@@ -189,11 +189,12 @@
   .sh-t h3{margin:0;font-size:18px}
   .sh-t p{margin:2px 0 0;font-size:12px;color:var(--mut)}
   .sh-x{width:44px;height:44px;border-radius:14px;border:1px solid var(--line);background:var(--card2);color:var(--fg);cursor:pointer;display:flex;align-items:center;justify-content:center;flex:0 0 auto}
-  .stabs{display:flex;flex-wrap:wrap;gap:8px;padding:12px 14px;border-bottom:1px solid var(--line)}
+  .stabs{display:flex;flex-wrap:nowrap;gap:4px;padding:10px 10px;border-bottom:1px solid var(--line);overflow:hidden}
   .stab svg{flex:0 0 auto}
-  .stab{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 12px;border-radius:12px;border:1px solid transparent;background:transparent;color:var(--mut);cursor:pointer;white-space:nowrap;font-weight:700;font-size:13px}
+  .stab{display:flex;flex:1 1 0;min-width:0;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:56px;padding:6px 2px;border-radius:12px;border:1px solid transparent;background:transparent;color:var(--mut);cursor:pointer;font-weight:700;font-size:11.5px;line-height:1.3;text-align:center}
+  .stab span{display:block;max-width:100%;overflow-wrap:anywhere}
   .stab[aria-pressed="true"]{background:rgba(46,196,182,.14);border-color:rgba(46,196,182,.4);color:var(--teal)}
-  .stab.out{color:#ffb4b4;border-color:#4a2a2a;background:rgba(248,113,113,.08);margin-inline-start:auto}
+  .stab.out{color:#ffb4b4;border-color:#4a2a2a;background:rgba(248,113,113,.08)}
   .sbody{padding:14px}
   .scard{border:1px solid var(--line);border-radius:16px;background:var(--card2);margin-bottom:12px;overflow:hidden}
   .scard-h{padding:14px 16px;font-weight:800;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:10px}
