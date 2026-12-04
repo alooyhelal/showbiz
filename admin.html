@@ -141,6 +141,9 @@
   tr.click{cursor:pointer}
   tr.click:hover td{background:#182240}
   @media (prefers-reduced-motion:reduce){.drawer,.scrim,.toast{transition:none!important;animation:none!important}}
+  .pbar{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin:12px auto 0;max-width:1100px;padding:12px 14px;border-radius:14px;background:#2a2112;border:1px solid #6b4f1d;color:#ffe2b0;font-size:14px}
+  .linkbtn{background:none;border:0;color:var(--teal);cursor:pointer;width:100%;min-height:40px;margin-top:6px}
+  #who{cursor:pointer}
 </style>
 </head>
 <body>
@@ -160,7 +163,17 @@
       </div>
     </label>
     <button class="btn primary" id="loginBtn" type="submit">دخول</button>
+    <button type="button" class="linkbtn" id="forgot">نسيت كلمة المرور؟</button>
     <p class="gate-msg" id="gateMsg" role="status" aria-live="polite"></p>
+  </form>
+  <form class="login" id="setForm" hidden novalidate>
+    <div class="brand" dir="ltr">Show<b>biz</b></div>
+    <h1>إنشاء كلمة المرور</h1>
+    <p class="sub">اكتب كلمة مرور لحسابك (8 أحرف على الأقل)</p>
+    <label class="field"><span>كلمة المرور الجديدة</span><input class="input" id="np1" type="password" autocomplete="new-password" required></label>
+    <label class="field"><span>تأكيد كلمة المرور</span><input class="input" id="np2" type="password" autocomplete="new-password" required></label>
+    <button class="btn primary" id="setBtn" type="submit" style="width:100%;min-height:48px">حفظ كلمة المرور</button>
+    <p class="gate-msg" id="setMsg" role="status" aria-live="polite"></p>
   </form>
 </section>
 
@@ -170,6 +183,7 @@
     <div class="title" id="pageTitle">الرئيسية</div>
     <div class="who" id="who"></div>
   </header>
+  <div id="pbar" class="pbar" hidden></div>
   <main id="view"></main>
 </section>
 
@@ -196,10 +210,12 @@
   const SB_URL = "https://fgfteqzwmtxiluqvtrak.supabase.co";
   const SB_KEY = "sb_publishable_yjE5H3v--wTK29FCi57xSA_TS3NOc5V";
   const WORKER = "https://shrill-math-8abeshowbiz-api.alooyhelal.workers.dev/";
+  const FN_URL = SB_URL + "/functions/v1/admin-users";
   const sb = window.supabase.createClient(SB_URL, SB_KEY, { auth: { persistSession: true, autoRefreshToken: true } });
 
-  const MAX_FAILS = 5, LOCK_MS = 2 * 60 * 1000, IDLE_MS = 30 * 60 * 1000;
+  const MAX_FAILS = 5, LOCK_MS = 2 * 60 * 1000, SESSION_MS = 60 * 60 * 1000;
   const LOCK_KEY = "sbadm_lock";
+  const START_KEY = "sbadm_start";
 
   // ===== أدوات =====
   const $ = (id) => document.getElementById(id);
@@ -268,38 +284,77 @@
   }
   async function signOutWith(msg) {
     clearInterval(idleTimer);
+    try { localStorage.removeItem(START_KEY); } catch (e) {}
     await sb.auth.signOut();
     closeDrawer();
     showGate(msg || "", false);
   }
+  function sessionStart() {
+    try {
+      let v = Number(localStorage.getItem(START_KEY));
+      if (!v) { v = Date.now(); localStorage.setItem(START_KEY, String(v)); }
+      return v;
+    } catch (e) { return Date.now(); }
+  }
   function startIdle() {
-    touch();
     clearInterval(idleTimer);
+    sessionStart();
     idleTimer = setInterval(() => {
-      if (Date.now() - lastActive > IDLE_MS) signOutWith("انتهت الجلسة بسبب الخمول، سجّل دخولك من جديد");
+      if (Date.now() - sessionStart() > SESSION_MS) signOutWith("انتهت مدة الجلسة (ساعة)، سجّل دخولك من جديد");
     }, 30 * 1000);
   }
 
   async function showPanel(session) {
     $("gate").hidden = true; $("panel").hidden = false;
-    $("who").textContent = (session && session.user && session.user.email) || "";
+    renderWho(session);
     if (!location.hash) history.replaceState(null, "", "#home");
     startIdle();
     route();
   }
 
+  function setupLink() { return /type=(invite|recovery)/.test(location.hash); }
   async function boot() {
     try {
       const { data } = await withTimeout(sb.auth.getSession(), 8000);
-      if (data && data.session) {
-        const ok = await isAdmin(data.session.access_token);
-        if (ok === true) return showPanel(data.session);
+      const s = data && data.session;
+      if (setupLink()) {
+        if (!s) return showGate("الرابط منتهي، اطلب رابطاً جديداً من نسيت كلمة المرور");
+        $("loginForm").hidden = true; $("setForm").hidden = false;
+        $("gate").hidden = false; $("panel").hidden = true;
+        return;
+      }
+      if (s && previewInfo()) return showPanel(s);
+      if (s) {
+        const ok = await isAdmin(s.access_token);
+        if (ok === true) return showPanel(s);
         if (ok === false) await sb.auth.signOut();
       }
     } catch (e) { /* نعرض شاشة الدخول */ }
     showGate();
   }
 
+  $("forgot").addEventListener("click", async () => {
+    const email = $("email").value.trim();
+    if (!email) return showGate("اكتب بريدك الإلكتروني أولاً");
+    try { await sb.auth.resetPasswordForEmail(email, { redirectTo: location.origin + location.pathname }); } catch (e) {}
+    showGate("إذا كان الحساب موجوداً، وصلك بريد فيه رابط إنشاء كلمة المرور", true);
+  });
+
+  $("setForm").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const setMsg = (t) => { $("setMsg").textContent = t; };
+    const a = $("np1").value, b = $("np2").value;
+    if (a.length < 8) return setMsg("كلمة المرور لازم تكون 8 أحرف على الأقل");
+    if (a !== b) return setMsg("كلمتا المرور غير متطابقتين");
+    const { error } = await sb.auth.updateUser({ password: a });
+    if (error) return setMsg("تعذر الحفظ، اطلب رابطاً جديداً");
+    history.replaceState(null, "", location.pathname);
+    await sb.auth.signOut();
+    $("setForm").hidden = true; $("loginForm").hidden = false;
+    showGate("تم حفظ كلمة المرور، سجّل الدخول الآن", true);
+  });
+
+  $("who").addEventListener("click", selfModal);
   $("showPw").addEventListener("click", () => {
     const p = $("pass"), show = p.type === "password";
     p.type = show ? "text" : "password";
@@ -332,6 +387,7 @@
       if (ok === null) { await sb.auth.signOut(); return showGate("ما قدرنا نتحقق من صلاحية الحساب، جرّب مرة ثانية"); }
       if (ok === false) { await sb.auth.signOut(); return fail(); }
       saveLock({ fails: 0, until: 0 });
+      try { localStorage.setItem(START_KEY, String(Date.now())); } catch (e) {}
       $("pass").value = "";
       showPanel(data.session);
     } catch (err) {
@@ -872,11 +928,13 @@
     const fees = get("shipping_fees", {}), rates = get("exchange_rates", {}), carriers = get("allowed_carriers", []);
     const rowsOf = (o) => Object.entries(o).map(([k, v]) => '<div class="row" data-kv style="margin-bottom:8px"><input class="input" style="max-width:120px" value="' + esc(k) + '" aria-label="الرمز"><input class="input grow" type="number" step="0.01" value="' + esc(v) + '" aria-label="القيمة"><button class="btn sm danger" data-rm>حذف</button></div>').join("");
     $("view").innerHTML =
+      '<div class="panel-card" id="acctBox"><div class="loading">جاري تحميل الحسابات...</div></div>' +
       '<div class="head"><div class="grow"><h2>الإعدادات</h2><p>تنحفظ في قاعدة البيانات. الموقع يقراها عند التحديث.</p></div></div>' +
       '<div class="panel-card" data-set="shipping_fees"><h3 style="margin:0 0 8px">رسوم الشحن لكل دولة</h3><p class="muted" style="margin:0 0 10px;font-size:13px">الرمز مثل BH أو SA، والقيمة بعملة الدولة.</p><div id="fees">' + rowsOf(fees) + '</div><div class="row"><button class="btn sm" data-add="fees">+ دولة</button><span class="grow"></span><button class="btn primary sm" data-save-set="shipping_fees">حفظ</button></div></div>' +
       '<div class="panel-card" data-set="exchange_rates"><h3 style="margin:0 0 8px">أسعار الصرف (مقابل الدولار)</h3><p class="muted" style="margin:0 0 10px;font-size:13px">مثل SAR = 3.75</p><div id="rates">' + rowsOf(rates) + '</div><div class="row"><button class="btn sm" data-add="rates">+ عملة</button><span class="grow"></span><button class="btn primary sm" data-save-set="exchange_rates">حفظ</button></div></div>' +
       '<div class="panel-card" data-set="allowed_carriers"><h3 style="margin:0 0 8px">شركات الشحن المسموحة</h3><p class="muted" style="margin:0 0 10px;font-size:13px">اكتب كل شركة في سطر.</p><textarea class="input" id="carriers">' + esc((carriers || []).join("\n")) + '</textarea><div class="row" style="margin-top:8px"><span class="grow"></span><button class="btn primary sm" data-save-set="allowed_carriers">حفظ</button></div></div>';
 
+    renderAccounts();
     $("view").onclick = async (e) => {
       const add = e.target.closest("[data-add]");
       if (add) {
@@ -910,6 +968,277 @@
     const { error } = await sb.from("settings").upsert({ key: key, value: value, updated_at: new Date().toISOString() }, { onConflict: "key" });
     if (error) return toast("تعذر الحفظ: " + error.message, "err");
     toast("تم حفظ الإعدادات");
+  }
+
+  // ===== الحسابات: المعاينة والتبديل وإدارة المشرفين =====
+  const PREVIEW_KEY = "sbadm_main";
+  const PERMS = [
+    ["p1", "لوحة التحكم والتسجيلات"], ["p2", "الإحصائيات"], ["p3", "الإدارة والمتابعة"],
+    ["p4", "إعدادات التعليم الديني"], ["p5", "التواصل والإشعارات"], ["p6", "قراءات الأدعية"],
+    ["p7", "إعدادات لوحة التحكم والحسابات"]
+  ];
+  function previewInfo() {
+    try { return JSON.parse(sessionStorage.getItem(PREVIEW_KEY)) || null; } catch (e) { return null; }
+  }
+  function permChecks(perms, disabled) {
+    return PERMS.map(([k, l]) => '<label class="row" style="gap:8px;padding:6px 0"><input type="checkbox" data-perm="' + k + '"' + (perms && perms[k] ? " checked" : "") + (disabled ? " disabled" : "") + "> " + esc(l) + "</label>").join("");
+  }
+  function readPerms(root) {
+    const out = {};
+    root.querySelectorAll("[data-perm]").forEach((i) => { out[i.dataset.perm] = i.checked; });
+    return out;
+  }
+  async function apiCall(action, body) {
+    const { data } = await sb.auth.getSession();
+    if (!data || !data.session) throw new Error("انتهت الجلسة، سجّل الدخول من جديد");
+    const r = await fetch(FN_URL, {
+      method: "POST",
+      headers: { apikey: SB_KEY, Authorization: "Bearer " + data.session.access_token, "Content-Type": "application/json" },
+      body: JSON.stringify(Object.assign({ action: action }, body || {})),
+    });
+    const j = await r.json().catch(() => ({}));
+    if (!r.ok || j.error) throw new Error(j.error || ("HTTP " + r.status));
+    return j;
+  }
+  function modal(title, bodyHtml, onMount) {
+    const m = document.createElement("div");
+    m.className = "modal";
+    m.innerHTML = '<div class="box" role="dialog" aria-modal="true" style="max-width:520px"><div class="row" style="justify-content:space-between;margin-bottom:10px"><h3 style="margin:0">' + esc(title) + '</h3><button class="close" type="button" data-x aria-label="إغلاق">✕</button></div>' + bodyHtml + "</div>";
+    const close = () => m.remove();
+    m.addEventListener("click", (e) => { if (e.target === m || e.target.closest("[data-x]")) close(); });
+    document.body.appendChild(m);
+    if (onMount) onMount(m, close);
+    return m;
+  }
+
+  // ----- المعاينة (تبديل الحساب بدون كلمة مرور، للمشرف الأساسي فقط) -----
+  function renderWho(session) {
+    const info = previewInfo();
+    const email = (session && session.user && session.user.email) || "";
+    if (info) {
+      $("who").textContent = email + " · معاينة";
+      $("pbar").hidden = false;
+      $("pbar").innerHTML = '<span>أنت الآن تعاين حساب ' + esc(email) + '. تقدر ترجع للحساب الأساسي بدون تسجيل دخول.</span><button class="btn sm primary" id="backMain" type="button">العودة للحساب السابق</button>';
+      $("backMain").onclick = restoreMain;
+    } else {
+      $("who").textContent = email;
+      $("pbar").hidden = true;
+      $("pbar").innerHTML = "";
+    }
+  }
+  async function startPreview(userId, email) {
+    if (previewInfo()) return toast("ارجع للحساب الأساسي أولاً", "err");
+    const { data } = await sb.auth.getSession();
+    const cur = data && data.session;
+    if (!cur) return toast("انتهت الجلسة", "err");
+    try {
+      const j = await apiCall("preview_link", { user_id: userId });
+      sessionStorage.setItem(PREVIEW_KEY, JSON.stringify({ access_token: cur.access_token, refresh_token: cur.refresh_token, email: cur.user.email }));
+      const r = await sb.auth.verifyOtp({ token_hash: j.token_hash, type: "magiclink" });
+      if (r.error) throw r.error;
+      location.hash = "#home";
+      location.reload();
+    } catch (e) {
+      sessionStorage.removeItem(PREVIEW_KEY);
+      toast("تعذرت المعاينة: " + e.message, "err");
+    }
+  }
+  async function restoreMain() {
+    const p = previewInfo();
+    if (!p) return;
+    try {
+      const r = await sb.auth.setSession({ access_token: p.access_token, refresh_token: p.refresh_token });
+      if (r.error) throw r.error;
+      sessionStorage.removeItem(PREVIEW_KEY);
+      location.hash = "#settings";
+      location.reload();
+    } catch (e) {
+      sessionStorage.removeItem(PREVIEW_KEY);
+      toast("تعذرت العودة، سجّل الدخول من جديد", "err");
+      signOutWith("");
+    }
+  }
+
+  // ----- بيانات حسابي: الاسم، الهاتف بالـ OTP، كلمة المرور، تبديل الحساب، الخروج -----
+  async function selfModal() {
+    if (previewInfo()) return toast("أنت في وضع المعاينة، ارجع للحساب الأساسي أولاً", "err");
+    const { data } = await sb.auth.getSession();
+    const s = data && data.session;
+    if (!s) return;
+    let me = {};
+    try { me = await apiCall("me"); } catch (e) { me = {}; }
+    const email = s.user.email;
+    const phone = me.phone || s.user.phone || "";
+    const isMain = !!me.is_main;
+    const tabs = [["info", "بيانات الحساب"], ["pass", "كلمة المرور"]]
+      .concat(isMain ? [["switch", "تبديل الحساب"]] : [])
+      .concat([["out", "تسجيل الخروج"]]);
+    modal("بيانات الحساب",
+      '<div class="tabs">' + tabs.map(([k, l], i) => '<button type="button" data-t="' + k + '" aria-pressed="' + (i === 0) + '">' + l + "</button>").join("") + "</div>" +
+      '<div data-pane="info">' +
+        '<label class="field"><span>البريد الإلكتروني</span><input class="input" value="' + esc(email) + '" disabled></label>' +
+        '<label class="field"><span>اسم الحساب الظاهر</span><input class="input" id="sName" value="' + esc(me.display_name || "") + '"></label>' +
+        '<label class="field"><span>رقم الهاتف</span><div class="row"><input class="input grow" id="sPhone" value="' + esc(phone) + '" readonly><button class="btn sm" type="button" id="sPen" aria-label="تغيير رقم الهاتف">✎</button></div></label>' +
+        '<div id="sOtp" hidden><button class="btn sm" type="button" id="sSend">إرسال رمز التحقق</button>' +
+          '<label class="field" style="margin-top:10px"><span>رمز التحقق (OTP)</span><input class="input" id="sCode" inputmode="numeric" autocomplete="one-time-code"></label>' +
+          '<button class="btn primary sm" type="button" id="sVerify">تأكيد الرقم</button></div>' +
+        '<div class="acts" style="justify-content:flex-start"><button class="btn primary" type="button" id="sSaveName">حفظ الاسم</button></div>' +
+      "</div>" +
+      '<div data-pane="pass" hidden>' +
+        '<label class="field"><span>كلمة المرور الحالية</span><input class="input" id="pCur" type="password" autocomplete="current-password"></label>' +
+        '<label class="field"><span>كلمة المرور الجديدة (8 أحرف على الأقل)</span><input class="input" id="pNew" type="password" autocomplete="new-password"></label>' +
+        '<label class="field"><span>تأكيد كلمة المرور الجديدة</span><input class="input" id="pNew2" type="password" autocomplete="new-password"></label>' +
+        '<div class="acts" style="justify-content:flex-start"><button class="btn primary" type="button" id="pSave">تغيير كلمة المرور</button></div>' +
+      "</div>" +
+      (isMain ? '<div data-pane="switch" hidden><p class="muted" style="font-size:13px">تعاين حساب أي مشرف إضافي بدون كلمة مروره، لتشوف صلاحياته كما يشوفها.</p><div id="swList"><div class="loading">جاري تحميل الحسابات...</div></div></div>' : "") +
+      '<div data-pane="out" hidden><p class="muted">بيخرجك من لوحة التحكم.</p><div class="acts" style="justify-content:flex-start"><button class="btn danger" type="button" id="outBtn">تسجيل الخروج</button></div></div>',
+      (m, close) => {
+        const $m = (id) => m.querySelector("#" + id);
+        m.querySelectorAll("[data-t]").forEach((t) => {
+          t.onclick = () => {
+            m.querySelectorAll("[data-t]").forEach((x) => x.setAttribute("aria-pressed", String(x === t)));
+            m.querySelectorAll("[data-pane]").forEach((p) => { p.hidden = p.dataset.pane !== t.dataset.t; });
+          };
+        });
+        $m("sPen").onclick = () => { $m("sPhone").readOnly = false; $m("sPhone").focus(); $m("sOtp").hidden = false; };
+        $m("sSaveName").onclick = async () => {
+          try { await apiCall("self_update", { display_name: $m("sName").value.trim() }); toast("تم حفظ الاسم"); }
+          catch (e) { toast("تعذر الحفظ: " + e.message, "err"); }
+        };
+        $m("sSend").onclick = async () => {
+          const np = $m("sPhone").value.trim();
+          if (!np || np === phone) return toast("اكتب رقماً جديداً يختلف عن الحالي", "err");
+          const { error } = await sb.auth.updateUser({ phone: np });
+          if (error) return toast("تعذر إرسال الرمز: " + error.message, "err");
+          toast("أرسلنا رمز التحقق إلى الرقم الجديد");
+        };
+        $m("sVerify").onclick = async () => {
+          const np = $m("sPhone").value.trim();
+          const { error } = await sb.auth.verifyOtp({ phone: np, token: $m("sCode").value.trim(), type: "phone_change" });
+          if (error) return toast("رمز التحقق غلط", "err");
+          try { await apiCall("self_update", { phone: np }); } catch (e) { /* يتحدث في المرة الجاية */ }
+          toast("تم تغيير رقم الهاتف"); close();
+        };
+        $m("pSave").onclick = async () => {
+          const cur = $m("pCur").value, nw = $m("pNew").value, cf = $m("pNew2").value;
+          if (nw.length < 8) return toast("كلمة المرور الجديدة 8 أحرف على الأقل", "err");
+          if (nw !== cf) return toast("كلمتا المرور غير متطابقتين", "err");
+          const r1 = await sb.auth.signInWithPassword({ email: email, password: cur });
+          if (r1.error) return toast("كلمة المرور الحالية غلط", "err");
+          const r2 = await sb.auth.updateUser({ password: nw });
+          if (r2.error) return toast("تعذر التغيير: " + r2.error.message, "err");
+          toast("تم تغيير كلمة المرور"); close();
+        };
+        $m("outBtn").onclick = () => { close(); signOutWith("تم تسجيل الخروج"); };
+        if (isMain) {
+          apiCall("list").then((j) => {
+            const others = (j.accounts || []).filter((a) => !a.is_main);
+            const box = $m("swList");
+            if (!others.length) { box.innerHTML = '<div class="empty">ما فيه حسابات إضافية بعد</div>'; return; }
+            box.innerHTML = '<div class="row"><select class="input grow" id="swSel">' + others.map((a) => '<option value="' + esc(a.user_id) + '" data-email="' + esc(a.email) + '">' + esc(a.display_name || a.email) + "</option>").join("") + '</select><button class="btn primary" type="button" id="swGo">دخول</button></div>';
+            $m("swGo").onclick = () => {
+              const o = $m("swSel").selectedOptions[0];
+              close();
+              startPreview(o.value, o.dataset.email);
+            };
+          }).catch((e) => { $m("swList").innerHTML = '<div class="empty">' + esc(e.message) + "</div>"; });
+        }
+      });
+  }
+
+  // ----- قائمة الحسابات (داخل الإعدادات) -----
+  async function renderAccounts() {
+    const box = $("acctBox");
+    if (!box) return;
+    let accounts;
+    try { accounts = (await apiCall("list")).accounts || []; }
+    catch (e) {
+      box.innerHTML = '<h3 style="margin:0 0 8px">الحسابات والصلاحيات</h3><div class="empty">' + esc(e.message) + "</div>";
+      return;
+    }
+    box.innerHTML =
+      '<div class="row" style="justify-content:space-between;margin-bottom:10px"><div><h3 style="margin:0">الحسابات والصلاحيات</h3><div class="muted" style="font-size:13px">' + accounts.length + " حساب</div></div>" +
+      '<button class="btn primary sm" type="button" data-acc-add>+ إضافة حساب جديد</button></div>' +
+      accounts.map(accountCard).join("");
+    box.onclick = (e) => {
+      if (e.target.closest("[data-acc-add]")) return addAccountModal();
+      const b = e.target.closest("[data-acc]");
+      if (!b) return;
+      const acc = accounts.find((x) => x.user_id === b.closest("[data-uid]").dataset.uid);
+      if (!acc) return;
+      if (b.dataset.acc === "preview") return startPreview(acc.user_id, acc.email);
+      if (b.dataset.acc === "manage") return manageAccountModal(acc);
+      if (b.dataset.acc === "delete") return deleteAccount(acc);
+    };
+  }
+  function accountCard(a) {
+    const pills = (a.is_main ? '<span class="pill teal">الأساسي</span>' : '<span class="pill">حساب إضافي</span>') +
+      (a.enabled ? '<span class="pill ok">مفعّل</span>' : '<span class="pill bad">مقفل</span>');
+    const buttons = a.is_main ? "" :
+      '<button class="btn sm" type="button" data-acc="preview">فتح المعاينة</button>' +
+      '<button class="btn sm" type="button" data-acc="manage">إدارة الحساب</button>' +
+      '<button class="btn sm danger" type="button" data-acc="delete">حذف</button>';
+    return '<div class="panel-card" data-uid="' + esc(a.user_id) + '" style="margin:10px 0">' +
+      '<div class="row" style="justify-content:space-between"><div style="min-width:0"><b>' + esc(a.display_name || a.email) + '</b><div class="muted" style="font-size:13px;overflow-wrap:anywhere">' + esc(a.email) + (a.phone ? " · " + esc(a.phone) : "") + '</div></div><div class="row">' + pills + "</div></div>" +
+      (buttons ? '<div class="row" style="margin-top:10px">' + buttons + "</div>" : "") + "</div>";
+  }
+  function addAccountModal() {
+    modal("إضافة حساب جديد",
+      '<div class="fgrid"><label class="field full"><span>اسم الحساب الظاهر</span><input class="input" data-f="name"></label>' +
+      '<label class="field"><span>رقم الهاتف</span><input class="input" data-f="phone" inputmode="tel"></label>' +
+      '<label class="field"><span>البريد الإلكتروني *</span><input class="input" data-f="email" type="email" inputmode="email"></label></div>' +
+      '<label class="row" style="gap:8px;margin-bottom:8px"><input type="checkbox" data-f="enabled" checked> الحساب مفعّل</label>' +
+      '<label class="row" style="gap:8px;margin-bottom:8px"><input type="checkbox" data-f="notify"> المشرف المسؤول عن التنبيهات</label>' +
+      '<h4 style="margin:12px 0 4px">الصلاحيات (مؤقتة)</h4>' + permChecks({}, false) +
+      '<p class="muted" style="font-size:13px">بعد الحفظ يوصل الإيميل للمستخدم لينشئ كلمة المرور بنفسه.</p>' +
+      '<div class="acts"><button class="btn ghost" type="button" data-x>إلغاء</button><button class="btn primary" type="button" data-save>حفظ الحساب</button></div>',
+      (m, close) => {
+        const g = (k) => m.querySelector('[data-f="' + k + '"]');
+        m.querySelector("[data-save]").onclick = async () => {
+          const email = g("email").value.trim();
+          if (!email) return toast("البريد الإلكتروني مطلوب", "err");
+          const btn = m.querySelector("[data-save]");
+          btn.disabled = true;
+          try {
+            await apiCall("create", { email: email, display_name: g("name").value.trim(), phone: g("phone").value.trim(), enabled: g("enabled").checked, notify_owner: g("notify").checked, permissions: readPerms(m) });
+            toast("تم إنشاء الحساب وإرسال الإيميل");
+            close(); renderAccounts();
+          } catch (e) { btn.disabled = false; toast("تعذر الحفظ: " + e.message, "err"); }
+        };
+      });
+  }
+  function manageAccountModal(a) {
+    modal("إدارة الحساب",
+      '<div class="tabs"><button type="button" data-t="info" aria-pressed="true">بيانات الحساب</button><button type="button" data-t="perms" aria-pressed="false">الصلاحيات</button><button type="button" data-t="act" aria-pressed="false">النشاط</button></div>' +
+      '<div data-pane="info"><div class="fgrid"><label class="field full"><span>اسم الحساب الظاهر</span><input class="input" data-f="name" value="' + esc(a.display_name || "") + '"></label>' +
+      '<label class="field"><span>رقم الهاتف</span><input class="input" data-f="phone" value="' + esc(a.phone || "") + '"></label>' +
+      '<label class="field"><span>البريد</span><input class="input" value="' + esc(a.email) + '" disabled></label></div>' +
+      '<label class="row" style="gap:8px;margin-bottom:8px"><input type="checkbox" data-f="enabled"' + (a.enabled ? " checked" : "") + "> الحساب مفعّل</label>" +
+      '<label class="row" style="gap:8px;margin-bottom:8px"><input type="checkbox" data-f="notify"' + (a.notify_owner ? " checked" : "") + "> المشرف المسؤول عن التنبيهات</label></div>" +
+      '<div data-pane="perms" hidden>' + permChecks(a.permissions, false) + "</div>" +
+      '<div data-pane="act" hidden><p class="muted">سجل النشاط يُضاف في تحديث لاحق.</p></div>' +
+      '<div class="acts"><button class="btn ghost" type="button" data-x>إلغاء</button><button class="btn primary" type="button" data-save>حفظ</button></div>',
+      (m, close) => {
+        const g = (k) => m.querySelector('[data-f="' + k + '"]');
+        m.querySelectorAll("[data-t]").forEach((t) => {
+          t.onclick = () => {
+            m.querySelectorAll("[data-t]").forEach((x) => x.setAttribute("aria-pressed", String(x === t)));
+            m.querySelectorAll("[data-pane]").forEach((p) => { p.hidden = p.dataset.pane !== t.dataset.t; });
+          };
+        });
+        m.querySelector("[data-save]").onclick = async () => {
+          try {
+            await apiCall("update", { user_id: a.user_id, display_name: g("name").value.trim(), phone: g("phone").value.trim(), enabled: g("enabled").checked, notify_owner: g("notify").checked, permissions: readPerms(m) });
+            toast("تم حفظ الحساب");
+            close(); renderAccounts();
+          } catch (e) { toast("تعذر الحفظ: " + e.message, "err"); }
+        };
+      });
+  }
+  async function deleteAccount(a) {
+    if (!(await ask('حذف حساب "' + (a.display_name || a.email) + '" نهائياً؟', "حذف"))) return;
+    try { await apiCall("delete", { user_id: a.user_id }); toast("تم حذف الحساب"); renderAccounts(); }
+    catch (e) { toast("تعذر الحذف: " + e.message, "err"); }
   }
 
   const VIEWS = {
