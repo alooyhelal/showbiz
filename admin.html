@@ -144,6 +144,17 @@
   .pbar{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin:12px auto 0;max-width:1100px;padding:12px 14px;border-radius:14px;background:#2a2112;border:1px solid #6b4f1d;color:#ffe2b0;font-size:14px}
   .linkbtn{background:none;border:0;color:var(--teal);cursor:pointer;width:100%;min-height:40px;margin-top:6px}
   #who{cursor:pointer}
+  /* ===== v142: تنسيق مرتب بنفس شكل اللوحة المرجعية، بألوان شوبيز ===== */
+  .top{top:8px;margin-top:10px;border:1px solid var(--line);border-radius:18px;background:rgba(19,28,46,.94);padding:10px 14px}
+  .top .title{font-size:18px}
+  .top .who{background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:8px 12px;font-size:13px;color:var(--fg);max-width:34vw;cursor:pointer}
+  .nav a{gap:10px}
+  .nav .ic{display:inline-flex;width:32px;height:32px;border-radius:10px;align-items:center;justify-content:center;background:var(--card2);font-size:15px;flex:0 0 auto}
+  .nav a.on .ic{background:rgba(11,18,32,.25)}
+  .panel-card{box-shadow:0 14px 34px -22px rgba(0,0,0,.7)}
+  .stat strong{background:linear-gradient(90deg,var(--fg),var(--acc));-webkit-background-clip:text;background-clip:text;color:transparent}
+  .btn.primary{box-shadow:0 10px 22px -12px rgba(245,158,75,.7)}
+  .head h2{font-size:24px;letter-spacing:.2px}
 </style>
 </head>
 <body>
@@ -181,6 +192,7 @@
   <header class="top">
     <button class="burger" id="burger" aria-label="فتح القائمة" aria-controls="drawer" aria-expanded="false"><i></i><i></i><i></i></button>
     <div class="title" id="pageTitle">الرئيسية</div>
+    <button class="btn sm" id="refresh" type="button" aria-label="تحديث البيانات">تحديث</button>
     <div class="who" id="who"></div>
   </header>
   <div id="pbar" class="pbar" hidden></div>
@@ -412,13 +424,14 @@
     { id: "customers", label: "الزبائن" },
     { id: "settings", label: "الإعدادات", group: "النظام" }
   ];
+  const ICONS = { home: "🏠", products: "🛍️", categories: "🗂️", banners: "🖼️", orders: "🧾", customers: "👥", settings: "⚙️" };
   function buildNav(active) {
     let html = "", last = "";
     SECTIONS.forEach((s) => {
       if (s.group && s.group !== last) { html += '<div class="grp">' + esc(s.group) + "</div>"; last = s.group; }
       if (!s.group && last === "") html += "";
       const on = s.id === active;
-      html += '<a href="#' + s.id + '"' + (on ? ' class="on" aria-current="page"' : "") + ">" + esc(s.label) + "</a>";
+      html += '<a href="#' + s.id + '"' + (on ? ' class="on" aria-current="page"' : "") + ">" + '<span class="ic">' + ICONS[s.id] + "</span>" + esc(s.label) + "</a>";
     });
     $("nav").innerHTML = html;
   }
@@ -436,6 +449,7 @@
   $("scrim").addEventListener("click", closeDrawer);
   document.addEventListener("keydown", (e) => { if (e.key === "Escape") closeDrawer(); });
   window.addEventListener("hashchange", () => { if (!$("panel").hidden) route(); });
+  $("refresh").addEventListener("click", () => { cache.cj = null; route(); });
 
   function route() {
     const id = (location.hash || "#home").slice(1);
