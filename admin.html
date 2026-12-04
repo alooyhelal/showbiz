@@ -338,6 +338,12 @@
   .toast{animation:tin .2s var(--ease)}
   .nav .nparent .chev{transition:transform .2s var(--ease)}
 .adg{margin-bottom:14px}
+  .hi-sec{margin-bottom:14px;padding:12px}
+  .hi-h{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px}
+  .hi-ph{border:1px dashed var(--line);border-radius:12px;min-height:64px;display:flex;align-items:center;justify-content:center;text-align:center;padding:8px;color:var(--mut);font-size:12px;margin-bottom:8px}
+  .hi-ph2{min-height:44px}
+  .hi-thumbs{display:grid;grid-template-columns:repeat(auto-fill,minmax(64px,1fr));gap:6px;margin-top:8px}
+  .hi-thumbs img,.hi-num{width:100%;aspect-ratio:1/1;border-radius:10px;object-fit:cover;background:var(--card2);display:flex;align-items:center;justify-content:center;font-weight:800}
   .adg-h{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
   .adg-h .input{flex:1 1 160px;min-width:0}
   .adg-acts{display:flex;gap:6px}
@@ -1122,24 +1128,30 @@
   const adSvg = (d) => '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + d + "</svg>";
   const AD_UP = adSvg('<path d="M6 15l6-6 6 6"/>'), AD_DOWN = adSvg('<path d="M6 9l6 6 6-6"/>');
   const AD_COPY = adSvg('<rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/>'), AD_DEL = I.trash;
-  async function viewBanners() {
-    const { data, error } = await sb.from("settings").select("value").eq("key", "home_ad_groups").maybeSingle();
-    if (error) throw new Error(error.message);
-    const saved = data && Array.isArray(data.value) && data.value.length ? data.value : null;
-    adDraft = (saved || AD_DEFAULT).map((g, gi) => ({
+  function normalizeGroups(list) {
+    return list.map((g, gi) => ({
       title: String(g.title || "تصنيف رقم " + (gi + 1)),
       images: (g.images || []).slice(0, AD_MAX).map((im) => ({ src: String(im.src || ""), link: String(im.link || "") }))
     }));
+  }
+  async function loadAdDraft() {
+    const { data, error } = await sb.from("settings").select("value").eq("key", "home_ad_groups").maybeSingle();
+    if (error) throw new Error(error.message);
+    adDraft = normalizeGroups(data && Array.isArray(data.value) && data.value.length ? data.value : AD_DEFAULT);
+  }
+  async function viewBanners() {
+    await loadAdDraft();
     drawAdGroups();
   }
   // يقرأ ما كتبته في الحقول قبل أي تعديل بنيوي (إضافة، نسخ، حذف، ترتيب، عدد صور)
   function readAdDraft() {
     const v = $("view");
+    const val = (sel, fallback) => { const el = v.querySelector(sel); return el ? el.value.trim() : fallback; };
     adDraft = adDraft.map((g, gi) => ({
-      title: v.querySelector('[data-gtitle="' + gi + '"]').value.trim(),
+      title: val('[data-gtitle="' + gi + '"]', g.title),
       images: g.images.map((im, ii) => ({
-        src: v.querySelector('[data-gsrc="' + gi + "-" + ii + '"]').value.trim(),
-        link: v.querySelector('[data-glink="' + gi + "-" + ii + '"]').value.trim()
+        src: val('[data-gsrc="' + gi + "-" + ii + '"]', im.src),
+        link: val('[data-glink="' + gi + "-" + ii + '"]', im.link)
       }))
     }));
   }
@@ -1171,6 +1183,43 @@
     $("view").onclick = (e) => {
       const b = e.target.closest("[data-gact]");
       if (b && !b.disabled) adAction(b.dataset.gact, Number(b.dataset.g));
+    };
+  }
+  // ===== صور الصفحة الرئيسة: نفس ترتيب الصفحة الرئيسية بدون منتجات =====
+  async function viewHomeImages() {
+    const [g, c] = await Promise.all([
+      sb.from("settings").select("value").eq("key", "home_ad_groups").maybeSingle(),
+      sb.from("categories").select("id,name_ar,hidden,parent_id,position").is("parent_id", null).eq("hidden", false).order("position", { ascending: true })
+    ]);
+    if (g.error) throw new Error(g.error.message);
+    if (c.error) throw new Error(c.error.message);
+    adDraft = normalizeGroups(g.data && Array.isArray(g.data.value) && g.data.value.length ? g.data.value : AD_DEFAULT);
+    const sections = ["الخصومات"].concat((c.data || []).map((x) => x.name_ar || "فئة"));
+    const shown = new Set();
+    const html = sections.map((name, si) => {
+      const gi = si % adDraft.length;
+      const grp = adDraft[gi];
+      const first = !shown.has(gi);
+      shown.add(gi);
+      const editor = grp.images.map((im, ii) =>
+        '<div class="adg-img"><span class="slot">الصورة ' + (ii + 1) + "</span>" +
+          '<input class="input" data-gsrc="' + gi + "-" + ii + '" value="' + esc(im.src) + '" placeholder="رابط الصورة https (اختياري)" inputmode="url">' +
+          '<input class="input" data-glink="' + gi + "-" + ii + '" value="' + esc(im.link) + '" placeholder="رابط عند الضغط (اختياري)" inputmode="url"></div>').join("");
+      const thumbs = grp.images.map((im, ii) => im.src ? '<img src="' + esc(im.src) + '" alt="" loading="lazy">' : '<span class="hi-num">' + (ii + 1) + "</span>").join("");
+      return '<div class="panel-card hi-sec">' +
+        '<div class="hi-h"><b>' + esc(name) + '</b><span class="muted">القسم ' + (si + 1) + "</span></div>" +
+        '<div class="hi-ph">مكان بطاقة المنتجات (بدون منتجات)</div>' +
+        '<div class="hi-ph hi-ph2">مكان لباقة المنتجات (بدون منتجات، نفس المساحة)</div>' +
+        '<div><span class="muted">التصنيف رقم ' + (gi + 1) + " · " + grp.images.length + " صور" + (first ? "" : " (يتكرر، عدّل من أول ظهور)") + "</span>" +
+        (first ? editor : '<div class="hi-thumbs">' + thumbs + "</div>") + "</div></div>";
+    }).join("");
+    $("view").innerHTML =
+      '<div class="head"><div class="grow"><h2>صور الصفحة الرئيسة</h2><p>نفس ترتيب الصفحة الرئيسية بدون منتجات. كل قسم ياخذ التصنيف بالترتيب، والتعديل يصير من أول ظهور لكل تصنيف.</p></div></div>' +
+      html +
+      '<button class="btn primary full" type="button" data-gact="save">حفظ الكل</button>';
+    $("view").onclick = (e) => {
+      const b = e.target.closest("[data-gact]");
+      if (b) adAction(b.dataset.gact, 0);
     };
   }
   function adAction(act, gi) {
@@ -1705,7 +1754,7 @@
     "products": { label: "المنتجات", view: viewProducts },
     "categories": { label: "الفئات", view: viewCategories },
     "banners": { label: "اعلانات الموقع العامة", view: viewBanners },
-    "home-images": { label: "صور الصفحة الرئيسة", view: () => viewSoon("صور الصفحة الرئيسة") },
+    "home-images": { label: "صور الصفحة الرئيسة", view: viewHomeImages },
     "orders": { label: "الطلبات", view: viewOrders },
     "customers": { label: "الزبائن", view: viewCustomers },
     "settings-store": { label: "اعدادات المتجر", view: viewSettings },
