@@ -169,7 +169,7 @@
   .nav .nlink.d1{min-height:42px;font-size:14px}
   .nav .nlink.d2{min-height:40px;font-size:13.5px;color:var(--mut)}
   .nav .nlink.d2.on{color:var(--fg)}
-  .nav .nkids .nkids{margin-inline-start:0;padding-inline-start:0;border-inline-start:0}
+  .nav .nkids .nkids{margin-inline-start:14px;padding-inline-start:12px;border-inline-start:1.5px dashed var(--line)}
   .nav .ci{display:inline-flex;flex:0 0 auto;color:var(--mut);width:20px;justify-content:center}
   .nav a.on .ci{color:var(--fg)}
   .nav .nparent.d1 .ci{color:var(--mut)}
@@ -500,11 +500,11 @@
     { id: "home", label: "الرئيسية", icon: "home" },
     { id: "store", label: "المتجر", icon: "store", children: [
       { id: "products", label: "المنتجات", icon: "products" },
-      { id: "categories", label: "الفئات", icon: "categories" }
-    ] },
-    { id: "ads", label: "الإعلانات", icon: "ads", children: [
-      { id: "banners", label: "اعلانات الموقع العامة", icon: "banners" },
-      { id: "home-images", label: "صور الصفحة الرئيسة", icon: "homeimg" }
+      { id: "categories", label: "الفئات", icon: "categories" },
+      { id: "ads", label: "الإعلانات", icon: "ads", children: [
+        { id: "banners", label: "اعلانات الموقع العامة", icon: "banners" },
+        { id: "home-images", label: "صور الصفحة الرئيسة", icon: "homeimg" }
+      ] }
     ] },
     { id: "sales", label: "المبيعات", icon: "sales", children: [
       { id: "orders", label: "الطلبات", icon: "orders" },
