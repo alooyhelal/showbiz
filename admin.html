@@ -2,6 +2,8 @@
 <html lang="ar" dir="rtl">
 <head>
 <link rel="icon" type="image/jpeg" href="assets/showbiz-logo.jpg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
@@ -260,6 +262,81 @@
   .top .top-acc{padding:0;max-width:none;font-size:0;overflow:hidden;background:#fff;border:1px solid var(--line);border-radius:16px;width:46px;height:46px}
   .top-acc img{width:34px;height:34px;object-fit:contain;display:block}
   .top .top-ic#refresh{padding:0;max-width:none;font-size:0;width:46px;height:46px}
+  /* ===== v159: تنظيف التصميم بنفس اتجاه المتجر =====
+     برتقالي واحد للتمييز بدل التركوازي، خط IBM Plex Sans Arabic، أوزان 400 إلى 600،
+     بدون نص متدرج ولا توهج ولا زجاج، مسافات على شبكة 4px، زوايا 10 و12 و16، حركة هادئة */
+  :root{--line:#222d42;--mut:#98a3b6;--teal:var(--acc);--sel:rgba(245,158,75,.12);--sel-line:rgba(245,158,75,.4);--ease:cubic-bezier(.2,.7,.2,1)}
+  html,body{font:15px/1.7 "IBM Plex Sans Arabic","IBM Plex Sans",system-ui,sans-serif}
+  input,select,textarea{font-size:16px}
+  :focus-visible{outline-color:var(--acc)}
+  /* الأوزان: 600 للعناوين، 500 للأزرار والعنصر المختار */
+  .brand,.login h1,.top .title,.head h2,.scard-h,.perm-owner-h{font-weight:600;letter-spacing:0}
+  .btn.primary,.tabs button[aria-pressed="true"],.nav a.on,.stab,.ap,.mst{font-weight:500}
+  .nav .grp{letter-spacing:0}
+  .stat strong{background:none;-webkit-background-clip:initial;background-clip:initial;color:var(--fg);font-weight:600;font-variant-numeric:tabular-nums}
+  td,.acc-tile b{font-variant-numeric:tabular-nums}
+  /* لون واحد: المختار سطح خفيف بخط برتقالي بدل التعبئة الكاملة */
+  .nav a.on{background:var(--sel);color:var(--fg);box-shadow:inset 0 0 0 1px var(--sel-line)}
+  .nav a.on .ic{background:var(--card2);color:var(--acc)}
+  .tabs button[aria-pressed="true"]{background:var(--sel);border-color:var(--sel-line);color:var(--fg)}
+  .stab[aria-pressed="true"]{background:var(--sel);border-color:var(--sel-line);color:var(--acc)}
+  .ap-main{color:var(--acc);border-color:var(--sel-line);background:var(--sel)}
+  .ap-wait{color:var(--mut);border-color:var(--line)}
+  .btn.primary:hover{background:#f8ad66}
+  .btn:hover{border-color:rgba(238,242,247,.16)}
+  .empty,.tree ul{border-color:var(--line)}
+  tr.click:hover td{background:var(--card2)}
+  .pbar{background:var(--sel);border-color:var(--sel-line);color:var(--fg)}
+  .mwarn{color:var(--fg)}
+  .toast.ok{color:var(--fg);border-color:rgba(52,211,153,.4)}
+  .toast.err{color:var(--fg);border-color:rgba(248,113,113,.4)}
+  .tg span{background:#2e3a52}
+  /* الظلال والزجاج */
+  .btn.primary,.panel-card{box-shadow:none}
+  .login{box-shadow:0 8px 24px rgba(0,0,0,.28)}
+  .drawer{box-shadow:none}
+  .toast{box-shadow:0 8px 24px rgba(0,0,0,.28)}
+  .top{backdrop-filter:none;-webkit-backdrop-filter:none;background:var(--card)}
+  /* الزوايا: 10 للأزرار والحقول، 12 للعناصر الصغيرة، 16 للبطاقات */
+  .btn,.input,.close,.burger,.nav a,.nav .nparent,.tabs button,.pw-eye,.sh-x,.top-ic,.top .top-acc,.top .who{border-radius:10px}
+  .nav .ic,.stab,.cats,.node,.prod-row,.bn,.acc-tile,.mic,.acc-ic,.sh-ic,.pimg{border-radius:12px}
+  .login,.modal .box,.top,.scard,.acc-card,.acc-sum,.perm-owner,.mcard,.mwarn,.pbar{border-radius:16px}
+  .pill,.ap,.cats label{border-radius:8px}
+  /* المسافات على شبكة 4 */
+  .login{padding:32px 24px}
+  .btn.sm{padding:0 12px}
+  .field{margin-bottom:16px}
+  textarea.input{padding:12px}
+  .row{gap:12px}
+  .head{margin-bottom:20px}
+  .panel-card{padding:20px;margin-bottom:16px}
+  .tabs{margin-bottom:16px}
+  .tabs button{min-height:36px;padding:0 12px}
+  .drawer{padding-inline:16px}
+  .drawer .dh{padding:0 8px 16px;margin-bottom:12px}
+  .nav a,.nav .nparent{min-height:44px}
+  .nav .nlink.d1{min-height:40px}
+  .nav .nlink.d2{font-size:13px}
+  .nav .grp{margin:16px 12px 4px}
+  .modal .box{padding:24px}
+  .pcard{padding:16px;gap:16px}
+  .fgrid,.acc-grid,.login-acts{gap:12px}
+  .node{padding:8px 12px}
+  .bn{gap:12px}
+  .stab{font-size:12px;padding:8px 4px}
+  .sh{padding:20px 20px 16px}
+  .sbody,.scard-b,.acc-card,.perm-owner,.mcard{padding:16px}
+  .scard-h{padding:16px}
+  .acc-id small,.mtxt small,.mst{font-size:13px}
+  .top{padding:8px 12px}
+  .pbar{padding:12px 16px}
+  /* الحركة: لون وسطح فقط، ضغطة صغيرة */
+  .btn{transition:transform .12s var(--ease),background-color .15s var(--ease),border-color .15s var(--ease)}
+  .btn:active,.top-ic:active{transform:scale(.97)}
+  .drawer{transition:transform .24s var(--ease),visibility .24s}
+  .scrim{transition:opacity .2s var(--ease)}
+  .toast{animation:tin .2s var(--ease)}
+  .nav .nparent .chev{transition:transform .2s var(--ease)}
 </style>
 </head>
 <body>
