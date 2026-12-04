@@ -248,9 +248,23 @@
   function touch() { lastActive = Date.now(); }
   ["pointerdown", "keydown", "scroll", "touchstart"].forEach((ev) => document.addEventListener(ev, touch, { passive: true }));
 
-  async function isAdmin() {
-    const { data, error } = await sb.rpc("is_admin");
-    return !error && data === true;
+  // يرجع true للمشرف، false لغير المشرف، null إذا تعذر الاتصال (ما نعتبره كلمة مرور غلط)
+  async function isAdmin(token) {
+    const ctl = new AbortController();
+    const timer = setTimeout(() => ctl.abort(), 10000);
+    try {
+      const r = await fetch(SB_URL + "/rest/v1/rpc/is_admin", {
+        method: "POST", signal: ctl.signal,
+        headers: { apikey: SB_KEY, Authorization: "Bearer " + token, "Content-Type": "application/json" },
+        body: "{}",
+      });
+      if (!r.ok) return null;
+      return (await r.json()) === true;
+    } catch (e) { return null; }
+    finally { clearTimeout(timer); }
+  }
+  function withTimeout(promise, ms) {
+    return Promise.race([promise, new Promise((_, rej) => setTimeout(() => rej(new Error("timeout")), ms))]);
   }
   async function signOutWith(msg) {
     clearInterval(idleTimer);
@@ -276,10 +290,11 @@
 
   async function boot() {
     try {
-      const { data } = await sb.auth.getSession();
+      const { data } = await withTimeout(sb.auth.getSession(), 8000);
       if (data && data.session) {
-        if (await isAdmin()) return showPanel(data.session);
-        await sb.auth.signOut();
+        const ok = await isAdmin(data.session.access_token);
+        if (ok === true) return showPanel(data.session);
+        if (ok === false) await sb.auth.signOut();
       }
     } catch (e) { /* نعرض شاشة الدخول */ }
     showGate();
@@ -311,13 +326,16 @@
       showGate(s.until > Date.now() ? "تم قفل الدخول دقيقتين بعد محاولات كثيرة" : "بيانات الدخول غير صحيحة");
     };
     try {
-      const { data, error } = await sb.auth.signInWithPassword({ email: email, password: pass });
+      const { data, error } = await withTimeout(sb.auth.signInWithPassword({ email: email, password: pass }), 15000);
       if (error || !data || !data.session) return fail();
-      if (!(await isAdmin())) { await sb.auth.signOut(); return fail(); }
+      const ok = await isAdmin(data.session.access_token);
+      if (ok === null) { await sb.auth.signOut(); return showGate("ما قدرنا نتحقق من صلاحية الحساب، جرّب مرة ثانية"); }
+      if (ok === false) { await sb.auth.signOut(); return fail(); }
       saveLock({ fails: 0, until: 0 });
       $("pass").value = "";
       showPanel(data.session);
     } catch (err) {
+      try { await sb.auth.signOut(); } catch (e) {}
       showGate("ما قدرنا نوصل للخادم، جرّب مرة ثانية");
     } finally { btn.disabled = false; btn.textContent = "دخول"; }
   });
