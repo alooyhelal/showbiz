@@ -1292,12 +1292,12 @@
   async function loadDbCategories() {
     try {
       const [c, pc] = await Promise.all([
-        sb.from("categories").select("id,parent_id,name_ar,name_en,position,hidden,hide_products").order("position", { ascending: true }),
+        sb.from("categories").select("id,parent_id,name_ar,name_en,position,hidden,hide_products,kind,slug").order("position", { ascending: true }),
         sb.from("product_categories").select("product_id,category_id,position")
       ]);
       if (c.error || pc.error || !c.data) { dbById = null; dbMap = null; return; }
       dbById = new Map();
-      c.data.forEach(r => { if (!r.hidden) dbById.set(String(r.id), { id: String(r.id), parent_id: r.parent_id ? String(r.parent_id) : "", ar: r.name_ar || "", en: r.name_en || r.name_ar || "", hideProducts: !!r.hide_products }); });
+      c.data.forEach(r => { if (!r.hidden) dbById.set(String(r.id), { id: String(r.id), parent_id: r.parent_id ? String(r.parent_id) : "", ar: r.name_ar || "", en: r.name_en || r.name_ar || "", hideProducts: !!r.hide_products, kind: r.kind || "category", slug: r.slug || String(r.id) }); });
       dbMap = new Map();
       (pc.data || []).forEach(r => { const k = String(r.product_id); if (!dbMap.has(k)) dbMap.set(k, []); dbMap.get(k).push(String(r.category_id)); });
     } catch (e) { dbById = null; dbMap = null; }
@@ -1353,7 +1353,7 @@
         const path = dbPath(c.id); if (!path) return;
         let list = catRoot.kids, parent = null;
         path.forEach(seg => { parent = ensureNode(list, parent, seg); list = parent.kids; });
-        parent.hideProducts = c.hideProducts;
+        parent.hideProducts = c.hideProducts; parent.kind = c.kind; parent.slug = c.slug;
       });
       products.forEach(p => {
         const paths = productPaths(p);
@@ -1558,7 +1558,7 @@
       const head = `<div class="sec-h"><h3>${esc(title)}</h3><button class="linkbtn" data-clear="1">${t("clearFilter")}</button></div>`;
       return (topWithKids ? subStripHTML(node) : "") + head + (list.length ? `<div class="grid">${list.map(p => cardHTML(p, isSale)).join("")}</div>` : `<p class="muted">${t("noResults")}</p>`);
     }
-    const tops = catRoot.kids;
+    const tops = catRoot.kids.filter(x => x.kind !== "section");
     const sale = saleList();
     const saleTile = sale.length ? tileHTML(SALE, "tag", t("saleTitle"), false) : "";
     if (catsGrid) {
@@ -1576,9 +1576,12 @@
   // الإعلان، ثم الفئات (عنوان وعرض الكل ومساحة فاضية)، ثم الأقسام: كل قسم عنوان + عرض الكل + مساحة فاضية + إعلاناته (4، 2، 3...)
   function homeHTML() {
     const n = (adGroups || AD_DEFAULT_GROUPS).length;
+    const tops = catRoot.kids.filter(x => x.kind !== "section");
     let html = adHTML();
     html += `<div class="sec-h"><h3>${t("catsHead")}</h3><button class="linkbtn" data-cats="all">${t("seeAll")}</button></div>`;
-    html += `<div class="tiles" aria-hidden="true">${'<div class="tile ph-tile"></div>'.repeat(4)}</div>`;
+    html += tops.length
+      ? `<div class="tiles">${tops.map(x => tileHTML(x.key, x.id, catLabel(x.id), false)).join("")}</div>`
+      : `<div class="tiles" aria-hidden="true">${'<div class="tile ph-tile"></div>'.repeat(4)}</div>`;
     html += marqueeHTML();
     for (let i = 0; i < n; i++) {
       const sale = i === 0;
@@ -1733,6 +1736,7 @@
   function slugOf(key) {
     if (key === SALE) return "discounts";
     if (key === ALL) return "products";
+    if (dbById) { const n = nodeByKey(key); if (n && n.slug) return n.slug; }
     return String(key).split("/").join("-");
   }
   function keyFromSlug(raw) {
@@ -1815,7 +1819,6 @@
     const sh = view === "shop";
     return `<button class="ct-name ${sh && !filt.cat && !catsGrid && !cjMode ? "on" : ""}" data-home="1">${catIcon("home")}<span>${t("homeLbl")}</span></button>` +
       `<button class="ct-name ${sh && catsGrid ? "on" : ""}" data-cats="all">${catIcon("tag")}<span>${t("allCats")}</span></button>` +
-      `<button class="ct-name ${sh && !cjMode && filt.cat === ALL ? "on" : ""}" data-cat="${ALL}">${catIcon("tag")}<span>${t("allProductsLbl")}</span></button>` +
       `<div class="ct-row"><button class="ct-name ${sh && !cjMode && filt.cat === ALL ? "on" : ""}" data-cat="${ALL}">${catIcon("tag")}<span>${t("allProductsLbl")}</span></button></div>` +
       catTreeHTML(catRoot.kids, 0) +
       `<div class="ct-sep"></div><a class="ct-name ct-contact" href="contact.html">${catIcon("tag")}<span>${t("contactLbl")}</span></a>`;
