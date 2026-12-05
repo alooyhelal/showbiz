@@ -1291,17 +1291,38 @@
   }
   async function loadDbCategories() {
     try {
-      const [c, pc] = await Promise.all([
-        sb.from("categories").select("id,parent_id,name_ar,name_en,position,hidden,hide_products,kind,slug").order("position", { ascending: true }),
-        sb.from("product_categories").select("product_id,category_id,position")
+      const COLS = "id,parent_id,name_ar,name_en,position,hidden,hide_products,kind,slug";
+      const order = (q) => q.order("position", { ascending: true });
+      let [c, pc, st] = await Promise.all([
+        order(sb.from("categories").select(COLS + ",in_sections,in_categories,section_position")),
+        sb.from("product_categories").select("product_id,category_id,position"),
+        sb.from("settings").select("key,value").in("key", ["fixed_sections", "catalog_published"])
       ]);
+      // قبل تشغيل سكربت الترحيل الأعمدة الجديدة ناقصة: نقرأ بالأعمدة القديمة
+      if (c.error) c = await order(sb.from("categories").select(COLS));
       if (c.error || pc.error || !c.data) { dbById = null; dbMap = null; return; }
-      const fx = await sb.from("settings").select("value").eq("key", "fixed_sections").maybeSingle();
-      dbFixed = !fx.error && fx.data && fx.data.value && typeof fx.data.value === "object" ? fx.data.value : null;
+      const rows = st.error ? [] : (st.data || []);
+      const live = rows.find(r => r.key === "fixed_sections");
+      const pub = rows.find(r => r.key === "catalog_published");
+      let catRows = c.data, pcRows = pc.data || [];
+      dbFixed = live && live.value && typeof live.value === "object" ? live.value : null;
+      // الموقع يعرض النسخة المنشورة فقط، والتعديلات غير المنشورة تبقى في لوحة التحكم
+      if (pub && pub.value && Array.isArray(pub.value.categories)) {
+        catRows = pub.value.categories;
+        pcRows = pub.value.pc || [];
+        dbFixed = pub.value.fixed && typeof pub.value.fixed === "object" ? pub.value.fixed : null;
+      }
       dbById = new Map();
-      c.data.forEach(r => { if (!r.hidden) dbById.set(String(r.id), { id: String(r.id), parent_id: r.parent_id ? String(r.parent_id) : "", ar: r.name_ar || "", en: r.name_en || r.name_ar || "", hideProducts: !!r.hide_products, kind: r.kind || "category", slug: r.slug || String(r.id) }); });
+      catRows.forEach(r => {
+        if (r.hidden) return;
+        // الفئة تظهر في الأقسام (القائمة الجانبية) وفي الفئات (الرئيسية وعرض الكل)، والقيم الافتراضية للبيانات القديمة
+        const inSec = r.in_sections === undefined || r.in_sections === null ? true : r.in_sections === true;
+        const inCat = r.in_categories === undefined || r.in_categories === null ? r.kind !== "section" : r.in_categories === true;
+        const secPos = Number.isFinite(r.section_position) ? r.section_position : (r.position || 0);
+        dbById.set(String(r.id), { id: String(r.id), parent_id: r.parent_id ? String(r.parent_id) : "", ar: r.name_ar || "", en: r.name_en || r.name_ar || "", hideProducts: !!r.hide_products, kind: r.kind || "category", slug: r.slug || String(r.id), position: r.position || 0, inSec, inCat, sectionPos: secPos });
+      });
       dbMap = new Map();
-      (pc.data || []).forEach(r => { const k = String(r.product_id); if (!dbMap.has(k)) dbMap.set(k, []); dbMap.get(k).push(String(r.category_id)); });
+      pcRows.forEach(r => { const k = String(r.product_id); if (!dbMap.has(k)) dbMap.set(k, []); dbMap.get(k).push(String(r.category_id)); });
     } catch (e) { dbById = null; dbMap = null; }
   }
   function catOf(p) { return productPath(p)[0] || null; }
@@ -1356,6 +1377,7 @@
         let list = catRoot.kids, parent = null;
         path.forEach(seg => { parent = ensureNode(list, parent, seg); list = parent.kids; });
         parent.hideProducts = c.hideProducts; parent.kind = c.kind; parent.slug = c.slug; parent.position = c.position;
+        parent.inSec = c.inSec; parent.inCat = c.inCat; parent.sectionPos = c.sectionPos;
       });
       products.forEach(p => {
         const paths = productPaths(p);
@@ -1375,7 +1397,13 @@
       path.forEach(seg => { node = ensureNode(list, parent, seg); parent = node; list = node.kids; });
       node.direct.push(p);
     });
+    // البيانات التجريبية: كل قسم جذري يظهر في القائمة الجانبية وفي الفئات
+    catRoot.kids.forEach((n, i) => { n.inSec = true; n.inCat = true; n.sectionPos = i; n.position = i; });
   }
+  // الأقسام (القائمة الجانبية) والفئات (الرئيسية وعرض الكل)، كل وحدة بترتيبها
+  function sideSections() { return catRoot.kids.filter(n => n.inSec === true).sort((a, b) => (a.sectionPos || 0) - (b.sectionPos || 0)); }
+  function shopCategories() { return catRoot.kids.filter(n => n.inCat === true).sort((a, b) => (a.position || 0) - (b.position || 0)); }
+  function allProductsVisible() { const ap = dbFixed && dbFixed.all_products; return !(ap && ap.hidden); }
   function nodeByKey(key) {
     let list = catRoot.kids, n = null;
     for (const seg of String(key).split("/")) { n = list.find(x => x.id === seg); if (!n) return null; list = n.kids; }
@@ -1560,13 +1588,14 @@
       const head = `<div class="sec-h"><h3>${esc(title)}</h3><button class="linkbtn" data-clear="1">${t("clearFilter")}</button></div>`;
       return (topWithKids ? subStripHTML(node) : "") + head + (list.length ? `<div class="grid">${list.map(p => cardHTML(p, isSale)).join("")}</div>` : `<p class="muted">${t("noResults")}</p>`);
     }
-    const tops = catRoot.kids.filter(x => x.kind !== "section");
+    const tops = shopCategories();
     const sale = saleList();
     const saleTile = sale.length ? tileHTML(SALE, "tag", t("saleTitle"), false) : "";
+    const allTile = allProductsVisible() ? tileHTML(ALL, "tag", t("allProductsLbl"), false) : "";
     if (catsGrid) {
       // عرض الكل للأقسام: شبكة من عمودين
       return `<div class="sec-h"><h3>${t("catsHead")}</h3><button class="linkbtn" data-cats="back">${t("back")}</button></div>` +
-        `<div class="cat-grid2">${saleTile}${tops.map(n => tileHTML(n.key, n.id, catLabel(n.id), false)).join("")}</div>`;
+        `<div class="cat-grid2">${allTile}${saleTile}${tops.map(n => tileHTML(n.key, n.id, catLabel(n.id), false)).join("")}</div>`;
     }
     return homeHTML();
   }
@@ -1578,11 +1607,13 @@
   // الإعلان، ثم الفئات (عنوان وعرض الكل ومساحة فاضية)، ثم الأقسام: كل قسم عنوان + عرض الكل + مساحة فاضية + إعلاناته (4، 2، 3...)
   function homeHTML() {
     const n = (adGroups || AD_DEFAULT_GROUPS).length;
-    const tops = catRoot.kids.filter(x => x.kind !== "section");
+    const tops = shopCategories();
+    const homeTiles = (allProductsVisible() ? tileHTML(ALL, "tag", t("allProductsLbl"), false) : "") +
+      tops.map(x => tileHTML(x.key, x.id, catLabel(x.id), false)).join("");
     let html = adHTML();
     html += `<div class="sec-h"><h3>${t("catsHead")}</h3><button class="linkbtn" data-cats="all">${t("seeAll")}</button></div>`;
-    html += tops.length
-      ? `<div class="tiles">${tops.map(x => tileHTML(x.key, x.id, catLabel(x.id), false)).join("")}</div>`
+    html += homeTiles
+      ? `<div class="tiles">${homeTiles}</div>`
       : `<div class="tiles" aria-hidden="true">${'<div class="tile ph-tile"></div>'.repeat(4)}</div>`;
     html += marqueeHTML();
     for (let i = 0; i < n; i++) {
@@ -1818,7 +1849,7 @@
     }).join("");
   }
   // القائمة الجانبية: الأقسام (الثابتة وأقسامك) بالترتيب اللي في لوحة التحكم، ثم الفئات (كل المنتجات أول شي فيها)
-  // القائمة الجانبية: الأقسام بالترتيب اللي في لوحة التحكم (والخط الفاصل يفصل فوق وتحت)، ثم الفئات وكل المنتجات أول شي فيها
+  // القائمة الجانبية: الأقسام بالترتيب اللي في لوحة التحكم (والخط الفاصل يفصل فوق وتحت)، وكل المنتجات في آخرها
   function catLinksHTML() {
     const sh = view === "shop";
     const FIXED_KEYS = ["home", "all_categories", "divider", "contact"];
@@ -1829,15 +1860,14 @@
       if (k === "all_categories") return `<button class="ct-name ${sh && catsGrid ? "on" : ""}" data-cats="all">${catIcon("tag")}<span>${t("allCats")}</span></button>`;
       return `<a class="ct-name ct-contact" href="contact.html">${catIcon("tag")}<span>${t("contactLbl")}</span></a>`;
     };
-    const secs = catRoot.kids.filter((n) => n.kind === "section");
-    const cats = catRoot.kids.filter((n) => n.kind !== "section");
+    const secs = sideSections();
     const items = FIXED_KEYS.map((k) => ({ p: fixedPos(k), html: fixedBtn(k) }))
-      .concat(secs.map((n) => ({ p: Number.isFinite(n.position) ? n.position : 0, html: catTreeHTML([n], 0) })))
+      .concat(secs.map((n) => ({ p: Number.isFinite(n.sectionPos) ? n.sectionPos : 0, html: catTreeHTML([n], 0) })))
       .sort((x, y) => x.p - y.p);
     const ap = dbFixed && dbFixed.all_products;
     const allBtn = ap && ap.hidden ? "" :
       `<button class="ct-name ${sh && filt.cat === ALL ? "on" : ""}" data-cat="${ALL}">${catIcon("tag")}<span>${t("allProductsLbl")}</span></button>`;
-    return items.map((x) => x.html).join("") + allBtn + catTreeHTML(cats, 0);
+    return items.map((x) => x.html).join("") + allBtn;
   }
   function fillFilters() {
     const s = document.getElementById("sortSel");
