@@ -527,7 +527,7 @@
   // منتجات CJ للتجربة: قسم منفصل، والمنتجات الوهمية تبقى كما هي
   const CJ_WORKER = "https://shrill-math-8abeshowbiz-api.alooyhelal.workers.dev/";
   // الفئات من لوحة التحكم (جدول الفئات وربط المنتجات)، وإذا ما انقرأت ترجع للبيانات القديمة
-  let dbById = null, dbMap = null;
+  let dbById = null, dbMap = null, dbFixed = null;
   let mainProducts = null, cjProducts = null, cjLoading = false, cjMode = false, cjErr = "";
   const CJ_MARGIN = 0; // هامش الربح على منتجات CJ (بدون ربح حالياً، يتحدد لاحقاً)
   // توفر منتجات CJ لكل دولة (تنحفظ بالذاكرة، والوسيط يحفظ النتيجة 6 ساعات)
@@ -1296,6 +1296,8 @@
         sb.from("product_categories").select("product_id,category_id,position")
       ]);
       if (c.error || pc.error || !c.data) { dbById = null; dbMap = null; return; }
+      const fx = await sb.from("settings").select("value").eq("key", "fixed_sections").maybeSingle();
+      dbFixed = !fx.error && fx.data && fx.data.value && typeof fx.data.value === "object" ? fx.data.value : null;
       dbById = new Map();
       c.data.forEach(r => { if (!r.hidden) dbById.set(String(r.id), { id: String(r.id), parent_id: r.parent_id ? String(r.parent_id) : "", ar: r.name_ar || "", en: r.name_en || r.name_ar || "", hideProducts: !!r.hide_products, kind: r.kind || "category", slug: r.slug || String(r.id) }); });
       dbMap = new Map();
@@ -1353,7 +1355,7 @@
         const path = dbPath(c.id); if (!path) return;
         let list = catRoot.kids, parent = null;
         path.forEach(seg => { parent = ensureNode(list, parent, seg); list = parent.kids; });
-        parent.hideProducts = c.hideProducts; parent.kind = c.kind; parent.slug = c.slug;
+        parent.hideProducts = c.hideProducts; parent.kind = c.kind; parent.slug = c.slug; parent.position = c.position;
       });
       products.forEach(p => {
         const paths = productPaths(p);
@@ -1815,13 +1817,26 @@
         (open ? `<div class="ct-row" style="padding-inline-start:${(depth + 1) * 14}px"><button class="ct-name sub ${sh && filt.cat === n.key ? "on" : ""}" data-cat="${esc(n.key)}">${t("allProducts")}</button></div>` + catTreeHTML(n.kids, depth + 1) : "");
     }).join("");
   }
+  // القائمة الجانبية: الأقسام (الثابتة وأقسامك) بالترتيب اللي في لوحة التحكم، ثم الفئات (كل المنتجات أول شي فيها)
   function catLinksHTML() {
     const sh = view === "shop";
-    return `<button class="ct-name ${sh && !filt.cat && !catsGrid && !cjMode ? "on" : ""}" data-home="1">${catIcon("home")}<span>${t("homeLbl")}</span></button>` +
-      `<button class="ct-name ${sh && catsGrid ? "on" : ""}" data-cats="all">${catIcon("tag")}<span>${t("allCats")}</span></button>` +
-      `<div class="ct-row"><button class="ct-name ${sh && !cjMode && filt.cat === ALL ? "on" : ""}" data-cat="${ALL}">${catIcon("tag")}<span>${t("allProductsLbl")}</span></button></div>` +
-      catTreeHTML(catRoot.kids, 0) +
-      `<div class="ct-sep"></div><a class="ct-name ct-contact" href="contact.html">${catIcon("tag")}<span>${t("contactLbl")}</span></a>`;
+    const FIXED_KEYS = ["home", "all_categories", "all_products", "contact"];
+    const fixedPos = (k) => { const f = dbFixed && dbFixed[k]; return f && Number.isFinite(f.position) ? f.position : FIXED_KEYS.indexOf(k); };
+    const fixedBtn = (k) => {
+      if (k === "home") return `<button class="ct-name ${sh && !filt.cat && !catsGrid ? "on" : ""}" data-home="1">${catIcon("home")}<span>${t("homeLbl")}</span></button>`;
+      if (k === "all_categories") return `<button class="ct-name ${sh && catsGrid ? "on" : ""}" data-cats="all">${catIcon("tag")}<span>${t("allCats")}</span></button>`;
+      if (k === "all_products") return `<button class="ct-name ${sh && filt.cat === ALL ? "on" : ""}" data-cat="${ALL}">${catIcon("tag")}<span>${t("allProductsLbl")}</span></button>`;
+      return `<a class="ct-name ct-contact" href="contact.html">${catIcon("tag")}<span>${t("contactLbl")}</span></a>`;
+    };
+    const secs = catRoot.kids.filter((n) => n.kind === "section");
+    const cats = catRoot.kids.filter((n) => n.kind !== "section");
+    const items = FIXED_KEYS.map((k) => ({ p: fixedPos(k), html: fixedBtn(k) }))
+      .concat(secs.map((n) => ({ p: Number.isFinite(n.position) ? n.position : 0, html: catTreeHTML([n], 0) })))
+      .sort((x, y) => x.p - y.p);
+    return items.map((x) => x.html).join("") +
+      `<div class="ct-sep"></div>` +
+      `<button class="ct-name ${sh && filt.cat === ALL ? "on" : ""}" data-cat="${ALL}">${catIcon("tag")}<span>${t("allProductsLbl")}</span></button>` +
+      catTreeHTML(cats, 0);
   }
   function fillFilters() {
     const s = document.getElementById("sortSel");

@@ -95,6 +95,8 @@
   .toast.ok{border-color:#1f5a48;color:#bff5df}
   .toast.err{border-color:#5a2a2a;color:#ffc9c9}
   @keyframes tin{from{opacity:0;transform:translateY(-8px)}to{opacity:1;transform:none}}
+  .grip{display:inline-flex;align-items:center;justify-content:center;width:40px;height:44px;cursor:grab;touch-action:none;color:var(--muted);flex-shrink:0;border-radius:10px;user-select:none}
+  .dragging{opacity:.6}
   .modal{position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:80;display:flex;align-items:center;justify-content:center;padding:16px}
   .modal .box{width:100%;max-width:440px;background:var(--card);border:1px solid var(--line);border-radius:20px;padding:22px;max-height:88vh;overflow:auto}
   .modal h3{margin:0 0 8px}
@@ -970,41 +972,132 @@
 
   // ===== الفئات =====
   let selCat = null;
+  // ===== الفئات والأقسام: ترتيب بالسحب (ست نقاط)، تعديل الاسم بالقلم، حذف بالقمامة =====
+  const GRIP = '<span class="grip" data-drag title="اسحب لترتيب التصنيف" aria-label="اسحب لترتيب التصنيف"><svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><circle cx="9" cy="6" r="1.8"/><circle cx="15" cy="6" r="1.8"/><circle cx="9" cy="12" r="1.8"/><circle cx="15" cy="12" r="1.8"/><circle cx="9" cy="18" r="1.8"/><circle cx="15" cy="18" r="1.8"/></svg></span>';
+  const AD_PEN = adSvg('<path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/>');
+  function fixedPos(k) {
+    const f = cache.fixed[k];
+    return f && Number.isFinite(f.position) ? f.position : Object.keys(FIXED_DEFAULT).indexOf(k);
+  }
+  function linkClean(v) { return String(v || "").trim().toLowerCase().replace(/\s+/g, "-").replace(/[^a-z0-9-]/g, ""); }
+  // يسحب الصف فوق أو تحت داخل قائمته فقط
+  function enableDrag(root, onDrop) {
+    root.querySelectorAll("[data-drag]").forEach((h) => {
+      h.addEventListener("pointerdown", (e) => {
+        e.preventDefault();
+        const row = h.closest("[data-sortrow]");
+        const list = row.parentElement;
+        row.classList.add("dragging");
+        const move = (ev) => {
+          const rows = [...list.querySelectorAll(":scope > [data-sortrow]")].filter((r) => r !== row);
+          const before = rows.find((r) => { const b = r.getBoundingClientRect(); return ev.clientY < b.top + b.height / 2; });
+          if (before) list.insertBefore(row, before); else list.appendChild(row);
+        };
+        const up = () => {
+          window.removeEventListener("pointermove", move);
+          window.removeEventListener("pointerup", up);
+          row.classList.remove("dragging");
+          onDrop(list);
+        };
+        window.addEventListener("pointermove", move);
+        window.addEventListener("pointerup", up);
+      });
+    });
+  }
+  // يحفظ ترتيب القائمة: الأقسام الثابتة في الإعدادات، والباقي في جدول الفئات
+  async function saveOrder(list) {
+    const rows = [...list.querySelectorAll(":scope > [data-sortrow]")];
+    const fixed = Object.assign({}, cache.fixed);
+    let fixedChanged = false;
+    const jobs = [];
+    rows.forEach((r, i) => {
+      if (r.dataset.fixedKey) {
+        const k = r.dataset.fixedKey;
+        fixed[k] = Object.assign({}, FIXED_DEFAULT[k], fixed[k] || {}, { position: i });
+        fixedChanged = true;
+      } else if (r.dataset.cid) {
+        jobs.push(sb.from("categories").update({ position: i }).eq("id", r.dataset.cid));
+      }
+    });
+    if (fixedChanged) jobs.push(sb.from("settings").upsert({ key: "fixed_sections", value: fixed, updated_at: new Date().toISOString() }, { onConflict: "key" }));
+    const res = await Promise.all(jobs);
+    const bad = res.find((x) => x && x.error);
+    if (bad) return toast("تعذر حفظ الترتيب: " + bad.error.message, "err");
+    toast("تم حفظ الترتيب");
+    await loadDb(); viewCategories();
+  }
+  // نافذة تعديل الاسم والرابط (الرابط اختياري، وإذا تركته فاضي يتكون من الاسم الإنجليزي)
+  function editCat(id) {
+    const c = cache.cats.find((x) => x.id === id);
+    if (!c) return;
+    const m = document.createElement("div");
+    m.className = "modal";
+    m.innerHTML = '<div class="box" role="dialog" aria-modal="true"><h3>تعديل الاسم</h3>' +
+      '<label class="field"><span>الاسم بالعربي</span><input class="input" id="eAr" value="' + esc(c.name_ar) + '"></label>' +
+      '<label class="field"><span>الاسم بالإنجليزي</span><input class="input" id="eEn" value="' + esc(c.name_en || "") + '"></label>' +
+      '<label class="field"><span>الرابط (اختياري)</span><input class="input" id="eSlug" dir="ltr" value="' + esc(c.slug || "") + '" placeholder="إذا تركته فاضي ياخذ من الاسم الإنجليزي"></label>' +
+      '<div class="acts"><button class="btn ghost" data-close>إلغاء</button><button class="btn primary" data-esave>حفظ</button></div></div>';
+    const close = () => m.remove();
+    m.addEventListener("click", (e) => { if (e.target === m || e.target.closest("[data-close]")) close(); });
+    m.querySelector("[data-esave]").onclick = async () => {
+      const ar = m.querySelector("#eAr").value.trim();
+      const en = m.querySelector("#eEn").value.trim();
+      const slug = linkClean(m.querySelector("#eSlug").value) || linkClean(en) || null;
+      if (!ar) return toast("الاسم بالعربي مطلوب", "err");
+      if (slug && cache.cats.some((x) => x.slug === slug && x.id !== id)) return toast("هذا الرابط مستخدم، غيّره", "err");
+      const { error } = await sb.from("categories").update({ name_ar: ar, name_en: en, slug: slug }).eq("id", id);
+      if (error) return toast("تعذر الحفظ: " + error.message, "err");
+      close(); toast("تم الحفظ"); await loadDb(); viewCategories();
+    };
+    document.body.appendChild(m);
+  }
   async function viewCategories() {
-    await loadDb(); const cj = await loadCJ();
+    await loadDb();
+    const cj = (await loadCJ()) || [];
     const kids = {};
     cache.cats.forEach((c) => { const k = c.parent_id || "root"; (kids[k] = kids[k] || []).push(c); });
     const node = (c) => {
       const ch = kids[c.id] || [];
       const badge = c.hide_products ? '<span class="pill bad">مخفية مع منتجاتها</span>' : c.hidden ? '<span class="pill bad">مخفية</span>' : '<span class="pill ok">ظاهرة</span>';
-      return '<li><div class="node" data-cid="' + esc(c.id) + '">' +
-        '<div class="names"><input class="input" data-cf="name_ar" value="' + esc(c.name_ar) + '" placeholder="الاسم بالعربي" aria-label="الاسم بالعربي"><input class="input" data-cf="name_en" value="' + esc(c.name_en) + '" placeholder="English name" aria-label="English name"></div>' +
-        '<input class="input" data-cf="slug" dir="ltr" value="' + esc(c.slug || "") + '" placeholder="الرابط" aria-label="الرابط" style="max-width:200px">' + badge +
+      const names = '<div class="names"><b>' + esc(c.name_ar) + '</b> <span class="muted" style="font-size:12px">' + esc(c.name_en || "") + '</span>' +
+        (c.slug ? ' <span class="muted" dir="ltr" style="font-size:12px">/' + esc(c.slug) + "</span>" : "") + "</div>";
+      return '<li data-sortrow data-cid="' + esc(c.id) + '"><div class="node" data-cid="' + esc(c.id) + '">' + GRIP + names + badge +
         '<div class="acts">' +
-          '<button class="btn sm" data-mv="up" title="أعلى" aria-label="تحريك لأعلى">↑</button>' +
-          '<button class="btn sm" data-mv="down" title="أسفل" aria-label="تحريك لأسفل">↓</button>' +
+          '<button class="btn sm" data-edit="1" aria-label="تعديل الاسم">' + AD_PEN + "</button>" +
           '<button class="btn sm" data-sub="1">+ فرعية</button>' +
           '<button class="btn sm" data-open="1">المنتجات</button>' +
           '<button class="btn sm" data-hide="cat">إخفاء الفئة</button>' +
           '<button class="btn sm" data-hide="all">إخفاء مع منتجاتها</button>' +
           (c.hidden ? '<button class="btn sm" data-hide="show">إظهار</button>' : "") +
-          '<button class="btn sm danger" data-del="1">حذف</button>' +
+          '<button class="btn sm danger" data-del="1" aria-label="حذف">' + I.trash + "</button>" +
         "</div></div>" +
-        (ch.length ? '<div class="all-note">يظهر خيار "الكل" تلقائياً ويعرض منتجات الفروع</div>' : "") +
         (ch.length ? "<ul>" + ch.map(node).join("") + "</ul>" : "") + "</li>";
     };
-    const roots = (kids.root || []).filter((c) => c.kind !== "section");
+    const fixedRow = (k) => {
+      const f = cache.fixed[k] || FIXED_DEFAULT[k];
+      return '<li data-sortrow data-fixed-key="' + k + '"><div class="node">' + GRIP +
+        '<div class="names"><b>' + esc(f.label || FIXED_DEFAULT[k].label) + '</b> <span class="muted" style="font-size:12px">ثابت لا يمكن تعديله</span></div></div></li>';
+    };
+    // الأقسام: الثابتة وأقسامك في ترتيب واحد
     const sectionRoots = (kids.root || []).filter((c) => c.kind === "section");
-    const panel = (title, desc, kind, list) => '<div class="panel-card"><div class="head" style="margin:0 0 8px"><div class="grow"><h3 style="margin:0">' + title + '</h3><p class="muted" style="margin:4px 0 0;font-size:13px">' + desc + '</p></div><button class="btn primary" data-add="' + kind + '">+ إضافة</button></div>' + (list.length ? '<ul class="tree">' + list.map(node).join("") + "</ul>" : '<div class="empty">ما فيه ' + title + ' بعد</div>') + "</div>";
+    const sectionItems = Object.keys(FIXED_DEFAULT).map((k) => ({ p: fixedPos(k), html: fixedRow(k) }))
+      .concat(sectionRoots.map((c) => ({ p: Number.isFinite(c.position) ? c.position : 0, html: node(c) })))
+      .sort((x, y) => x.p - y.p);
+    const roots = (kids.root || []).filter((c) => c.kind !== "section");
+    const sectionsHTML = '<div class="panel-card"><div class="head" style="margin:0 0 8px"><div class="grow"><h3 style="margin:0">الأقسام</h3></div>' +
+      '<button class="btn primary" data-add="section">+ إضافة</button></div>' +
+      '<ul class="tree sortlist">' + sectionItems.map((x) => x.html).join("") + "</ul></div>";
+    const catsHTML = '<div class="panel-card"><div class="head" style="margin:0 0 8px"><div class="grow"><h3 style="margin:0">الفئات</h3></div>' +
+      '<button class="btn primary" data-add="category">+ إضافة</button></div>' +
+      '<ul class="tree"><li><div class="node"><div class="names"><b>كل المنتجات</b> <span class="muted" style="font-size:12px">ثابت لا يمكن تعديله</span></div></div></li></ul>' +
+      (roots.length ? '<ul class="tree sortlist">' + roots.map(node).join("") + "</ul>" : '<div class="empty">ما فيه فئات بعد</div>') + "</div>";
     const selected = selCat && cache.cats.find((c) => c.id === selCat);
     const catProducts = selected ? cache.pc.filter((r) => r.category_id === selCat).sort((a, b) => a.position - b.position) : [];
     const cjMap = Object.fromEntries(cj.map((p) => [String(p.pid), p]));
     $("view").innerHTML = errBox() +
-      '<div class="head"><div class="grow"><h2>الفئات والأقسام</h2><p>الفئات تظهر في القائمة الجانبية والصفحة الرئيسية وكل الفئات. الأقسام تظهر في القائمة الجانبية فقط.</p></div></div>' +
-      fixedHTML() +
-      panel("الأقسام", "تظهر في القائمة الجانبية فقط", "section", sectionRoots) +
-      panel("الفئات", "تظهر في القائمة الجانبية والصفحة الرئيسية وكل الفئات", "category", roots) +
-      (selected ? '<div class="panel-card"><h3 style="margin:0 0 4px">منتجات: ' + esc(selected.name_ar) + '</h3><p class="muted" style="margin:0 0 8px;font-size:13px">رتّب المنتجات داخل هذه الفئة بالأسهم. المنتجات تُضاف من قسم المنتجات.</p>' +
+      '<div class="head"><div class="grow"><h2>الأقسام والفئات</h2><p>اسحب ⋮⋮ لترتيب العناصر. القلم يعدّل الاسم، والقمامة تحذف.</p></div></div>' +
+      sectionsHTML + catsHTML +
+      (selected ? '<div class="panel-card"><h3 style="margin:0 0 4px">منتجات: ' + esc(selected.name_ar) + '</h3><p class="muted" style="margin:0 0 8px;font-size:13px">رتّب المنتجات داخل هذه الفئة بالأسهم.</p>' +
         (catProducts.length ? '<div class="prod-list">' + catProducts.map((r, i) => {
           const p = cjMap[String(r.product_id)];
           const ov = cache.ov[String(r.product_id)] || {};
@@ -1012,52 +1105,22 @@
           return '<div class="prod-row" data-pid="' + esc(r.product_id) + '"><span class="t">' + esc(label) + '</span><button class="btn sm" data-pmv="up" aria-label="تحريك لأعلى">↑</button><button class="btn sm" data-pmv="down" aria-label="تحريك لأسفل">↓</button></div>';
         }).join("") + "</div>" : '<div class="empty">ما فيه منتجات في هذه الفئة بعد</div>') + "</div>" : "");
 
+    enableDrag($("view"), saveOrder);
     $("view").onclick = async (e) => {
-      const fx = e.target.closest("[data-fixed]");
-      if (fx) return setFixed(fx.dataset.fixed, fx.dataset.fmode);
       const add = e.target.closest("[data-add]");
       if (add) return createCat(null, add.dataset.add);
-      const row = e.target.closest("[data-cid]");
       const pm = e.target.closest("[data-pmv]");
       if (pm && selCat) return moveProduct(pm.closest(".prod-row").dataset.pid, pm.dataset.pmv);
-      if (!row) return;
-      const id = row.dataset.cid;
+      const row = e.target.closest("[data-cid]");
       const t = e.target.closest("button");
-      if (!t) return;
+      if (!row || !t) return;
+      const id = row.dataset.cid;
+      if (t.dataset.edit) return editCat(id);
       if (t.dataset.sub) return createCat(id, null);
       if (t.dataset.open) { selCat = id; return viewCategories(); }
-      if (t.dataset.mv) return moveCat(id, t.dataset.mv);
       if (t.dataset.hide) return setHide(id, t.dataset.hide);
       if (t.dataset.del) return delCat(id);
     };
-    $("view").onchange = (e) => {
-      const inp = e.target.closest("[data-cf]");
-      if (inp) renameCat(inp.closest("[data-cid]").dataset.cid);
-    };
-  }
-  function fixedHTML() {
-    const rows = Object.keys(FIXED_DEFAULT).map((k) => {
-      const f = cache.fixed[k] || FIXED_DEFAULT[k];
-      const badge = f.hidden ? (f.hide_products ? '<span class="pill bad">مخفي مع منتجاته</span>' : '<span class="pill bad">مخفي</span>') : '<span class="pill ok">ظاهر</span>';
-      return '<div class="node" data-fixed-row="' + k + '"><div class="names" style="flex:1 1 220px"><b>' + esc(f.label || FIXED_DEFAULT[k].label) + '</b> <span class="muted" style="font-size:12px">(ثابت، ما يتعدل اسمه)</span></div>' + badge +
-        '<div class="acts">' +
-          (f.hidden ? '<button class="btn sm" data-fixed="' + k + '" data-fmode="show">إظهار</button>' :
-            '<button class="btn sm" data-fixed="' + k + '" data-fmode="cat">إخفاء القسم</button>' +
-            '<button class="btn sm" data-fixed="' + k + '" data-fmode="all">إخفاء مع منتجاته</button>') +
-        "</div></div>";
-    }).join("");
-    return '<div class="panel-card"><h3 style="margin:0 0 4px">الأقسام الثابتة</h3><p class="muted" style="margin:0 0 10px;font-size:13px">هذي الأقسام موجودة دائماً في الموقع. تقدر تخفيها فقط.</p>' + rows + "</div>";
-  }
-  async function setFixed(key, mode) {
-    const cur = Object.assign({}, cache.fixed[key] || FIXED_DEFAULT[key]);
-    if (mode === "all" && !(await ask("إخفاء القسم مع كل منتجاته من الموقع؟", "إخفاء"))) return;
-    if (mode === "cat") { cur.hidden = true; cur.hide_products = false; }
-    else if (mode === "all") { cur.hidden = true; cur.hide_products = true; }
-    else { cur.hidden = false; cur.hide_products = false; }
-    const next = Object.assign({}, cache.fixed, { [key]: cur });
-    const { error } = await sb.from("settings").upsert({ key: "fixed_sections", value: next, updated_at: new Date().toISOString() }, { onConflict: "key" });
-    if (error) return toast("تعذر التحديث: " + error.message, "err");
-    toast("تم التحديث"); await loadDb(); viewCategories();
   }
   function slugify(v) { return String(v || "").trim().toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, ""); }
   // نافذة إضافة فئة أو قسم: الاسم بالعربي والإنجليزي، والرابط يتكون تلقائياً ويقدر يتعدل
@@ -1068,25 +1131,22 @@
     const m = document.createElement("div");
     m.className = "modal";
     m.innerHTML = '<div class="box" role="dialog" aria-modal="true"><h3>' + (parent ? "فئة فرعية داخل " + esc(parent.name_ar) : k === "section" ? "إضافة قسم" : "إضافة فئة") + "</h3>" +
-      '<p class="muted" style="margin:0 0 12px;font-size:13px">' + (k === "section" ? "يظهر في القائمة الجانبية فقط." : "يظهر في القائمة الجانبية والصفحة الرئيسية وكل الفئات.") + "</p>" +
       '<label class="field"><span>الاسم بالعربي</span><input class="input" id="nAr" placeholder="مثلاً: سيارات"></label>' +
       '<label class="field"><span>الاسم بالإنجليزي</span><input class="input" id="nEn" placeholder="مثلاً: Cars"></label>' +
-      '<label class="field"><span>الرابط (يتكون تلقائياً من الاسم الإنجليزي، ويقدر تعدله)</span><input class="input" id="nSlug" dir="ltr"></label>' +
+      '<label class="field"><span>الرابط (اختياري)</span><input class="input" id="nSlug" dir="ltr" placeholder="إذا تركته فاضي ياخذ من الاسم الإنجليزي"></label>' +
       '<div class="acts"><button class="btn ghost" data-close>إلغاء</button><button class="btn primary" data-csave>إضافة</button></div></div>';
     const nAr = m.querySelector("#nAr"), nEn = m.querySelector("#nEn"), nSlug = m.querySelector("#nSlug");
-    let auto = true;
-    nEn.addEventListener("input", () => { if (auto) nSlug.value = base + slugify(nEn.value); });
-    nSlug.addEventListener("input", () => { auto = false; });
     const close = () => m.remove();
     m.addEventListener("click", (e) => { if (e.target === m || e.target.closest("[data-close]")) close(); });
     m.querySelector("[data-csave]").onclick = async () => {
       const ar = nAr.value.trim(), en = nEn.value.trim();
-      const slug = (nSlug.value.trim() || base + slugify(en)).toLowerCase();
+      const slug = linkClean(nSlug.value) || (base + slugify(en)).replace(/-$/, "") || null;
       if (!ar) return toast("الاسم بالعربي مطلوب", "err");
-      if (!/^[a-z0-9-]+$/.test(slug)) return toast("الرابط لازم يكون إنجليزي بدون مسافات", "err");
-      if (cache.cats.some((c) => c.slug === slug)) return toast("هذا الرابط مستخدم، غيّره", "err");
+      if (slug && cache.cats.some((c) => c.slug === slug)) return toast("هذا الرابط مستخدم، غيّره", "err");
       const sibs = cache.cats.filter((c) => (c.parent_id || null) === (parentId || null));
-      const pos = sibs.reduce((mx, c) => Math.max(mx, c.position + 1), 0);
+      const pool = sibs.map((c) => c.position);
+      if (!parentId && k === "section") pool.push(...Object.keys(FIXED_DEFAULT).map(fixedPos));
+      const pos = pool.reduce((mx, v) => Math.max(mx, v + 1), 0);
       const { error } = await sb.from("categories").insert({ parent_id: parentId || null, name_ar: ar, name_en: en, position: pos, kind: k, slug: slug });
       if (error) return toast("تعذر الإضافة: " + error.message, "err");
       close(); toast("تمت الإضافة"); viewCategories();
