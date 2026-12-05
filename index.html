@@ -1403,6 +1403,13 @@
   // الأقسام (القائمة الجانبية) والفئات (الرئيسية وعرض الكل)، كل وحدة بترتيبها
   function sideSections() { return catRoot.kids.filter(n => n.inSec === true).sort((a, b) => (a.sectionPos || 0) - (b.sectionPos || 0)); }
   function shopCategories() { return catRoot.kids.filter(n => n.inCat === true).sort((a, b) => (a.position || 0) - (b.position || 0)); }
+  // بلاطات الفئات في الرئيسية وعرض الكل: كل المنتجات بموضعه في الفئات (cat_position) بين الفئات
+  function shopTilesHTML() {
+    const ap = dbFixed && dbFixed.all_products;
+    const items = shopCategories().map(n => ({ p: n.position || 0, html: tileHTML(n.key, n.id, catLabel(n.id), false) }));
+    if (!(ap && ap.hidden)) items.push({ p: Number.isFinite(ap && ap.cat_position) ? ap.cat_position : -1, html: tileHTML(ALL, "tag", t("allProductsLbl"), false) });
+    return items.sort((a, b) => a.p - b.p).map(x => x.html).join("");
+  }
   function allProductsVisible() { const ap = dbFixed && dbFixed.all_products; return !(ap && ap.hidden); }
   function nodeByKey(key) {
     let list = catRoot.kids, n = null;
@@ -1591,11 +1598,10 @@
     const tops = shopCategories();
     const sale = saleList();
     const saleTile = sale.length ? tileHTML(SALE, "tag", t("saleTitle"), false) : "";
-    const allTile = allProductsVisible() ? tileHTML(ALL, "tag", t("allProductsLbl"), false) : "";
     if (catsGrid) {
       // عرض الكل للأقسام: شبكة من عمودين
       return `<div class="sec-h"><h3>${t("catsHead")}</h3><button class="linkbtn" data-cats="back">${t("back")}</button></div>` +
-        `<div class="cat-grid2">${allTile}${saleTile}${tops.map(n => tileHTML(n.key, n.id, catLabel(n.id), false)).join("")}</div>`;
+        `<div class="cat-grid2">${saleTile}${shopTilesHTML()}</div>`;
     }
     return homeHTML();
   }
@@ -1608,8 +1614,7 @@
   function homeHTML() {
     const n = (adGroups || AD_DEFAULT_GROUPS).length;
     const tops = shopCategories();
-    const homeTiles = (allProductsVisible() ? tileHTML(ALL, "tag", t("allProductsLbl"), false) : "") +
-      tops.map(x => tileHTML(x.key, x.id, catLabel(x.id), false)).join("");
+    const homeTiles = shopTilesHTML();
     let html = adHTML();
     html += `<div class="sec-h"><h3>${t("catsHead")}</h3><button class="linkbtn" data-cats="all">${t("seeAll")}</button></div>`;
     html += homeTiles
@@ -1853,7 +1858,7 @@
   function catLinksHTML() {
     const sh = view === "shop";
     const FIXED_KEYS = ["home", "all_categories", "divider", "contact"];
-    const fixedPos = (k) => { const f = dbFixed && dbFixed[k]; return f && Number.isFinite(f.position) ? f.position : FIXED_KEYS.indexOf(k); };
+    const fixedPos = (k) => { const f = dbFixed && dbFixed[k]; return f && Number.isFinite(f.position) ? f.position : (FIXED_KEYS.indexOf(k) >= 0 ? FIXED_KEYS.indexOf(k) : 4); };
     const fixedBtn = (k) => {
       if (k === "divider") return `<div class="ct-sep"></div>`;
       if (k === "home") return `<button class="ct-name ${sh && !filt.cat && !catsGrid ? "on" : ""}" data-home="1">${catIcon("home")}<span>${t("homeLbl")}</span></button>`;
@@ -1864,10 +1869,10 @@
     const items = FIXED_KEYS.map((k) => ({ p: fixedPos(k), html: fixedBtn(k) }))
       .concat(secs.map((n) => ({ p: Number.isFinite(n.sectionPos) ? n.sectionPos : 0, html: catTreeHTML([n], 0) })))
       .sort((x, y) => x.p - y.p);
+    // كل المنتجات يظهر مرة وحدة في القائمة الجانبية، بموضعه في الأقسام
     const ap = dbFixed && dbFixed.all_products;
-    const allBtn = ap && ap.hidden ? "" :
-      `<button class="ct-name ${sh && filt.cat === ALL ? "on" : ""}" data-cat="${ALL}">${catIcon("tag")}<span>${t("allProductsLbl")}</span></button>`;
-    return items.map((x) => x.html).join("") + allBtn;
+    if (!(ap && ap.hidden)) items.push({ p: fixedPos("all_products"), html: `<button class="ct-name ${sh && filt.cat === ALL ? "on" : ""}" data-cat="${ALL}">${catIcon("tag")}<span>${t("allProductsLbl")}</span></button>` });
+    return items.sort((x, y) => x.p - y.p).map((x) => x.html).join("");
   }
   function fillFilters() {
     const s = document.getElementById("sortSel");
