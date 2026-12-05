@@ -790,6 +790,7 @@
     divider: { label: "خط فاصل", hidden: false, hide_products: false },
     contact: { label: "تواصل معنا", hidden: false, hide_products: false },
     all_products: { label: "كل المنتجات", hidden: false, hide_products: false },
+    sale: { label: "العروض", hidden: false, hide_products: false },
   };
   cache.errs = [];
   async function loadDb() {
@@ -1038,6 +1039,8 @@
   }
   async function publishCatalog() {
     await loadDb();
+    // ما ننشر إذا ما انحملت كل البيانات، عشان ما نكتب نسخة فاضية للموقع
+    if (cache.errs && cache.errs.length) return toast("ما انحملت كل البيانات، حدّث الصفحة وحاول مرة ثانية", "err");
     if (!pendingInfo().count) return toast("لا يوجد أي تعديلات لم يتم نشرها");
     const fixed = {};
     Object.keys(FIXED_DEFAULT).forEach((k) => { const f = cache.fixed[k] || {}; fixed[k] = { hidden: !!f.hidden, hide_products: !!f.hide_products, position: f.position, cat_position: f.cat_position }; });
@@ -1172,7 +1175,7 @@
     };
     const fixedRow = (k) => {
       const m = mark(pending.fixed.has(k));
-      if (k === "divider") return '<li data-fixed-key="divider" class="divrow"><div class="node"><div class="names"><b>خط فاصل</b> <span class="muted" style="font-size:12px">ثابت، والعناصر فوقه تظهر فوق الخط وتحته تظهر تحته</span></div>' + m + "</div></li>";
+      if (k === "divider") return '<li data-fixed-key="divider" class="divrow"><div class="node" style="display:flex;align-items:center;gap:10px"><div style="flex:1;height:1px;background:var(--line);margin:10px 6px"></div>' + m + "</div></li>";
       const f = cache.fixed[k] || FIXED_DEFAULT[k];
       return '<li data-sortrow data-fixed-key="' + k + '"><div class="node">' + GRIP +
         '<div class="names"><b>' + esc(f.label || FIXED_DEFAULT[k].label) + '</b> <span class="muted" style="font-size:12px">ثابت لا يمكن تعديله</span></div>' + m + "</div></li>";
