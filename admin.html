@@ -1043,7 +1043,17 @@
     if (cache.errs && cache.errs.length) return toast("ما انحملت كل البيانات، حدّث الصفحة وحاول مرة ثانية", "err");
     if (!pendingInfo().count) return toast("لا يوجد أي تعديلات لم يتم نشرها");
     const fixed = {};
-    Object.keys(FIXED_DEFAULT).forEach((k) => { const f = cache.fixed[k] || {}; fixed[k] = { hidden: !!f.hidden, hide_products: !!f.hide_products, position: f.position, cat_position: f.cat_position }; });
+    // نحفظ الاسم والموضع صراحة، لأن الموقع يعرض الاسم من النسخة المنشورة (وإلا يرجع للاسم الافتراضي مثل "الخصومات")
+    Object.keys(FIXED_DEFAULT).forEach((k, idx) => {
+      const f = cache.fixed[k] || {};
+      fixed[k] = {
+        label: f.label || FIXED_DEFAULT[k].label,
+        hidden: !!f.hidden,
+        hide_products: !!f.hide_products,
+        position: Number.isFinite(f.position) ? f.position : idx,
+        cat_position: f.cat_position
+      };
+    });
     const value = {
       categories: cache.cats,
       pc: cache.pc.map((r) => ({ product_id: String(r.product_id), category_id: String(r.category_id), position: r.position })),
