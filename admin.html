@@ -1133,7 +1133,7 @@
   const secPos = (c) => (Number.isFinite(c.section_position) ? c.section_position : (c.position || 0));
   // قبل تشغيل سكربت الترحيل الأعمدة الجديدة ما فيها، فنستخدم النوع القديم كبديل
   const inSecs = (c) => (c.in_sections === undefined || c.in_sections === null ? true : c.in_sections === true);
-  const inCats = (c) => (c.in_categories === undefined || c.in_categories === null ? c.kind !== "section" : inCats(c));
+  const inCats = (c) => (c.in_categories === undefined || c.in_categories === null ? c.kind !== "section" : c.in_categories === true);
   // أي قسم جديد ينضاف فوق الخط الفاصل، آخر عنصر فوقه
   function newSectionPos() {
     const div = fixedPos("divider");
