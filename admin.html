@@ -979,7 +979,7 @@
       const badge = c.hide_products ? '<span class="pill bad">مخفية مع منتجاتها</span>' : c.hidden ? '<span class="pill bad">مخفية</span>' : '<span class="pill ok">ظاهرة</span>';
       return '<li><div class="node" data-cid="' + esc(c.id) + '">' +
         '<div class="names"><input class="input" data-cf="name_ar" value="' + esc(c.name_ar) + '" placeholder="الاسم بالعربي" aria-label="الاسم بالعربي"><input class="input" data-cf="name_en" value="' + esc(c.name_en) + '" placeholder="English name" aria-label="English name"></div>' +
-        badge +
+        '<input class="input" data-cf="slug" dir="ltr" value="' + esc(c.slug || "") + '" placeholder="الرابط" aria-label="الرابط" style="max-width:200px">' + badge +
         '<div class="acts">' +
           '<button class="btn sm" data-mv="up" title="أعلى" aria-label="تحريك لأعلى">↑</button>' +
           '<button class="btn sm" data-mv="down" title="أسفل" aria-label="تحريك لأسفل">↓</button>' +
@@ -993,14 +993,17 @@
         (ch.length ? '<div class="all-note">يظهر خيار "الكل" تلقائياً ويعرض منتجات الفروع</div>' : "") +
         (ch.length ? "<ul>" + ch.map(node).join("") + "</ul>" : "") + "</li>";
     };
-    const roots = kids.root || [];
+    const roots = (kids.root || []).filter((c) => c.kind !== "section");
+    const sectionRoots = (kids.root || []).filter((c) => c.kind === "section");
+    const panel = (title, desc, kind, list) => '<div class="panel-card"><div class="head" style="margin:0 0 8px"><div class="grow"><h3 style="margin:0">' + title + '</h3><p class="muted" style="margin:4px 0 0;font-size:13px">' + desc + '</p></div><button class="btn primary" data-add="' + kind + '">+ إضافة</button></div>' + (list.length ? '<ul class="tree">' + list.map(node).join("") + "</ul>" : '<div class="empty">ما فيه ' + title + ' بعد</div>') + "</div>";
     const selected = selCat && cache.cats.find((c) => c.id === selCat);
     const catProducts = selected ? cache.pc.filter((r) => r.category_id === selCat).sort((a, b) => a.position - b.position) : [];
     const cjMap = Object.fromEntries(cj.map((p) => [String(p.pid), p]));
     $("view").innerHTML = errBox() +
-      '<div class="head"><div class="grow"><h2>الفئات</h2><p>الفئات الرئيسية تظهر في الصفحة الرئيسية وفي القائمة الجانبية بنفس الترتيب هنا.</p></div>' +
-      '<button class="btn primary" id="addRoot">+ فئة رئيسية</button></div>' +
-      fixedHTML() + '<div class="panel-card">' + (roots.length ? '<ul class="tree">' + roots.map(node).join("") + "</ul>" : '<div class="empty">ما فيه فئات بعد. أضف أول فئة رئيسية.</div>') + "</div>" +
+      '<div class="head"><div class="grow"><h2>الفئات والأقسام</h2><p>الفئات تظهر في القائمة الجانبية والصفحة الرئيسية وكل الفئات. الأقسام تظهر في القائمة الجانبية فقط.</p></div></div>' +
+      fixedHTML() +
+      panel("الأقسام", "تظهر في القائمة الجانبية فقط", "section", sectionRoots) +
+      panel("الفئات", "تظهر في القائمة الجانبية والصفحة الرئيسية وكل الفئات", "category", roots) +
       (selected ? '<div class="panel-card"><h3 style="margin:0 0 4px">منتجات: ' + esc(selected.name_ar) + '</h3><p class="muted" style="margin:0 0 8px;font-size:13px">رتّب المنتجات داخل هذه الفئة بالأسهم. المنتجات تُضاف من قسم المنتجات.</p>' +
         (catProducts.length ? '<div class="prod-list">' + catProducts.map((r, i) => {
           const p = cjMap[String(r.product_id)];
@@ -1012,8 +1015,8 @@
     $("view").onclick = async (e) => {
       const fx = e.target.closest("[data-fixed]");
       if (fx) return setFixed(fx.dataset.fixed, fx.dataset.fmode);
-      const add = e.target.closest("#addRoot");
-      if (add) return createCat(null);
+      const add = e.target.closest("[data-add]");
+      if (add) return createCat(null, add.dataset.add);
       const row = e.target.closest("[data-cid]");
       const pm = e.target.closest("[data-pmv]");
       if (pm && selCat) return moveProduct(pm.closest(".prod-row").dataset.pid, pm.dataset.pmv);
@@ -1021,7 +1024,7 @@
       const id = row.dataset.cid;
       const t = e.target.closest("button");
       if (!t) return;
-      if (t.dataset.sub) return createCat(id);
+      if (t.dataset.sub) return createCat(id, null);
       if (t.dataset.open) { selCat = id; return viewCategories(); }
       if (t.dataset.mv) return moveCat(id, t.dataset.mv);
       if (t.dataset.hide) return setHide(id, t.dataset.hide);
@@ -1056,20 +1059,49 @@
     if (error) return toast("تعذر التحديث: " + error.message, "err");
     toast("تم التحديث"); await loadDb(); viewCategories();
   }
-  async function createCat(parentId) {
-    const sibs = cache.cats.filter((c) => (c.parent_id || null) === (parentId || null));
-    const pos = sibs.reduce((m, c) => Math.max(m, c.position + 1), 0);
-    const { error } = await sb.from("categories").insert({ parent_id: parentId, name_ar: "فئة جديدة", name_en: "New category", position: pos });
-    if (error) return toast("تعذر الإضافة: " + error.message, "err");
-    toast("تمت إضافة الفئة، عدّل اسمها");
-    viewCategories();
+  function slugify(v) { return String(v || "").trim().toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, ""); }
+  // نافذة إضافة فئة أو قسم: الاسم بالعربي والإنجليزي، والرابط يتكون تلقائياً ويقدر يتعدل
+  function createCat(parentId, kind) {
+    const parent = parentId ? cache.cats.find((c) => c.id === parentId) : null;
+    const k = parent ? (parent.kind || "category") : (kind || "category");
+    const base = parent ? (parent.slug || parent.id) + "-" : "";
+    const m = document.createElement("div");
+    m.className = "modal";
+    m.innerHTML = '<div class="box" role="dialog" aria-modal="true"><h3>' + (parent ? "فئة فرعية داخل " + esc(parent.name_ar) : k === "section" ? "إضافة قسم" : "إضافة فئة") + "</h3>" +
+      '<p class="muted" style="margin:0 0 12px;font-size:13px">' + (k === "section" ? "يظهر في القائمة الجانبية فقط." : "يظهر في القائمة الجانبية والصفحة الرئيسية وكل الفئات.") + "</p>" +
+      '<label class="field"><span>الاسم بالعربي</span><input class="input" id="nAr" placeholder="مثلاً: سيارات"></label>' +
+      '<label class="field"><span>الاسم بالإنجليزي</span><input class="input" id="nEn" placeholder="مثلاً: Cars"></label>' +
+      '<label class="field"><span>الرابط (يتكون تلقائياً من الاسم الإنجليزي، ويقدر تعدله)</span><input class="input" id="nSlug" dir="ltr"></label>' +
+      '<div class="acts"><button class="btn ghost" data-close>إلغاء</button><button class="btn primary" data-csave>إضافة</button></div></div>';
+    const nAr = m.querySelector("#nAr"), nEn = m.querySelector("#nEn"), nSlug = m.querySelector("#nSlug");
+    let auto = true;
+    nEn.addEventListener("input", () => { if (auto) nSlug.value = base + slugify(nEn.value); });
+    nSlug.addEventListener("input", () => { auto = false; });
+    const close = () => m.remove();
+    m.addEventListener("click", (e) => { if (e.target === m || e.target.closest("[data-close]")) close(); });
+    m.querySelector("[data-csave]").onclick = async () => {
+      const ar = nAr.value.trim(), en = nEn.value.trim();
+      const slug = (nSlug.value.trim() || base + slugify(en)).toLowerCase();
+      if (!ar) return toast("الاسم بالعربي مطلوب", "err");
+      if (!/^[a-z0-9-]+$/.test(slug)) return toast("الرابط لازم يكون إنجليزي بدون مسافات", "err");
+      if (cache.cats.some((c) => c.slug === slug)) return toast("هذا الرابط مستخدم، غيّره", "err");
+      const sibs = cache.cats.filter((c) => (c.parent_id || null) === (parentId || null));
+      const pos = sibs.reduce((mx, c) => Math.max(mx, c.position + 1), 0);
+      const { error } = await sb.from("categories").insert({ parent_id: parentId || null, name_ar: ar, name_en: en, position: pos, kind: k, slug: slug });
+      if (error) return toast("تعذر الإضافة: " + error.message, "err");
+      close(); toast("تمت الإضافة"); viewCategories();
+    };
+    document.body.appendChild(m);
+    nAr.focus();
   }
   async function renameCat(id) {
     const row = document.querySelector('[data-cid="' + id + '"]');
     const ar = row.querySelector('[data-cf="name_ar"]').value.trim();
     const en = row.querySelector('[data-cf="name_en"]').value.trim();
     if (!ar) return toast("اسم الفئة بالعربي مطلوب", "err");
-    const { error } = await sb.from("categories").update({ name_ar: ar, name_en: en }).eq("id", id);
+    const slug = slugify(row.querySelector('[data-cf="slug"]').value) || null;
+    if (slug && cache.cats.some((c) => c.slug === slug && c.id !== id)) return toast("هذا الرابط مستخدم، غيّره", "err");
+    const { error } = await sb.from("categories").update({ name_ar: ar, name_en: en, slug: slug }).eq("id", id);
     if (error) return toast("تعذر الحفظ: " + error.message, "err");
     await loadDb(); toast("تم حفظ الاسم");
   }
