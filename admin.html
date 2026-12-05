@@ -797,11 +797,17 @@
     cache.errs = [];
     // كل جدول يتحمّل لحاله: إذا جدول ناقص (مثلاً قبل تشغيل SQL) ما يوقف الباقي
     const safe = async (q, name) => {
-      try {
-        const r = await withTimeout(q, 15000);
-        if (r.error) { cache.errs.push(name + ": " + r.error.message); return []; }
-        return r.data || [];
-      } catch (e) { cache.errs.push(name + ": " + e.message); return []; }
+      // إذا انتهت المهلة نعيد المحاولة مرة وحدة، لأن أول طلب بعد فترة هدوء ممكن يتأخر
+      for (let i = 0; i < 2; i++) {
+        try {
+          const r = await withTimeout(q, 15000);
+          if (r.error) { cache.errs.push(name + ": " + r.error.message); return []; }
+          return r.data || [];
+        } catch (e) {
+          if (i === 1) { cache.errs.push(name + ": " + e.message); return []; }
+        }
+      }
+      return [];
     };
     const [ov, pr, pc, cats, set] = await Promise.all([
       safe(sb.from("product_overrides").select("*"), "product_overrides"),
@@ -822,7 +828,9 @@
   function errBox() {
     if (!cache.errs || !cache.errs.length) return "";
     return '<div class="panel-card" style="border-color:#5a2a2a"><b style="color:var(--err)">بعض البيانات ما انحملت</b>' +
-      '<p class="muted" style="margin:6px 0 0;font-size:13px">غالباً لازم تشغّل ملف <b>supabase/admin_v2.sql</b> في Supabase SQL Editor.</p>' +
+      (cache.errs.every((e) => /timeout/i.test(e))
+        ? '<p class="muted" style="margin:6px 0 0;font-size:13px">الاتصال بقاعدة البيانات بطيء أو متوقف. حدّث الصفحة بعد دقيقة، ولا تنشر وأنت تشوف هذا الخطأ.</p>'
+        : '<p class="muted" style="margin:6px 0 0;font-size:13px">تحقق من ملفات SQL في المشروع، وتأكد إن كل ملف اشتغل بنجاح في Supabase SQL Editor.</p>') +
       '<p class="muted" style="margin:6px 0 0;font-size:12px;overflow-wrap:anywhere">' + esc(cache.errs.join(" | ")) + "</p></div>";
   }
   const costOf = (v) => (v.cost != null ? v.cost : v.price);
@@ -1151,7 +1159,8 @@
   async function viewCategories() {
     await loadDb();
     const cj = (await loadCJ().catch(() => [])) || [];
-    const pending = pendingInfo();
+    // إذا ما انحمل شي كامل ما نعرض "غير منشور" على كل شي، لأن الحالة نفسها ما انعرفت
+    const pending = cache.errs && cache.errs.length ? { ids: new Set(), fixed: new Set(), pc: false, count: 0 } : pendingInfo();
     const mark = (on) => (on ? ' <span class="pill bad">غير منشور</span>' : "");
     const kids = {};
     cache.cats.forEach((c) => { const k = c.parent_id || "root"; (kids[k] = kids[k] || []).push(c); });
