@@ -787,7 +787,7 @@
   const FIXED_DEFAULT = {
     home: { label: "الرئيسية", hidden: false, hide_products: false },
     all_categories: { label: "كل الفئات", hidden: false, hide_products: false },
-    all_products: { label: "كل المنتجات", hidden: false, hide_products: false },
+    divider: { label: "خط فاصل", hidden: false, hide_products: false },
     contact: { label: "تواصل معنا", hidden: false, hide_products: false },
   };
   cache.errs = [];
@@ -974,7 +974,7 @@
   let selCat = null;
   // ===== الفئات والأقسام: ترتيب بالسحب (ست نقاط)، تعديل الاسم بالقلم، حذف بالقمامة =====
   const GRIP = '<span class="grip" data-drag title="اسحب لترتيب التصنيف" aria-label="اسحب لترتيب التصنيف"><svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><circle cx="9" cy="6" r="1.8"/><circle cx="15" cy="6" r="1.8"/><circle cx="9" cy="12" r="1.8"/><circle cx="15" cy="12" r="1.8"/><circle cx="9" cy="18" r="1.8"/><circle cx="15" cy="18" r="1.8"/></svg></span>';
-  const AD_PEN = adSvg('<path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/>');
+  const AD_PEN = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>';
   function fixedPos(k) {
     const f = cache.fixed[k];
     return f && Number.isFinite(f.position) ? f.position : Object.keys(FIXED_DEFAULT).indexOf(k);
@@ -1006,7 +1006,7 @@
   }
   // يحفظ ترتيب القائمة: الأقسام الثابتة في الإعدادات، والباقي في جدول الفئات
   async function saveOrder(list) {
-    const rows = [...list.querySelectorAll(":scope > [data-sortrow]")];
+    const rows = [...list.children].filter((el) => el.tagName === "LI");
     const fixed = Object.assign({}, cache.fixed);
     let fixedChanged = false;
     const jobs = [];
@@ -1025,6 +1025,17 @@
     if (bad) return toast("تعذر حفظ الترتيب: " + bad.error.message, "err");
     toast("تم حفظ الترتيب");
     await loadDb(); viewCategories();
+  }
+  async function setFixed(key, mode) {
+    const cur = Object.assign({}, FIXED_DEFAULT[key] || {}, cache.fixed[key] || {});
+    if (mode === "all" && !(await ask("إخفاء كل المنتجات من الموقع؟", "إخفاء"))) return;
+    if (mode === "cat") { cur.hidden = true; cur.hide_products = false; }
+    else if (mode === "all") { cur.hidden = true; cur.hide_products = true; }
+    else { cur.hidden = false; cur.hide_products = false; }
+    const next = Object.assign({}, cache.fixed, { [key]: cur });
+    const { error } = await sb.from("settings").upsert({ key: "fixed_sections", value: next, updated_at: new Date().toISOString() }, { onConflict: "key" });
+    if (error) return toast("تعذر التحديث: " + error.message, "err");
+    toast("تم التحديث"); await loadDb(); viewCategories();
   }
   // نافذة تعديل الاسم والرابط (الرابط اختياري، وإذا تركته فاضي يتكون من الاسم الإنجليزي)
   function editCat(id) {
@@ -1074,6 +1085,7 @@
         (ch.length ? "<ul>" + ch.map(node).join("") + "</ul>" : "") + "</li>";
     };
     const fixedRow = (k) => {
+      if (k === "divider") return '<li data-fixed-key="divider" class="divrow"><div class="node"><div class="names"><b>خط فاصل</b> <span class="muted" style="font-size:12px">ثابت، والعناصر فوقه تظهر فوق الخط وتحته تظهر تحته</span></div></div></li>';
       const f = cache.fixed[k] || FIXED_DEFAULT[k];
       return '<li data-sortrow data-fixed-key="' + k + '"><div class="node">' + GRIP +
         '<div class="names"><b>' + esc(f.label || FIXED_DEFAULT[k].label) + '</b> <span class="muted" style="font-size:12px">ثابت لا يمكن تعديله</span></div></div></li>';
@@ -1087,9 +1099,15 @@
     const sectionsHTML = '<div class="panel-card"><div class="head" style="margin:0 0 8px"><div class="grow"><h3 style="margin:0">الأقسام</h3></div>' +
       '<button class="btn primary" data-add="section">+ إضافة</button></div>' +
       '<ul class="tree sortlist">' + sectionItems.map((x) => x.html).join("") + "</ul></div>";
+    const ap = cache.fixed.all_products || { hidden: false, hide_products: false };
+    const apBadge = ap.hidden ? (ap.hide_products ? '<span class="pill bad">مخفي مع منتجاته</span>' : '<span class="pill bad">مخفي</span>') : '<span class="pill ok">ظاهر</span>';
+    const apBtns = ap.hidden
+      ? '<button class="btn sm" data-fixed="all_products" data-fmode="show">إظهار</button>'
+      : '<button class="btn sm" data-fixed="all_products" data-fmode="cat">إخفاء القسم</button><button class="btn sm" data-fixed="all_products" data-fmode="all">إخفاء مع منتجاته</button>';
+    const allRow = '<ul class="tree"><li><div class="node"><div class="names"><b>كل المنتجات</b> <span class="muted" style="font-size:12px">ثابت لا يمكن تعديله</span></div>' + apBadge + '<div class="acts">' + apBtns + "</div></div></li></ul>";
     const catsHTML = '<div class="panel-card"><div class="head" style="margin:0 0 8px"><div class="grow"><h3 style="margin:0">الفئات</h3></div>' +
       '<button class="btn primary" data-add="category">+ إضافة</button></div>' +
-      '<ul class="tree"><li><div class="node"><div class="names"><b>كل المنتجات</b> <span class="muted" style="font-size:12px">ثابت لا يمكن تعديله</span></div></div></li></ul>' +
+      allRow +
       (roots.length ? '<ul class="tree sortlist">' + roots.map(node).join("") + "</ul>" : '<div class="empty">ما فيه فئات بعد</div>') + "</div>";
     const selected = selCat && cache.cats.find((c) => c.id === selCat);
     const catProducts = selected ? cache.pc.filter((r) => r.category_id === selCat).sort((a, b) => a.position - b.position) : [];
@@ -1107,6 +1125,8 @@
 
     enableDrag($("view"), saveOrder);
     $("view").onclick = async (e) => {
+      const fx = e.target.closest("[data-fixed]");
+      if (fx) return setFixed(fx.dataset.fixed, fx.dataset.fmode);
       const add = e.target.closest("[data-add]");
       if (add) return createCat(null, add.dataset.add);
       const pm = e.target.closest("[data-pmv]");
@@ -1192,7 +1212,7 @@
   }
   async function delCat(id) {
     const cat = cache.cats.find((c) => c.id === id);
-    if (!(await ask('حذف الفئة "' + (cat.name_ar || "") + '" وفروعها؟ المنتجات ما تنحذف، بس تنفصل عن هذي الفئة.', "حذف"))) return;
+    if (!(await ask("هل أنت متأكد أن تريد حذف هذه الفئة أو هذا القسم؟", "نعم"))) return;
     const { error } = await sb.from("categories").delete().eq("id", id);
     if (error) return toast("تعذر الحذف: " + error.message, "err");
     if (selCat === id) selCat = null;

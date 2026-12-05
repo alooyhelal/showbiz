@@ -1818,14 +1818,15 @@
     }).join("");
   }
   // القائمة الجانبية: الأقسام (الثابتة وأقسامك) بالترتيب اللي في لوحة التحكم، ثم الفئات (كل المنتجات أول شي فيها)
+  // القائمة الجانبية: الأقسام بالترتيب اللي في لوحة التحكم (والخط الفاصل يفصل فوق وتحت)، ثم الفئات وكل المنتجات أول شي فيها
   function catLinksHTML() {
     const sh = view === "shop";
-    const FIXED_KEYS = ["home", "all_categories", "all_products", "contact"];
+    const FIXED_KEYS = ["home", "all_categories", "divider", "contact"];
     const fixedPos = (k) => { const f = dbFixed && dbFixed[k]; return f && Number.isFinite(f.position) ? f.position : FIXED_KEYS.indexOf(k); };
     const fixedBtn = (k) => {
+      if (k === "divider") return `<div class="ct-sep"></div>`;
       if (k === "home") return `<button class="ct-name ${sh && !filt.cat && !catsGrid ? "on" : ""}" data-home="1">${catIcon("home")}<span>${t("homeLbl")}</span></button>`;
       if (k === "all_categories") return `<button class="ct-name ${sh && catsGrid ? "on" : ""}" data-cats="all">${catIcon("tag")}<span>${t("allCats")}</span></button>`;
-      if (k === "all_products") return `<button class="ct-name ${sh && filt.cat === ALL ? "on" : ""}" data-cat="${ALL}">${catIcon("tag")}<span>${t("allProductsLbl")}</span></button>`;
       return `<a class="ct-name ct-contact" href="contact.html">${catIcon("tag")}<span>${t("contactLbl")}</span></a>`;
     };
     const secs = catRoot.kids.filter((n) => n.kind === "section");
@@ -1833,9 +1834,10 @@
     const items = FIXED_KEYS.map((k) => ({ p: fixedPos(k), html: fixedBtn(k) }))
       .concat(secs.map((n) => ({ p: Number.isFinite(n.position) ? n.position : 0, html: catTreeHTML([n], 0) })))
       .sort((x, y) => x.p - y.p);
-    return items.map((x) => x.html).join("") +
-      `<div class="ct-sep"></div>` +
-      catTreeHTML(cats, 0);
+    const ap = dbFixed && dbFixed.all_products;
+    const allBtn = ap && ap.hidden ? "" :
+      `<button class="ct-name ${sh && filt.cat === ALL ? "on" : ""}" data-cat="${ALL}">${catIcon("tag")}<span>${t("allProductsLbl")}</span></button>`;
+    return items.map((x) => x.html).join("") + allBtn + catTreeHTML(cats, 0);
   }
   function fillFilters() {
     const s = document.getElementById("sortSel");
