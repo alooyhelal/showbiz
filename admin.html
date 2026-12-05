@@ -789,6 +789,7 @@
     all_categories: { label: "كل الفئات", hidden: false, hide_products: false },
     divider: { label: "خط فاصل", hidden: false, hide_products: false },
     contact: { label: "تواصل معنا", hidden: false, hide_products: false },
+    all_products: { label: "كل المنتجات", hidden: false, hide_products: false },
   };
   cache.errs = [];
   async function loadDb() {
@@ -1008,7 +1009,7 @@
   }
   // ===== الحفظ والنشر: كل تعديل يتحفظ كمسودة، والموقع يقرأ النسخة المنشورة فقط =====
   const PUB_FIELDS = ["parent_id", "name_ar", "name_en", "slug", "position", "section_position", "hidden", "hide_products", "in_sections", "in_categories"];
-  const PUB_FIXED = ["hidden", "hide_products", "position"];
+  const PUB_FIXED = ["hidden", "hide_products", "position", "cat_position"];
   const pcKey = (rows) => JSON.stringify(rows.map((r) => [String(r.product_id), String(r.category_id), Number(r.position) || 0]).sort());
   function pendingInfo() {
     const pub = cache.published;
@@ -1039,7 +1040,7 @@
     await loadDb();
     if (!pendingInfo().count) return toast("لا يوجد أي تعديلات لم يتم نشرها");
     const fixed = {};
-    Object.keys(FIXED_DEFAULT).forEach((k) => { const f = cache.fixed[k] || {}; fixed[k] = { hidden: !!f.hidden, hide_products: !!f.hide_products, position: f.position }; });
+    Object.keys(FIXED_DEFAULT).forEach((k) => { const f = cache.fixed[k] || {}; fixed[k] = { hidden: !!f.hidden, hide_products: !!f.hide_products, position: f.position, cat_position: f.cat_position }; });
     const value = {
       categories: cache.cats,
       pc: cache.pc.map((r) => ({ product_id: String(r.product_id), category_id: String(r.category_id), position: r.position })),
@@ -1061,7 +1062,8 @@
     rows.forEach((r, i) => {
       if (r.dataset.fixedKey) {
         const k = r.dataset.fixedKey;
-        fixed[k] = Object.assign({}, FIXED_DEFAULT[k], fixed[k] || {}, { position: i });
+        // كل عنصر ثابت له موضعين: موضع في الأقسام (position)، وموضع في الفئات (cat_position)
+        fixed[k] = Object.assign({}, FIXED_DEFAULT[k], fixed[k] || {}, field === "position" ? { cat_position: i } : { position: i });
         fixedChanged = true;
       } else if (r.dataset.cid) {
         const upd = {}; upd[field] = i;
@@ -1186,13 +1188,17 @@
     const apBtns = ap.hidden
       ? '<button class="btn sm" data-fixed="all_products" data-fmode="show">إظهار</button>'
       : '<button class="btn sm" data-fixed="all_products" data-fmode="cat">إخفاء القسم</button><button class="btn sm" data-fixed="all_products" data-fmode="all">إخفاء مع منتجاته</button>';
-    const allRow = '<ul class="tree"><li><div class="node"><div class="names"><b>كل المنتجات</b> <span class="muted" style="font-size:12px">ثابت لا يمكن تعديله</span></div>' + apBadge + mark(pending.fixed.has("all_products")) + '<div class="acts">' + apBtns + "</div></div></li></ul>";
+    // كل المنتجات يظهر في الفئات بترتيبه الخاص (cat_position)، وفي الأقسام ضمن fixedRow
+    const allLi = '<li data-sortrow data-fixed-key="all_products"><div class="node">' + GRIP + '<div class="names"><b>كل المنتجات</b> <span class="muted" style="font-size:12px">ثابت لا يمكن تعديله</span></div>' + apBadge + mark(pending.fixed.has("all_products")) + '<div class="acts">' + apBtns + "</div></div></li>";
+    const catItems = catRoots.map((c) => ({ p: c.position || 0, html: node(c, "categories") }))
+      .concat([{ p: Number.isFinite(ap.cat_position) ? ap.cat_position : -1, html: allLi }])
+      .sort((x, y) => x.p - y.p);
     const sectionsHTML = '<div class="panel-card"><div class="head" style="margin:0 0 8px"><div class="grow"><h3 style="margin:0">الأقسام</h3></div>' +
       '<button class="btn primary" data-add="section">+ إضافة</button></div>' +
       '<ul class="tree sortlist" data-field="section_position">' + sectionItems.map((x) => x.html).join("") + "</ul></div>";
     const catsHTML = '<div class="panel-card"><div class="head" style="margin:0 0 8px"><div class="grow"><h3 style="margin:0">الفئات</h3></div>' +
-      '<button class="btn primary" data-add="category">+ إضافة</button></div>' + allRow +
-      (catRoots.length ? '<ul class="tree sortlist" data-field="position">' + catRoots.map((c) => node(c, "categories")).join("") + "</ul>" : '<div class="empty">ما فيه فئات بعد</div>') + "</div>";
+      '<button class="btn primary" data-add="category">+ إضافة</button></div>' +
+      '<ul class="tree sortlist" data-field="position">' + catItems.map((x) => x.html).join("") + "</ul></div>";
     const publishBar = '<div class="panel-card" style="display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap"><span class="muted" style="font-size:13px">' +
       (pending.count ? "فيه " + pending.count + " تعديل غير منشور" : "كل شي منشور") + '</span><button class="btn primary" data-publish="1">نشر التعديلات</button></div>';
     const selected = selCat && cache.cats.find((c) => c.id === selCat);
