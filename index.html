@@ -1835,7 +1835,6 @@
       .sort((x, y) => x.p - y.p);
     return items.map((x) => x.html).join("") +
       `<div class="ct-sep"></div>` +
-      `<button class="ct-name ${sh && filt.cat === ALL ? "on" : ""}" data-cat="${ALL}">${catIcon("tag")}<span>${t("allProductsLbl")}</span></button>` +
       catTreeHTML(cats, 0);
   }
   function fillFilters() {
