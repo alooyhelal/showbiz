@@ -750,31 +750,44 @@
     loadError = false; loadMsg = "";
     // إعلانات الصفحة الرئيسية تُحمّل مع بداية الصفحة، ولا تنتظر المنتجات
     const adP = loadAdGroups().then(() => { if (!loaded && view === "shop") render(); });
-    try {
-      const res = await fetch(WORKER_URL + "?action=list", { cache: "no-store" });
-      if (!res.ok) loadMsg = "HTTP " + res.status;
-      const text = await res.text();
-      let d = null;
-      try { d = JSON.parse(text); } catch (e) { loadMsg = loadMsg || ("الرد مو JSON: " + text.slice(0, 120)); }
-      if (d) {
-        if (d.success === false || (d.code !== undefined && Number(d.code) !== 200)) {
-          loadMsg = String(d.message || ("code " + d.code));
+    // الطلب له مهلة 60 ثانية، ويعيد المحاولة حتى 3 مرات لو فشل أو رجعت قائمة فاضية (الخدمة أحياناً تتأخر)
+    let attemptErr = null;
+    for (let attempt = 1; attempt <= 3; attempt++) {
+      loadMsg = ""; attemptErr = null;
+      try {
+        const ctl = new AbortController();
+        const timer = setTimeout(() => ctl.abort(), 60000);
+        let res, text;
+        try {
+          res = await fetch(WORKER_URL + "?action=list", { cache: "no-store", signal: ctl.signal });
+          text = await res.text();
+        } finally { clearTimeout(timer); }
+        if (!res.ok) loadMsg = "HTTP " + res.status;
+        let d = null;
+        try { d = JSON.parse(text); } catch (e) { loadMsg = loadMsg || ("الرد مو JSON: " + text.slice(0, 120)); }
+        if (d) {
+          if (d.success === false || (d.code !== undefined && Number(d.code) !== 200)) {
+            loadMsg = String(d.message || ("code " + d.code));
+          }
+          const list = findList(d);
+          rawCount = list.length;
+          products = list.map(normalizeProduct).filter(p => p.variants.length > 0);
+          if (!products.length && !loadMsg) {
+            loadMsg = rawCount ? "المنتجات وصلت بس ما انقرأ فيها سعر أو رقم" : "الرد ما فيه قائمة منتجات";
+          }
+        } else {
+          products = [];
         }
-        const list = findList(d);
-        rawCount = list.length;
-        products = list.map(normalizeProduct).filter(p => p.variants.length > 0);
-        if (!products.length && !loadMsg) {
-          loadMsg = rawCount ? "المنتجات وصلت بس ما انقرأ فيها سعر أو رقم" : "الرد ما فيه قائمة منتجات";
-        }
-      } else {
+      } catch (e) {
+        console.error("loadProducts:", e);
+        attemptErr = String(e && e.message || e);
         products = [];
       }
-    } catch (e) {
-      console.error("loadProducts:", e);
-      loadError = true;
-      loadMsg = String(e && e.message || e);
-      products = [];
+      if (products.length) break;
+      if (attempt < 3) await new Promise((r) => setTimeout(r, 2000 * attempt));
     }
+    loadError = !!attemptErr;
+    if (attemptErr) loadMsg = attemptErr;
     usingDemo = false;
     await adP;
     await loadDbCategories();
