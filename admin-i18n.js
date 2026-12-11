@@ -118,6 +118,7 @@
     "تعذر جلب منتجات CJ": "Couldn't load CJ products",
     "تعذر تحديث منتجات CJ، وهذي آخر نسخة محفوظة:": "Couldn't refresh CJ products. Showing the last saved list:",
     "الوسيط رجّع قائمة فاضية": "The worker returned an empty list",
+    "بعض منتجات CJ ما وصلت:": "Some CJ products didn't load:",
     "انتهت مهلة جلب منتجات CJ": "Loading CJ products timed out",
     "كلها من CJ. التعديلات تنحفظ في قاعدة البيانات، والمنتج المخفي ما يظهر للزبون.": "All from CJ. Changes are saved to the database, and hidden products aren't shown to customers.",
     "ما فيه منتجات تطابق الفلترة": "No products match the filter",

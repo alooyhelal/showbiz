@@ -524,6 +524,7 @@
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.50.0/dist/umd/supabase.js"></script>
 <script src="strips.js"></script>
+<script src="cj-fetch.js"></script>
 <script>
 (function () {
   "use strict";
@@ -876,54 +877,34 @@
 
   // ===== البيانات المشتركة =====
   const cache = { cj: null, cjErr: "", ov: null, pr: null, pc: null, cats: null };
-  // منتجات CJ من الوسيط: وضع التدفق أول، وإذا فشل الطلب العادي (مثل المتجر)، وإعادة محاولة.
+  // منتجات CJ من الوسيط على دفعات (ShowbizCJ في cj-fetch.js)، عشان ما يتجاوز حد Cloudflare المجاني.
   // الفشل ما ينحفظ، وآخر قائمة نجحت تنحفظ في المتصفح وتطلع إذا فشل الجلب
   const CJ_SAVED = "sbadm_cj_v1";
   let cjLoading = null;
-  const cjList = (d) => Array.isArray(d) ? d : [d && d.products, d && d.items, d && d.list, d && d.data && d.data.products, d && d.data && d.data.list, d && d.data].find(Array.isArray) || [];
   async function loadCJ(force) {
     if (cache.cj && cache.cj.length && !force) return cache.cj;
     if (cjLoading) return cjLoading;
     cjLoading = (async () => {
-      const tries = [["?action=list&stream=1", true], ["?action=list", false], ["?action=list", false]];
-      let lastErr = "";
-      for (let i = 0; i < tries.length; i++) {
-        const ctl = new AbortController();
-        const timer = setTimeout(() => ctl.abort(), 60000);
-        try {
-          const r = await fetch(WORKER + tries[i][0], { cache: "no-store", signal: ctl.signal });
-          if (!r.ok) throw new Error("HTTP " + r.status);
-          const text = await r.text();
-          let out = [];
-          if (tries[i][1]) {
-            for (const line of text.split(/\r?\n/)) {
-              if (!line.trim()) continue;
-              const o = JSON.parse(line);
-              if (o.error) throw new Error(o.error);
-              if (o.product) out.push(o.product);
-            }
-          } else out = cjList(JSON.parse(text));
-          out = out.filter((p) => p && p.pid != null);
-          if (out.length) {
-            cache.cj = out; cache.cjErr = "";
-            try { localStorage.setItem(CJ_SAVED, JSON.stringify(out)); } catch (e) { /* التخزين ممتلئ: نكمل بدونه */ }
-            return out;
-          }
-          lastErr = "الوسيط رجّع قائمة فاضية";
-        } catch (e) {
-          lastErr = e.name === "AbortError" ? "انتهت مهلة جلب منتجات CJ" : String((e && e.message) || e);
-        } finally { clearTimeout(timer); }
-        if (i < tries.length - 1) await new Promise((r) => setTimeout(r, 1500 * (i + 1)));
+      let res;
+      try { res = await ShowbizCJ.fetchAll(WORKER); }
+      catch (e) { res = { products: [], error: String((e && e.message) || e) }; }
+      const out = res.products.filter((p) => p && p.pid != null);
+      const why = res.error === "empty" ? "الوسيط رجّع قائمة فاضية" : res.error === "timeout" ? "انتهت مهلة جلب منتجات CJ" : res.error;
+      if (out.length) {
+        cache.cj = out;
+        cache.cjErr = why ? "بعض منتجات CJ ما وصلت: " + why : "";
+        try { localStorage.setItem(CJ_SAVED, JSON.stringify(out)); } catch (e) { /* التخزين ممتلئ: نكمل بدونه */ }
+        return out;
       }
       let saved = null;
       try { saved = JSON.parse(localStorage.getItem(CJ_SAVED) || "null"); } catch (e) {}
       if (Array.isArray(saved) && saved.length) {
         cache.cj = saved;
-        cache.cjErr = "تعذر تحديث منتجات CJ، وهذي آخر نسخة محفوظة: " + lastErr;
+        cache.cjErr = "تعذر تحديث منتجات CJ، وهذي آخر نسخة محفوظة: " + why;
         return saved;
       }
       cache.cj = null;
-      cache.cjErr = "تعذر جلب منتجات CJ: " + lastErr;
+      cache.cjErr = "تعذر جلب منتجات CJ: " + why;
       return [];
     })();
     try { return await cjLoading; } finally { cjLoading = null; }
