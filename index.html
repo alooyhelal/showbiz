@@ -453,7 +453,7 @@
   // مسح مرة وحدة للبيانات القديمة في متصفحات الناس (السلة، الحالة، الجلسة) عند هذا النشر
   const RESET_TAG = "showbiz-reset-v28";
 
-  const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+  const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY, { auth: { lock: window.ShowbizSbLock } });
   // بعد الرجوع من Google: إذا الحساب ناقص خطوات، النافذة تكملها
   setTimeout(() => { if (window.ShowbizAuth) ShowbizAuth.resume({ sb, lang: state.lang, onDone: () => location.reload() }); }, 0);
 
@@ -842,10 +842,13 @@
     loadError = !!attemptErr;
     if (attemptErr) loadMsg = attemptErr;
     usingDemo = false;
-    await adP;
-    await loadDbCategories();
+    // ما ننتظر قاعدة البيانات أكثر من 8 ثواني: المنتجات تطلع، وإذا وصلت الفئات بعدين تتحدّث الصفحة
+    const late = (p) => Promise.race([p.then(() => true), new Promise((r) => setTimeout(() => r(false), 8000))]);
+    const catsP = loadDbCategories();
+    const [, catsOk] = await Promise.all([late(adP), late(catsP)]);
     buildCatRoot();
     loaded = true;
+    if (!catsOk) catsP.then(() => { buildCatRoot(); render(); });
     applyHash(); render(); window.scrollTo(0, 0); openFromQuery();
     openFromUrl();
   }

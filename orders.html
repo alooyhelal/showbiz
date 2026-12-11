@@ -107,7 +107,7 @@
 <script>
   const SUPABASE_URL = "https://fgfteqzwmtxiluqvtrak.supabase.co";
   const SUPABASE_KEY = "sb_publishable_yjE5H3v--wTK29FCi57xSA_TS3NOc5V";
-  const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+  const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY, { auth: { lock: window.ShowbizSbLock } });
     const RATE_BHD = 0.377;
   const COUPONS = { TEST10: 0.10 };
   const COUNTRIES = {

@@ -135,7 +135,7 @@
       rateLimit:"Too many attempts, wait a moment and try again", switchLabel:"العربية" }
   };
 
-  const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+  const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY, { auth: { lock: window.ShowbizSbLock } });
   const $ = (id) => document.getElementById(id);
   const wait = (ms) => new Promise(r => setTimeout(r, ms));
   const esc = (s) => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
