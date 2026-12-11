@@ -191,6 +191,13 @@
     "ما فيه منتجات في هذه الفئة بعد": "No products in this category yet",
     "تحريك لأعلى": "Move up",
     "تحريك لأسفل": "Move down",
+    "رجوع": "Back",
+    "المحدد": "Selected",
+    "غير المحدد": "Not selected",
+    "المخفي": "Hidden",
+    "تم الحفظ (غير منشور)": "Saved (unpublished)",
+    "فيه تعديلات ما انحفظت. تطلع بدونها؟": "You have unsaved changes. Leave without saving?",
+    "طلوع": "Leave",
 
     // إعلانات الموقع
     "الإعلانات الرئيسية": "Main ads",
