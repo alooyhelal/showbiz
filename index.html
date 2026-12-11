@@ -246,6 +246,12 @@
   .pb.has-img { padding:0; min-height:118px; overflow:hidden; position:relative; }
   .pb-im { position:absolute; inset:0; display:block; }
   .pb-im img { width:100%; height:100%; object-fit:cover; display:block; }
+  /* مقاسات الإعلانات: البانر 1200×500، صور الشبكة 800×600، صور الثلاث 600×800 */
+  .pb.has-img { aspect-ratio:4 / 3; min-height:0; }
+  .pbanners.tall .pb.has-img { aspect-ratio:3 / 4; }
+  .ad .ad-s.has-img { display:block; width:100%; margin:0; padding:0; min-height:0; aspect-ratio:12 / 5; overflow:hidden; border-radius:18px; background:var(--sb-card2); cursor:pointer; }
+  .ad .ad-s.has-img[hidden] { display:none; }
+  .ad-s.has-img img { width:100%; height:100%; object-fit:cover; display:block; }
   .ph-card, .ph-tile { visibility:hidden; }
   .mtitle { transition:font-size .2s, color .2s; }
   #pmodal .modal { margin:0; max-width:none; width:100%; min-height:100%; border-radius:0; padding:0 16px 40px; box-sizing:border-box; background:var(--card); }
@@ -482,7 +488,7 @@
       sortDef:"الترتيب الافتراضي", sortAsc:"السعر: من الأقل إلى الأعلى", sortDesc:"السعر: من الأعلى إلى الأقل", sortName:"الاسم: من A إلى Z", sortNameDesc:"الاسم: من Z إلى A",
       isNew:"جديد", isBest:"الأكثر مبيعاً", menu:"القائمة", homeLbl:"الصفحة الرئيسية", allProducts:"كل المنتجات", resetSite:"تصفير الموقع",
       saleTitle:"الخصومات", catsHead:"الفئات", chooseColor:"اختر اللون", chooseSize:"اختر المقاس / السعة", chooseBoth:"اختر اللون والمقاس أولاً",
-      fromPrice:"يبدأ من", adTag:"عروض مختارة", adTitle2:"وصل جديد في الإلكترونيات", adSub2:"أحدث الأجهزة بخيارات الألوان والمقاسات", adTitle3:"الأكثر مبيعاً", adSub3:"منتجات يختارها زبائننا كثيراً", adTitle:"خصومات مختارة هذا الأسبوع", adSub:"تشكيلة من المنتجات بأسعار مميزة", adBtn:"تسوّق الآن"
+      fromPrice:"يبدأ من", adTag:"عروض مختارة", adTitle2:"أبرز الفئات: كل اللي تحتاجه في مكان واحد", adSub2:"أطفال، شعر، ألعاب، قرطاسية ومطبخ", adTitle3:"عروض كل يوم", adSub3:"منتجات منوّعة بأسعار تناسبك", adTitle:"عروض الموسم: خصومات الموسم وصلت", adSub:"تشكيلة مختارة بأسعار أقل لفترة محدودة", adBtn:"تسوّق الآن"
     },
     en: {
       siteName:"Showbiz", welcome:"Welcome", cjLbl:"Trial (CJ products)", cjNote:"Real CJ products for trial. Shipping is calculated for real, and no order is sent to CJ.", cjLoading:"Loading CJ products...", cjEmpty:"Could not load CJ products now", cjNone:"No products ship to your country right now",chooseCountry:"Choose country", chooseLang:"Choose language", go:"Continue",
@@ -510,7 +516,7 @@
       sortDef:"Default order", sortAsc:"Price: low to high", sortDesc:"Price: high to low", sortName:"Name: A to Z", sortNameDesc:"Name: Z to A",
       isNew:"New", isBest:"Best seller", menu:"Menu", homeLbl:"Home", allProducts:"All products", resetSite:"Reset site",
       saleTitle:"Discounts", catsHead:"Categories", chooseColor:"Choose color", chooseSize:"Choose size / capacity", chooseBoth:"Choose color and size first",
-      fromPrice:"From", adTag:"Selected offers", adTitle2:"New in electronics", adSub2:"Latest devices with color and size options", adTitle3:"Best sellers", adSub3:"Products our customers pick most", adTitle:"Selected discounts this week", adSub:"A selection of products at special prices", adBtn:"Shop now"
+      fromPrice:"From", adTag:"Selected offers", adTitle2:"Top categories: everything you need in one place", adSub2:"Kids, hair, toys, stationery and kitchen", adTitle3:"Deals every day", adSub3:"A wide range at prices that suit you", adTitle:"Seasonal offers: season sale is here", adSub:"Selected picks at lower prices, for a limited time", adBtn:"Shop now"
     }
   };
 
@@ -525,6 +531,7 @@
 
   let products = [], loaded = false, loadError = false, rawCount = 0, loadMsg = "";
   let adGroups = null; // تصنيفات الإعلانات من لوحة التحكم (settings: home_ad_groups)
+  let heroAds = null; // صور البانر المتحرك فوق من لوحة التحكم (settings: home_hero_ads)
   // منتجات CJ للتجربة: قسم منفصل، والمنتجات الوهمية تبقى كما هي
   const CJ_WORKER = "https://shrill-math-8abeshowbiz-api.alooyhelal.workers.dev/";
   // الفئات من لوحة التحكم (جدول الفئات وربط المنتجات)، وإذا ما انقرأت ترجع للبيانات القديمة
@@ -735,15 +742,21 @@
   // تصنيفات الإعلانات: عدد الصور لكل تصنيف، والروابط https فقط. إذا ما فيه شي محفوظ نستخدم الافتراضي
   async function loadAdGroups() {
     try {
-      const { data, error } = await sb.from("settings").select("value").eq("key", "home_ad_groups").maybeSingle();
-      if (!error && data) adGroups = cleanAdGroups(data.value);
-    } catch (e) { adGroups = null; }
+      const { data, error } = await sb.from("settings").select("key,value").in("key", ["home_ad_groups", "home_hero_ads"]);
+      if (error || !Array.isArray(data)) return;
+      const val = (k) => (data.find(r => r.key === k) || {}).value;
+      adGroups = cleanAdGroups(val("home_ad_groups"));
+      heroAds = cleanHeroAds(val("home_hero_ads"));
+    } catch (e) { adGroups = null; heroAds = null; }
   }
   function safeHttps(u) { const s = String(u || "").trim(); return /^https:\/\/[^\s"'<>]+$/i.test(s) ? s : ""; }
+  // كل صورة إعلان: src للعربي، src_en للإنجليزي (اختياري)، link عند الضغط
+  function cleanAdImg(im) { return { src: safeHttps(im && im.src), src_en: safeHttps(im && im.src_en), link: safeHttps(im && im.link) }; }
+  function cleanHeroAds(v) { return Array.isArray(v) ? v.slice(0, 3).map(cleanAdImg) : null; }
   function cleanAdGroups(v) {
     if (!Array.isArray(v)) return null;
     const out = v.slice(0, 30).map(g => ({
-      images: (Array.isArray(g && g.images) ? g.images : []).slice(0, 6).map(im => ({ src: safeHttps(im && im.src), link: safeHttps(im && im.link) }))
+      images: (Array.isArray(g && g.images) ? g.images : []).slice(0, 6).map(cleanAdImg)
     })).filter(g => g.images.length);
     return out.length ? out : null;
   }
@@ -1544,13 +1557,21 @@
   const AD_N = 3;
   function adHTML() {
     const rtl = document.documentElement.dir === "rtl";
+    // 3 شرائح: عروض الموسم، أبرز الفئات، عروض عامة. الصورة من لوحة التحكم، وإذا فاضية التصميم الافتراضي
     const slides = [
-      { v: "", h: t("adTitle"), p: t("adSub"), cat: SALE },
-      { v: " v1", h: t("adTitle2"), p: t("adSub2"), cat: "electronics" },
-      { v: " v2", h: t("adTitle3"), p: t("adSub3"), cat: "cars" }
+      { h: t("adTitle"), go: `data-cat="${SALE}"` },
+      { h: t("adTitle2"), go: `data-cats="all"` },
+      { h: t("adTitle3"), go: `data-cat="${SALE}"` }
     ];
     return `<div class="ad" id="adBox">
-      ${slides.map((s, i) => `<div class="ad-s${s.v}" data-ads="${i}" data-cat="${s.cat}" ${i === adIdx ? "" : "hidden"}><span class="adtag">${t("adTag")}</span><h2>${s.h}</h2><p>${s.p}</p><button type="button">${t("adBtn")}</button></div>`).join("")}
+      ${slides.map((s, i) => {
+        const im = (heroAds && heroAds[i]) || {};
+        const img = `<img src="${esc(adSrc(im) || adDefault("hero-" + (i + 1)))}" alt="${esc(s.h)}" ${i ? 'loading="lazy"' : ""} referrerpolicy="no-referrer">`;
+        const vis = `data-ads="${i}" ${i === adIdx ? "" : "hidden"}`;
+        return im.link
+          ? `<a class="ad-s has-img" ${vis} href="${esc(im.link)}" target="_blank" rel="noopener">${img}</a>`
+          : `<button type="button" class="ad-s has-img" ${vis} ${s.go} aria-label="${esc(s.h)}">${img}</button>`;
+      }).join("")}
       <button class="ad-arr n" data-ad="next" aria-label="next" ${adIdx === AD_N - 1 ? "hidden" : ""}>${rtl ? "‹" : "›"}</button>
       <button class="ad-arr p" data-ad="prev" aria-label="prev" ${adIdx === 0 ? "hidden" : ""}>${rtl ? "›" : "‹"}</button>
     </div>
@@ -1576,16 +1597,22 @@
     else if (k === "go") adGo(Number(b.dataset.i));
   });
   // بانرات ترويجية: كل قسم ياخذ تصنيف الصور بالترتيب (4، 2، 3...) ويعيد من أول القائمة
-  const AD_DEFAULT_GROUPS = [4, 2, 3].map(n => ({ images: Array.from({ length: n }, () => ({ src: "", link: "" })) }));
+  const AD_DEFAULT_GROUPS = [4, 2, 3].map(n => ({ images: Array.from({ length: n }, () => ({ src: "", src_en: "", link: "" })) }));
+  // التصاميم الافتراضية في assets/ads/ar و assets/ads/en (الأسماء: hero-1..3، g1-1..4، g2-1..2، g3-1..3)
+  const AD_DEFAULT_N = [4, 2, 3];
+  function adDefault(name) { return "assets/ads/" + (state.lang === "en" ? "en" : "ar") + "/" + name + ".png"; }
+  function adSrc(im) { return (state.lang === "en" && im.src_en) || im.src || ""; }
   const BANNER_CLR = [["var(--sb-banner)", "var(--sb-banner)"], ["var(--sb-acc)", "var(--sb-acc)"], ["var(--sb-acc-d)", "var(--sb-acc-d)"]];
   function bannersHTML(key, label, idx) {
     const groups = adGroups || AD_DEFAULT_GROUPS;
-    const imgs = groups[idx % groups.length].images;
+    const gi = idx % groups.length;
+    const imgs = groups[gi].images;
     const [c1, c2] = BANNER_CLR[idx % BANNER_CLR.length];
     const subs = state.lang === "en" ? ["Selected offers", "Limited discounts", "New arrivals", "Best sellers"] : ["عروض مختارة", "خصومات محدودة", "وصل حديثاً", "الأكثر طلباً"];
     const tiles = imgs.map((im, j) => {
-      if (im.src) {
-        const img = `<span class="pb-im"><img src="${esc(im.src)}" alt="" loading="lazy" referrerpolicy="no-referrer"></span>`;
+      const src = adSrc(im) || (j < (AD_DEFAULT_N[gi] || 0) ? adDefault("g" + (gi + 1) + "-" + (j + 1)) : "");
+      if (src) {
+        const img = `<span class="pb-im"><img src="${esc(src)}" alt="" loading="lazy" referrerpolicy="no-referrer"></span>`;
         return im.link
           ? `<a class="pb has-img" href="${esc(im.link)}" target="_blank" rel="noopener">${img}</a>`
           : `<button type="button" class="pb has-img" data-cat="${esc(key)}">${img}</button>`;
@@ -1594,7 +1621,7 @@
       return `<button type="button" class="pb" data-cat="${esc(key)}" style="--c1:${c1};--c2:${c2}"><span class="pb-n">${j + 1}</span><span class="pb-t">${esc(label)}</span><span class="pb-s">${subs[j % subs.length]}</span><span class="pb-cta">${t("shopNow")}</span></button>`;
     }).join("");
     const cols = imgs.length === 4 ? 2 : Math.min(imgs.length, 3); // 4 صور = شبكة 2×2
-    return `<div class="pbanners" style="--cols:${cols}">${tiles}</div>`;
+    return `<div class="pbanners${imgs.length === 3 ? " tall" : ""}" style="--cols:${cols}">${tiles}</div>`;
   }
   function shopBodyHTML() {
     // الصفحة الرئيسية: بدون منتجات ولا تنتظر تحميلها (المنتجات في كل المنتجات والفئات)
