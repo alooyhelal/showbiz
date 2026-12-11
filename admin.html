@@ -357,6 +357,12 @@
   .adg-step b{min-width:28px;text-align:center}
   .adg-img{display:grid;gap:6px;padding:10px;border:1px solid var(--line);border-radius:12px;margin-bottom:10px}
   .adg-img .slot{font-size:12px;color:var(--mut)}
+  .adg-langs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+  .adg-lang{display:grid;gap:6px;align-content:start;min-width:0}
+  .adg-lang b{font-size:12px}
+  .adg-prev{width:100%;max-height:120px;object-fit:contain;border-radius:10px;background:var(--card2);display:flex;align-items:center;justify-content:center;min-height:56px;font-size:12px;color:var(--mut)}
+  .adg-lang .input{min-width:0;width:100%}
+  .adg-lang input[type=file]{font-size:12px}
 </style>
 </head>
 <body>
@@ -1358,21 +1364,36 @@
   // ===== إعلانات الموقع العامة: تصنيفات الصور تحت أقسام الصفحة الرئيسية =====
   // كل تصنيف له عدد صور، والأقسام تاخذ التصنيفات بالترتيب وتعيد من أول القائمة
   const AD_MAX = 6;
-  const AD_DEFAULT = [4, 2, 3].map((n, i) => ({ title: "تصنيف رقم " + (i + 1), images: Array.from({ length: n }, () => ({ src: "", link: "" })) }));
+  const AD_DEFAULT = [4, 2, 3].map((n, i) => ({ title: "تصنيف رقم " + (i + 1), images: Array.from({ length: n }, () => ({ src: "", src_en: "", link: "" })) }));
+  const HERO_N = 3, HERO_NAMES = ["عروض الموسم", "أبرز الفئات", "عروض عامة"];
   let adDraft = [];
+  let heroDraft = [];
+  // التصميم الافتراضي اللي يطلع في المتجر إذا الصورة فاضية (assets/ads)
+  const adDefaultSrc = (name, lang) => "assets/ads/" + (lang || "ar") + "/" + name + ".png";
+  const adDefaultName = (key) => {
+    if (key[0] === "h") return "hero-" + (Number(key.split("-")[1]) + 1);
+    const [gi, ii] = key.split("-").map(Number);
+    return gi < 3 && ii < [4, 2, 3][gi] ? "g" + (gi + 1) + "-" + (ii + 1) : "";
+  };
+  // المقاس المطلوب لكل مكان: البانر 1200×500، صور الثلاث 600×800، الباقي 800×600
+  const adSize = (key, count) => key[0] === "h" ? "1200×500" : count === 3 ? "600×800" : "800×600";
+  const normalizeImg = (im) => ({ src: String((im && im.src) || ""), src_en: String((im && im.src_en) || ""), link: String((im && im.link) || "") });
   const adSvg = (d) => '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + d + "</svg>";
   const AD_UP = adSvg('<path d="M6 15l6-6 6 6"/>'), AD_DOWN = adSvg('<path d="M6 9l6 6 6-6"/>');
   const AD_COPY = adSvg('<rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/>'), AD_DEL = I.trash;
   function normalizeGroups(list) {
     return list.map((g, gi) => ({
       title: String(g.title || "تصنيف رقم " + (gi + 1)),
-      images: (g.images || []).slice(0, AD_MAX).map((im) => ({ src: String(im.src || ""), link: String(im.link || "") }))
+      images: (g.images || []).slice(0, AD_MAX).map(normalizeImg)
     }));
   }
   async function loadAdDraft() {
-    const { data, error } = await sb.from("settings").select("value").eq("key", "home_ad_groups").maybeSingle();
+    const { data, error } = await sb.from("settings").select("key,value").in("key", ["home_ad_groups", "home_hero_ads"]);
     if (error) throw new Error(error.message);
-    adDraft = normalizeGroups(data && Array.isArray(data.value) && data.value.length ? data.value : AD_DEFAULT);
+    const val = (k) => ((data || []).find((r) => r.key === k) || {}).value;
+    const g = val("home_ad_groups"), h = val("home_hero_ads");
+    adDraft = normalizeGroups(Array.isArray(g) && g.length ? g : AD_DEFAULT);
+    heroDraft = Array.from({ length: HERO_N }, (_, i) => normalizeImg(Array.isArray(h) ? h[i] : null));
   }
   async function viewBanners() {
     await loadAdDraft();
@@ -1382,22 +1403,38 @@
   function readAdDraft() {
     const v = $("view");
     const val = (sel, fallback) => { const el = v.querySelector(sel); return el ? el.value.trim() : fallback; };
+    const readImg = (key, im) => ({
+      src: val('[data-gsrc="' + key + '"]', im.src),
+      src_en: val('[data-gsrcen="' + key + '"]', im.src_en),
+      link: val('[data-glink="' + key + '"]', im.link)
+    });
+    heroDraft = heroDraft.map((im, i) => readImg("h-" + i, im));
     adDraft = adDraft.map((g, gi) => ({
       title: val('[data-gtitle="' + gi + '"]', g.title),
-      images: g.images.map((im, ii) => ({
-        src: val('[data-gsrc="' + gi + "-" + ii + '"]', im.src),
-        link: val('[data-glink="' + gi + "-" + ii + '"]', im.link)
-      }))
+      images: g.images.map((im, ii) => readImg(gi + "-" + ii, im))
     }));
   }
+  // خانة صورة إعلان: معاينة + رفع للعربي والإنجليزي + روابط
+  function adSlotHTML(key, im, label, size) {
+    const def = adDefaultName(key);
+    const side = (lang, src, attr, title) => {
+      const shown = src || (def ? adDefaultSrc(def, lang) : "");
+      return '<div class="adg-lang"><b>' + title + "</b>" +
+        (shown ? '<img class="adg-prev" src="' + esc(shown) + '" alt="" loading="lazy">' : '<span class="adg-prev adg-empty">فاضية</span>') +
+        (!src && def ? '<span class="slot">التصميم الافتراضي</span>' : "") +
+        '<input class="input" type="file" accept="image/png,image/jpeg,image/webp,image/gif" data-gfile="' + key + "|" + lang + '" aria-label="رفع صورة ' + title + '">' +
+        '<input class="input" ' + attr + '="' + key + '" value="' + esc(src) + '" placeholder="أو رابط الصورة https (اختياري)" inputmode="url"></div>';
+    };
+    return '<div class="adg-img"><span class="slot">' + esc(label) + " · المقاس <bdi dir=\"ltr\">" + size + "</bdi> بكسل</span>" +
+      '<div class="adg-langs">' + side("ar", im.src, "data-gsrc", "عربي") + side("en", im.src_en, "data-gsrcen", "إنجليزي") + "</div>" +
+      '<input class="input" data-glink="' + key + '" value="' + esc(im.link) + '" placeholder="رابط عند الضغط (اختياري)" inputmode="url"></div>';
+  }
   function drawAdGroups() {
+    const hero = '<div class="panel-card adg"><div class="adg-h"><b>البانر المتحرك فوق</b></div>' +
+      '<p class="muted" style="margin:0 0 8px">3 شرائح في أعلى الصفحة الرئيسية. الإنجليزي يطلع لزوار اللغة الإنجليزية، وإذا فاضي تطلع العربية.</p>' +
+      heroDraft.map((im, i) => adSlotHTML("h-" + i, im, "الشريحة " + (i + 1) + ": " + HERO_NAMES[i], adSize("h"))).join("") + "</div>";
     const groups = adDraft.map((g, gi) => {
-      const imgs = g.images.map((im, ii) =>
-        '<div class="adg-img"><span class="slot">الصورة ' + (ii + 1) + "</span>" +
-          (im.src ? '<img src="' + esc(im.src) + '" alt="" loading="lazy" style="width:72px;height:72px;object-fit:cover;border-radius:10px">' : "") +
-          '<input class="input" type="file" accept="image/*" data-gfile="' + gi + "-" + ii + '" aria-label="رفع صورة من الجهاز">' +
-          '<input class="input" data-gsrc="' + gi + "-" + ii + '" value="' + esc(im.src) + '" placeholder="أو رابط الصورة https (اختياري)" inputmode="url">' +
-          '<input class="input" data-glink="' + gi + "-" + ii + '" value="' + esc(im.link) + '" placeholder="رابط عند الضغط (اختياري)" inputmode="url"></div>').join("");
+      const imgs = g.images.map((im, ii) => adSlotHTML(gi + "-" + ii, im, "الصورة " + (ii + 1), adSize("g", g.images.length))).join("");
       return '<div class="panel-card adg">' +
         '<div class="adg-h"><input class="input" data-gtitle="' + gi + '" value="' + esc(g.title) + '" aria-label="اسم التصنيف">' +
           '<div class="adg-acts">' +
@@ -1413,8 +1450,8 @@
         imgs + "</div>";
     }).join("");
     $("view").innerHTML =
-      '<div class="head"><div class="grow"><h2>اعلانات الموقع العامة</h2><p>كل تصنيف يعرض عدد صوره تحت قسم في الصفحة الرئيسية، والأقسام تاخذ التصنيفات بالترتيب وتعيد من أول القائمة. الصورة الفارغة تظهر برقمها كمكان مؤقت.</p></div></div>' +
-      groups +
+      '<div class="head"><div class="grow"><h2>اعلانات الموقع العامة</h2><p>البانر المتحرك فوق، وتحته التصنيفات: كل تصنيف يعرض عدد صوره تحت قسم في الصفحة الرئيسية، والأقسام تاخذ التصنيفات بالترتيب وتعيد من أول القائمة. الصورة الفاضية يطلع مكانها التصميم الافتراضي.</p></div></div>' +
+      hero + groups +
       '<button class="btn full" type="button" data-gact="add" style="margin-bottom:10px">+ تصنيف جديد</button>' +
       '<button class="btn primary full" type="button" data-gact="save">حفظ الكل</button>';
     $("view").onclick = (e) => {
@@ -1423,33 +1460,33 @@
     };
     $("view").onchange = (e) => {
       const f = e.target.closest ? e.target.closest("[data-gfile]") : null;
-      if (f && f.files && f.files[0]) { const [gi, ii] = f.dataset.gfile.split("-").map(Number); uploadAdImage(gi, ii, f.files[0]); }
+      if (f && f.files && f.files[0]) { const [key, lang] = f.dataset.gfile.split("|"); uploadAdImage(key, lang, f.files[0]); }
     };
   }
   // رفع صورة من الجهاز إلى التخزين (bucket: ad-images) ثم تعبئة رابطها تلقائياً
-  async function uploadAdImage(gi, ii, file) {
+  async function uploadAdImage(key, lang, file) {
     if (!/^image\/(png|jpe?g|webp|gif)$/i.test(file.type)) return toast("اختر صورة PNG أو JPG أو WEBP أو GIF", "err");
     if (file.size > 5 * 1024 * 1024) return toast("حجم الصورة لازم يكون أقل من 5MB", "err");
     readAdDraft();
     const ext = ((file.name.split(".").pop() || "jpg").toLowerCase().replace(/[^a-z0-9]/g, "")) || "jpg";
-    const path = "home/" + Date.now() + "-" + gi + "-" + ii + "." + ext;
+    const path = "home/" + Date.now() + "-" + key + "-" + lang + "." + ext;
     toast("جاري رفع الصورة...");
     const up = await sb.storage.from("ad-images").upload(path, file, { contentType: file.type, cacheControl: "3600", upsert: false });
     if (up.error) return toast("تعذر رفع الصورة: " + up.error.message, "err");
     const pub = sb.storage.from("ad-images").getPublicUrl(path);
-    adDraft[gi].images[ii].src = pub.data.publicUrl;
+    const [a, b] = key.split("-");
+    const im = a === "h" ? heroDraft[Number(b)] : adDraft[Number(a)].images[Number(b)];
+    im[lang === "en" ? "src_en" : "src"] = pub.data.publicUrl;
     drawAdGroups();
     toast("تم رفع الصورة. اضغط حفظ الكل");
   }
   // ===== صور الصفحة الرئيسة: نفس ترتيب الصفحة الرئيسية بدون منتجات =====
   async function viewHomeImages() {
-    const [g, c] = await Promise.all([
-      sb.from("settings").select("value").eq("key", "home_ad_groups").maybeSingle(),
+    const [, c] = await Promise.all([
+      loadAdDraft(),
       sb.from("categories").select("id,name_ar,hidden,parent_id,position").is("parent_id", null).eq("hidden", false).order("position", { ascending: true })
     ]);
-    if (g.error) throw new Error(g.error.message);
     if (c.error) throw new Error(c.error.message);
-    adDraft = normalizeGroups(g.data && Array.isArray(g.data.value) && g.data.value.length ? g.data.value : AD_DEFAULT);
     const sections = ["الخصومات"].concat((c.data || []).map((x) => x.name_ar || "فئة"));
     const shown = new Set();
     const html = sections.map((name, si) => {
@@ -1482,7 +1519,7 @@
     readAdDraft();
     const G = adDraft;
     if (act === "save") return saveAdGroups();
-    if (act === "add") G.push({ title: "تصنيف رقم " + (G.length + 1), images: Array.from({ length: 4 }, () => ({ src: "", link: "" })) });
+    if (act === "add") G.push({ title: "تصنيف رقم " + (G.length + 1), images: Array.from({ length: 4 }, () => normalizeImg(null)) });
     if (act === "up" && gi > 0) [G[gi - 1], G[gi]] = [G[gi], G[gi - 1]];
     if (act === "down" && gi < G.length - 1) [G[gi + 1], G[gi]] = [G[gi], G[gi + 1]];
     if (act === "copy") G.splice(gi + 1, 0, JSON.parse(JSON.stringify(G[gi])));
@@ -1490,21 +1527,26 @@
       if (G.length === 1) return toast("لازم يبقى تصنيف واحد على الأقل", "err");
       G.splice(gi, 1);
     }
-    if (act === "more" && G[gi].images.length < AD_MAX) G[gi].images.push({ src: "", link: "" });
+    if (act === "more" && G[gi].images.length < AD_MAX) G[gi].images.push(normalizeImg(null));
     if (act === "fewer" && G[gi].images.length > 1) G[gi].images.pop();
     drawAdGroups();
   }
   async function saveAdGroups() {
     readAdDraft();
-    for (const g of adDraft) for (const im of g.images) {
-      if (im.src && !safeUrl(im.src)) return toast("رابط الصورة لازم يبدأ بـ https://", "err");
+    for (const im of heroDraft.concat(...adDraft.map((g) => g.images))) {
+      if ((im.src && !safeUrl(im.src)) || (im.src_en && !safeUrl(im.src_en))) return toast("رابط الصورة لازم يبدأ بـ https://", "err");
       if (im.link && !safeUrl(im.link)) return toast("رابط الضغط لازم يبدأ بـ https://", "err");
     }
-    const value = adDraft.map((g, gi) => ({ title: g.title || "تصنيف رقم " + (gi + 1), images: g.images.map((im) => ({ src: im.src, link: im.link })) }));
-    const { error } = await sb.from("settings").upsert({ key: "home_ad_groups", value: value, updated_at: new Date().toISOString() }, { onConflict: "key" });
+    const value = adDraft.map((g, gi) => ({ title: g.title || "تصنيف رقم " + (gi + 1), images: g.images.map(normalizeImg) }));
+    const hero = heroDraft.map(normalizeImg);
+    const now = new Date().toISOString();
+    const { error } = await sb.from("settings").upsert([
+      { key: "home_ad_groups", value: value, updated_at: now },
+      { key: "home_hero_ads", value: hero, updated_at: now }
+    ], { onConflict: "key" });
     if (error) return toast("تعذر الحفظ: " + error.message, "err");
     toast("تم حفظ الإعلانات");
-    adDraft = value; drawAdGroups();
+    adDraft = value; heroDraft = hero; drawAdGroups();
   }
 
   // ===== الطلبات (قراءة مباشرة من Supabase) =====
