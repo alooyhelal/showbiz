@@ -131,6 +131,7 @@
   .pk-bar select{flex:1;min-width:0}
   .pk-count{font-size:13px;color:var(--mut);white-space:nowrap}
   .pk-list{display:grid;gap:8px;padding-top:10px}
+  .pk-err{display:grid;gap:12px;justify-items:start;color:var(--err)}
   .pk-row{display:flex;align-items:center;gap:12px;min-height:64px;padding:8px 12px;border:1px solid var(--line);border-radius:12px;background:var(--card);cursor:pointer;min-width:0}
   .pk-row.on{background:#4a4a4a;border-color:#6a6a6a}
   .pk-row input{width:22px;height:22px;flex:none;accent-color:var(--sb-acc)}
@@ -875,31 +876,57 @@
 
   // ===== البيانات المشتركة =====
   const cache = { cj: null, cjErr: "", ov: null, pr: null, pc: null, cats: null };
+  // منتجات CJ من الوسيط: وضع التدفق أول، وإذا فشل الطلب العادي (مثل المتجر)، وإعادة محاولة.
+  // الفشل ما ينحفظ، وآخر قائمة نجحت تنحفظ في المتصفح وتطلع إذا فشل الجلب
+  const CJ_SAVED = "sbadm_cj_v1";
+  let cjLoading = null;
+  const cjList = (d) => Array.isArray(d) ? d : [d && d.products, d && d.items, d && d.list, d && d.data && d.data.products, d && d.data && d.data.list, d && d.data].find(Array.isArray) || [];
   async function loadCJ(force) {
-    if (cache.cj && !force) return cache.cj;
-    const ctl = new AbortController();
-    const timer = setTimeout(() => ctl.abort(), 45000);
-    try {
-      // الوضع المتدفق: كل منتج يوصل فور جهوز تفاصيله، وما ينتظر الوسيط كل المنتجات
-      const r = await fetch(WORKER + "?action=list&stream=1", { cache: "no-store", signal: ctl.signal });
-      if (!r.ok) throw new Error("HTTP " + r.status);
-      const text = await r.text();
-      const out = [];
-      for (const line of text.split("\n")) {
-        if (!line.trim()) continue;
-        const o = JSON.parse(line);
-        if (o.error) throw new Error(o.error);
-        if (o.product) out.push(o.product);
+    if (cache.cj && cache.cj.length && !force) return cache.cj;
+    if (cjLoading) return cjLoading;
+    cjLoading = (async () => {
+      const tries = [["?action=list&stream=1", true], ["?action=list", false], ["?action=list", false]];
+      let lastErr = "";
+      for (let i = 0; i < tries.length; i++) {
+        const ctl = new AbortController();
+        const timer = setTimeout(() => ctl.abort(), 60000);
+        try {
+          const r = await fetch(WORKER + tries[i][0], { cache: "no-store", signal: ctl.signal });
+          if (!r.ok) throw new Error("HTTP " + r.status);
+          const text = await r.text();
+          let out = [];
+          if (tries[i][1]) {
+            for (const line of text.split(/\r?\n/)) {
+              if (!line.trim()) continue;
+              const o = JSON.parse(line);
+              if (o.error) throw new Error(o.error);
+              if (o.product) out.push(o.product);
+            }
+          } else out = cjList(JSON.parse(text));
+          out = out.filter((p) => p && p.pid != null);
+          if (out.length) {
+            cache.cj = out; cache.cjErr = "";
+            try { localStorage.setItem(CJ_SAVED, JSON.stringify(out)); } catch (e) { /* التخزين ممتلئ: نكمل بدونه */ }
+            return out;
+          }
+          lastErr = "الوسيط رجّع قائمة فاضية";
+        } catch (e) {
+          lastErr = e.name === "AbortError" ? "انتهت مهلة جلب منتجات CJ" : String((e && e.message) || e);
+        } finally { clearTimeout(timer); }
+        if (i < tries.length - 1) await new Promise((r) => setTimeout(r, 1500 * (i + 1)));
       }
-      cache.cj = out;
-      cache.cjErr = "";
-    } catch (e) {
-      cache.cj = [];
-      cache.cjErr = e.name === "AbortError"
-        ? "انتهت مهلة جلب منتجات CJ (أكثر من 45 ثانية). حدّث الصفحة بعد شوي"
-        : "تعذر جلب منتجات CJ: " + e.message;
-    } finally { clearTimeout(timer); }
-    return cache.cj;
+      let saved = null;
+      try { saved = JSON.parse(localStorage.getItem(CJ_SAVED) || "null"); } catch (e) {}
+      if (Array.isArray(saved) && saved.length) {
+        cache.cj = saved;
+        cache.cjErr = "تعذر تحديث منتجات CJ، وهذي آخر نسخة محفوظة: " + lastErr;
+        return saved;
+      }
+      cache.cj = null;
+      cache.cjErr = "تعذر جلب منتجات CJ: " + lastErr;
+      return [];
+    })();
+    try { return await cjLoading; } finally { cjLoading = null; }
   }
   const FIXED_DEFAULT = {
     home: { label: "الرئيسية", hidden: false, hide_products: false },
@@ -1478,13 +1505,23 @@
     if (!cat) { pickCat = null; return viewCategories(); }
     $("view").innerHTML = '<div class="loading">جاري التحميل...</div>';
     const cj = (await loadCJ().catch(() => [])) || [];
+    if (!cj.length) {
+      $("view").innerHTML = '<div class="pk-head"><button class="btn sm ic-btn pk-back" type="button" data-pkback aria-label="رجوع">' + BACK_IC + "</button><h2>" + esc(catName(cat)) + "</h2></div>" +
+        '<div class="panel-card pk-err"><b>' + esc(cache.cjErr || "تعذر جلب منتجات CJ") + '</b><button class="btn primary" type="button" data-pkretry>' + AD_SWAP + "إعادة المحاولة</button></div>";
+      $("view").onchange = null;
+      $("view").onclick = (e) => {
+        if (e.target.closest("[data-pkretry]")) { $("view").innerHTML = '<div class="loading">جاري التحميل...</div>'; return loadCJ(true).then(viewCatProducts); }
+        if (e.target.closest("[data-pkback]")) { pickCat = null; pickSel = null; return viewCategories(); }
+      };
+      return;
+    }
     if (!pickSel) pickSel = new Set(cache.pc.filter((r) => r.category_id === pickCat).map((r) => String(r.product_id)));
     const en = adminLang() === "en";
     const pName = (p) => { const ov = cache.ov[String(p.pid)] || {}; return (en ? ov.name_en || p.nameEn : ov.name_ar || p.nameAr) || p.nameEn || p.nameAr || "CJ " + p.pid; };
     const pImg = (p) => { const ov = cache.ov[String(p.pid)] || {}; return safeUrl(ov.image_url) || safeUrl(p.image); };
     const isHidden = (p) => !!(cache.ov[String(p.pid)] || {}).hidden;
     const FLT = [["all", "كل المنتجات"], ["on", "المحدد"], ["off", "غير المحدد"], ["hidden", "المخفي"]];
-    $("view").innerHTML = errBox() +
+    $("view").innerHTML = errBox() + (cache.cjErr ? '<div class="panel-card pill bad">' + esc(cache.cjErr) + "</div>" : "") +
       '<div class="pk-head"><button class="btn sm ic-btn pk-back" type="button" data-pkback aria-label="رجوع">' + BACK_IC + "</button><h2>" + esc(catName(cat)) + "</h2></div>" +
       '<div class="pk-bar"><select class="input" id="pkFlt" aria-label="فلترة">' + FLT.map((f) => '<option value="' + f[0] + '"' + (f[0] === pickFlt ? " selected" : "") + ">" + f[1] + "</option>").join("") + "</select>" +
         '<span class="pk-count" id="pkCount" dir="ltr"></span><button class="btn primary" type="button" data-pksave>' + I.save + "حفظ</button></div>" +

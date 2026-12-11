@@ -115,6 +115,10 @@
     // المنتجات
     "انتهت مهلة جلب منتجات CJ (أكثر من 45 ثانية). حدّث الصفحة بعد شوي": "Loading CJ products timed out (over 45 seconds). Refresh the page shortly",
     "تعذر جلب منتجات CJ:": "Couldn't load CJ products:",
+    "تعذر جلب منتجات CJ": "Couldn't load CJ products",
+    "تعذر تحديث منتجات CJ، وهذي آخر نسخة محفوظة:": "Couldn't refresh CJ products. Showing the last saved list:",
+    "الوسيط رجّع قائمة فاضية": "The worker returned an empty list",
+    "انتهت مهلة جلب منتجات CJ": "Loading CJ products timed out",
     "كلها من CJ. التعديلات تنحفظ في قاعدة البيانات، والمنتج المخفي ما يظهر للزبون.": "All from CJ. Changes are saved to the database, and hidden products aren't shown to customers.",
     "ما فيه منتجات تطابق الفلترة": "No products match the filter",
     "تعرض أول 60 منتج، ضيّق البحث لتشوف الباقي": "Showing the first 60 products. Narrow the search to see more",
