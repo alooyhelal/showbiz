@@ -363,6 +363,70 @@
   .adg-prev{width:100%;max-height:120px;object-fit:contain;border-radius:10px;background:var(--card2);display:flex;align-items:center;justify-content:center;min-height:56px;font-size:12px;color:var(--mut)}
   .adg-lang .input{min-width:0;width:100%}
   .adg-lang input[type=file]{font-size:12px}
+  .adg-t,.adg-sec{margin:0 0 10px;font-size:17px}
+  .adg-sec{margin:18px 0 10px}
+  .adc{border:1px solid var(--line);border-radius:12px;margin-bottom:10px;overflow:hidden}
+  .adc-h{display:flex;align-items:center;gap:10px;width:100%;min-height:48px;padding:0 14px;border:0;background:var(--card2);color:inherit;font:inherit;font-weight:700;cursor:pointer;text-align:start}
+  .adc-h span:first-child{flex:1}
+  .adc-h svg{transition:transform .2s}
+  .adc.open .adc-h svg{transform:rotate(180deg)}
+  .adc-size{font-size:12px;font-weight:400}
+  .adc-b{display:grid;gap:12px;padding:12px}
+  .adg-drop{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;min-height:96px;border:1px dashed var(--sb-line-2);border-radius:10px;color:var(--mut);cursor:pointer;font-size:13px}
+  .adg-swap{width:100%}
+  .save-bar{position:sticky;bottom:0;z-index:5;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 0;margin-top:8px;background:var(--bg);border-top:1px solid var(--line)}
+  .save-bar .muted{font-size:13px}
+  .s-layout{display:grid;gap:8px;margin-bottom:8px}
+  .s-blk{display:grid;gap:8px;padding:12px;border:1px dashed var(--line);border-radius:12px;color:var(--mut);font-size:13px;text-align:center}
+  .s-hero{position:relative;padding:0;overflow:hidden}
+  .s-hero img{width:100%;aspect-ratio:12/5;object-fit:cover;display:block;opacity:.85}
+  .s-hero span{position:absolute;inset-inline-start:8px;bottom:8px;background:rgba(0,0,0,.55);color:#fff;border-radius:999px;padding:2px 10px;font-size:12px}
+  .s-thumbs{display:grid;grid-template-columns:repeat(auto-fill,minmax(48px,1fr));gap:6px}
+  .s-thumbs img,.s-thumbs span{width:100%;aspect-ratio:1/1;object-fit:cover;border-radius:8px;background:var(--card2)}
+  .s-slot{display:grid;gap:8px;min-height:44px;padding:8px;border:1px dashed transparent;border-radius:12px}
+  .s-slot-l{font-size:12px;color:var(--mut)}
+  .s-slot.drop-slot{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 8%,transparent)}
+  .sg-card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px;display:grid;gap:8px;min-width:0}
+  .sg-top{display:flex;align-items:center;gap:6px;min-width:0}
+  .sg-main{flex:1;min-width:0;display:grid;gap:4px}
+  .sg-scope{font-size:12px}
+  .sg-prev{min-width:0;border-radius:8px;overflow:hidden}
+  .sg-top .btn.sm{min-width:40px;min-height:40px;padding:0 8px}
+  .sg-chev[aria-expanded="true"] svg{transform:rotate(180deg)}
+  .sg-item{display:grid;gap:6px;padding:8px;border-top:1px solid var(--line)}
+  .sg-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  .sg-row>span,.sg-row>b{flex:1;min-width:0}
+  .sg-row .btn.sm{min-width:40px;min-height:40px}
+  .sg-cc{display:grid;gap:6px;padding:6px 0 6px;padding-inline-start:10px;border-inline-start:2px solid var(--line)}
+  .sg-ghost{position:fixed;z-index:90;pointer-events:none;opacity:.92;box-shadow:0 12px 30px rgba(0,0,0,.4)}
+  .sg-card.drop-merge{outline:2px solid var(--acc);outline-offset:2px}
+  .sg-card.drop-before{box-shadow:0 -3px 0 var(--acc)}
+  .sg-card.drop-after{box-shadow:0 3px 0 var(--acc)}
+  .smodal{position:fixed;inset:0;z-index:80;display:flex;align-items:center;justify-content:center;padding:12px;background:rgba(0,0,0,.45);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+  .smodal .box{width:100%;max-width:560px;max-height:92vh;overflow:auto;background:var(--card);border:1px solid var(--line);border-radius:20px;padding:18px;display:grid;gap:12px}
+  .smodal .field{margin:0}
+  .smodal .acts{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}
+  .se-txt{display:grid;gap:10px}
+  .se-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  .se-chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px}
+  .se-chips label{display:flex;align-items:center;gap:6px;min-height:40px;padding:0 12px;border:1px solid var(--line);border-radius:10px;cursor:pointer;font-size:13px}
+  .se-crow{display:grid;gap:6px;margin-bottom:10px}
+  .se-bgs{display:flex;gap:10px;flex-wrap:wrap}
+  .se-sw{width:40px;height:40px;border-radius:50%;border:3px solid transparent;box-shadow:0 0 0 1px var(--line);cursor:pointer;padding:0}
+  .se-sw.on{border-color:var(--fg)}
+  .se-cbtn{width:100%;justify-content:flex-start}
+  .se-cbtn svg{margin-inline-start:auto}
+  .se-dot{width:24px;height:24px;border-radius:50%;box-shadow:0 0 0 1px var(--line);flex:none}
+  .se-cp{display:grid;gap:10px;margin-top:8px;padding:12px;border:1px solid var(--line);border-radius:12px}
+  .se-cp[hidden]{display:none}
+  .se-pal{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:8px}
+  .se-pal button{aspect-ratio:1/1;border-radius:8px;border:3px solid transparent;box-shadow:0 0 0 1px var(--line);cursor:pointer;padding:0;min-height:0}
+  .se-pal button.on{border-color:var(--fg)}
+  .se-hue{-webkit-appearance:none;appearance:none;height:14px;border-radius:7px;background:linear-gradient(to left,red,#ff0,lime,cyan,blue,#f0f,red);width:100%}
+  .se-check{display:flex;align-items:center;gap:8px;min-height:44px;cursor:pointer}
+  .se-prev{border:1px solid var(--line);border-radius:10px;overflow:hidden}
+  .se-err{color:var(--err);font-size:13px;min-height:0}
+  .field[hidden],#seSame[hidden],#seCountry[hidden]{display:none}
 </style>
 </head>
 <body>
@@ -423,6 +487,7 @@
 <div class="toasts" id="toasts" aria-live="polite"></div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.50.0/dist/umd/supabase.js"></script>
+<script src="strips.js"></script>
 <script>
 (function () {
   "use strict";
@@ -679,8 +744,8 @@
       { id: "products", label: "المنتجات", icon: "products" },
       { id: "categories", label: "الفئات", icon: "categories" },
       { id: "ads", label: "الإعلانات", icon: "ads", children: [
-        { id: "banners", label: "اعلانات الموقع العامة", icon: "banners" },
-        { id: "home-images", label: "صور الصفحة الرئيسة", icon: "homeimg" }
+        { id: "banners", label: "إعلانات الموقع", icon: "banners" },
+        { id: "home-images", label: "الإعلانات المتحركة", icon: "homeimg" }
       ] }
     ] },
     { id: "sales", label: "المبيعات", icon: "sales", children: [
@@ -1361,26 +1426,32 @@
     await loadDb(); viewCategories();
   }
 
-  // ===== إعلانات الموقع العامة: تصنيفات الصور تحت أقسام الصفحة الرئيسية =====
-  // كل تصنيف له عدد صور، والأقسام تاخذ التصنيفات بالترتيب وتعيد من أول القائمة
-  const AD_MAX = 6;
-  const AD_DEFAULT = [4, 2, 3].map((n, i) => ({ title: "تصنيف رقم " + (i + 1), images: Array.from({ length: n }, () => ({ src: "", src_en: "", link: "" })) }));
-  const HERO_N = 3, HERO_NAMES = ["عروض الموسم", "أبرز الفئات", "عروض عامة"];
+  // ===== إعلانات الموقع: الإعلانات الرئيسية (البانر) وتصنيفات الصور تحت أقسام الرئيسية =====
+  // كل خانة مسكّرة، وتنفتح على صورة عربي وصورة إنجليزي ورابط واحد اختياري. ما ينحفظ شي إلا بزر «حفظ التعديلات»
+  const AD_MAX = 6, HERO_MAX = 10;
+  function normalizeImg(im) { return { src: String((im && im.src) || ""), src_en: String((im && im.src_en) || ""), link: String((im && im.link) || "") }; }
+  const AD_DEFAULT = [4, 2, 3].map((n, i) => ({ title: "تصنيف رقم " + (i + 1), images: Array.from({ length: n }, () => normalizeImg(null)) }));
   let adDraft = [];
   let heroDraft = [];
+  const adOpen = new Set();
+  let adDirty = false;
   // التصميم الافتراضي اللي يطلع في المتجر إذا الصورة فاضية (assets/ads)
   const adDefaultSrc = (name, lang) => "assets/ads/" + (lang || "ar") + "/" + name + ".png";
   const adDefaultName = (key) => {
-    if (key[0] === "h") return "hero-" + (Number(key.split("-")[1]) + 1);
-    const [gi, ii] = key.split("-").map(Number);
+    const [a, b] = key.split("-");
+    if (a === "h") return Number(b) < 3 ? "hero-" + (Number(b) + 1) : "";
+    const gi = Number(a), ii = Number(b);
     return gi < 3 && ii < [4, 2, 3][gi] ? "g" + (gi + 1) + "-" + (ii + 1) : "";
   };
   // المقاس المطلوب لكل مكان: البانر 1200×500، صور الثلاث 600×800، الباقي 800×600
   const adSize = (key, count) => key[0] === "h" ? "1200×500" : count === 3 ? "600×800" : "800×600";
-  const normalizeImg = (im) => ({ src: String((im && im.src) || ""), src_en: String((im && im.src_en) || ""), link: String((im && im.link) || "") });
   const adSvg = (d) => '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + d + "</svg>";
   const AD_UP = adSvg('<path d="M6 15l6-6 6 6"/>'), AD_DOWN = adSvg('<path d="M6 9l6 6 6-6"/>');
   const AD_COPY = adSvg('<rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/>'), AD_DEL = I.trash;
+  const AD_SWAP = adSvg('<path d="M20 11a8 8 0 0 0-14.7-4.4L4 8"/><path d="M4 3v5h5"/><path d="M4 13a8 8 0 0 0 14.7 4.4L20 16"/><path d="M20 21v-5h-5"/>');
+  const AD_UPL = adSvg('<path d="M12 16V4M7 9l5-5 5 5"/><path d="M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/>');
+  const AD_EDIT = adSvg('<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M14 6l4 4"/>');
+  const AD_GRIP = '<svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><circle cx="9" cy="6" r="1.6"/><circle cx="15" cy="6" r="1.6"/><circle cx="9" cy="12" r="1.6"/><circle cx="15" cy="12" r="1.6"/><circle cx="9" cy="18" r="1.6"/><circle cx="15" cy="18" r="1.6"/></svg>';
   function normalizeGroups(list) {
     return list.map((g, gi) => ({
       title: String(g.title || "تصنيف رقم " + (gi + 1)),
@@ -1393,48 +1464,56 @@
     const val = (k) => ((data || []).find((r) => r.key === k) || {}).value;
     const g = val("home_ad_groups"), h = val("home_hero_ads");
     adDraft = normalizeGroups(Array.isArray(g) && g.length ? g : AD_DEFAULT);
-    heroDraft = Array.from({ length: HERO_N }, (_, i) => normalizeImg(Array.isArray(h) ? h[i] : null));
+    heroDraft = Array.isArray(h) && h.length ? h.slice(0, HERO_MAX).map(normalizeImg) : Array.from({ length: 3 }, () => normalizeImg(null));
+  }
+  // تأكيد قبل الحذف: نعم / لا
+  function askConfirm(msg, onYes) {
+    modal("تأكيد", '<p style="margin:0">' + esc(msg) + '</p><div class="acts"><button class="btn" type="button" data-x>لا</button><button class="btn danger" type="button" data-yes>نعم، احذف</button></div>', (m, close) => {
+      m.querySelector("[data-yes]").onclick = () => { close(); onYes(); };
+    });
   }
   async function viewBanners() {
     await loadAdDraft();
+    adOpen.clear();
+    adDirty = false;
     drawAdGroups();
   }
-  // يقرأ ما كتبته في الحقول قبل أي تعديل بنيوي (إضافة، نسخ، حذف، ترتيب، عدد صور)
+  // يقرأ الروابط والأسماء المكتوبة قبل أي إعادة رسم
   function readAdDraft() {
     const v = $("view");
     const val = (sel, fallback) => { const el = v.querySelector(sel); return el ? el.value.trim() : fallback; };
-    const readImg = (key, im) => ({
-      src: val('[data-gsrc="' + key + '"]', im.src),
-      src_en: val('[data-gsrcen="' + key + '"]', im.src_en),
-      link: val('[data-glink="' + key + '"]', im.link)
-    });
-    heroDraft = heroDraft.map((im, i) => readImg("h-" + i, im));
+    heroDraft = heroDraft.map((im, i) => ({ ...im, link: val('[data-glink="h-' + i + '"]', im.link) }));
     adDraft = adDraft.map((g, gi) => ({
       title: val('[data-gtitle="' + gi + '"]', g.title),
-      images: g.images.map((im, ii) => readImg(gi + "-" + ii, im))
+      images: g.images.map((im, ii) => ({ ...im, link: val('[data-glink="' + gi + "-" + ii + '"]', im.link) }))
     }));
   }
-  // خانة صورة إعلان: معاينة + رفع للعربي والإنجليزي + روابط
-  function adSlotHTML(key, im, label, size) {
+  // خانة صورة مسكّرة: تنفتح على العربي والإنجليزي والرابط
+  function adImgCard(key, im, label, size, extra) {
+    const open = adOpen.has(key);
     const def = adDefaultName(key);
-    const side = (lang, src, attr, title) => {
+    const side = (lang, src, title) => {
       const shown = src || (def ? adDefaultSrc(def, lang) : "");
+      const input = '<input type="file" hidden accept="image/png,image/jpeg,image/webp,image/gif" data-gfile="' + key + "|" + lang + '">';
       return '<div class="adg-lang"><b>' + title + "</b>" +
-        (shown ? '<img class="adg-prev" src="' + esc(shown) + '" alt="" loading="lazy">' : '<span class="adg-prev adg-empty">فاضية</span>') +
-        (!src && def ? '<span class="slot">التصميم الافتراضي</span>' : "") +
-        '<input class="input" type="file" accept="image/png,image/jpeg,image/webp,image/gif" data-gfile="' + key + "|" + lang + '" aria-label="رفع صورة ' + title + '">' +
-        '<input class="input" ' + attr + '="' + key + '" value="' + esc(src) + '" placeholder="أو رابط الصورة https (اختياري)" inputmode="url"></div>';
+        (shown
+          ? '<img class="adg-prev" src="' + esc(shown) + '" alt="" loading="lazy">' + (!src ? '<span class="slot">التصميم الافتراضي</span>' : "") +
+            '<label class="btn sm adg-swap">' + AD_SWAP + "تغيير الصورة" + input + "</label>"
+          : '<label class="adg-drop">' + AD_UPL + "<span>رفع صورة</span>" + input + "</label>") + "</div>";
     };
-    return '<div class="adg-img"><span class="slot">' + esc(label) + " · المقاس <bdi dir=\"ltr\">" + size + "</bdi> بكسل</span>" +
-      '<div class="adg-langs">' + side("ar", im.src, "data-gsrc", "عربي") + side("en", im.src_en, "data-gsrcen", "إنجليزي") + "</div>" +
-      '<input class="input" data-glink="' + key + '" value="' + esc(im.link) + '" placeholder="رابط عند الضغط (اختياري)" inputmode="url"></div>';
+    return '<div class="adc' + (open ? " open" : "") + '">' +
+      '<button class="adc-h" type="button" data-gact="toggle" data-k="' + key + '" aria-expanded="' + open + '"><span>' + esc(label) + '</span><span class="muted adc-size"><bdi dir="ltr">' + size + "</bdi></span>" + I.chev + "</button>" +
+      (open ? '<div class="adc-b"><div class="adg-langs">' + side("ar", im.src, "عربي") + side("en", im.src_en, "إنجليزي") + "</div>" +
+        '<label class="field" style="margin:0"><span>رابط عند الضغط (اختياري)</span><input class="input" data-glink="' + key + '" value="' + esc(im.link) + '" placeholder="https://" inputmode="url" dir="ltr"></label>' +
+        (extra || "") + "</div>" : "") + "</div>";
   }
   function drawAdGroups() {
-    const hero = '<div class="panel-card adg"><div class="adg-h"><b>البانر المتحرك فوق</b></div>' +
-      '<p class="muted" style="margin:0 0 8px">3 شرائح في أعلى الصفحة الرئيسية. الإنجليزي يطلع لزوار اللغة الإنجليزية، وإذا فاضي تطلع العربية.</p>' +
-      heroDraft.map((im, i) => adSlotHTML("h-" + i, im, "الشريحة " + (i + 1) + ": " + HERO_NAMES[i], adSize("h"))).join("") + "</div>";
+    const hero = '<div class="panel-card adg"><div class="adg-h"><h3 class="adg-t">الإعلانات الرئيسية</h3></div>' +
+      heroDraft.map((im, i) => adImgCard("h-" + i, im, "الشريحة رقم " + (i + 1), adSize("h"),
+        '<button class="btn sm danger" type="button" data-gact="hdel" data-g="' + i + '">' + AD_DEL + "حذف الشريحة</button>")).join("") +
+      '<button class="btn full" type="button" data-gact="hadd"' + (heroDraft.length >= HERO_MAX ? " disabled" : "") + ">+ إضافة شريحة</button></div>";
     const groups = adDraft.map((g, gi) => {
-      const imgs = g.images.map((im, ii) => adSlotHTML(gi + "-" + ii, im, "الصورة " + (ii + 1), adSize("g", g.images.length))).join("");
+      const imgs = g.images.map((im, ii) => adImgCard(gi + "-" + ii, im, "الصورة " + (ii + 1), adSize("g", g.images.length))).join("");
       return '<div class="panel-card adg">' +
         '<div class="adg-h"><input class="input" data-gtitle="' + gi + '" value="' + esc(g.title) + '" aria-label="اسم التصنيف">' +
           '<div class="adg-acts">' +
@@ -1450,20 +1529,21 @@
         imgs + "</div>";
     }).join("");
     $("view").innerHTML =
-      '<div class="head"><div class="grow"><h2>اعلانات الموقع العامة</h2><p>البانر المتحرك فوق، وتحته التصنيفات: كل تصنيف يعرض عدد صوره تحت قسم في الصفحة الرئيسية، والأقسام تاخذ التصنيفات بالترتيب وتعيد من أول القائمة. الصورة الفاضية يطلع مكانها التصميم الافتراضي.</p></div></div>' +
-      hero + groups +
+      '<div class="head"><div class="grow"><h2>إعلانات الموقع</h2></div></div>' +
+      hero + '<h3 class="adg-sec">التصنيفات</h3>' + groups +
       '<button class="btn full" type="button" data-gact="add" style="margin-bottom:10px">+ تصنيف جديد</button>' +
-      '<button class="btn primary full" type="button" data-gact="save">حفظ الكل</button>';
+      '<div class="save-bar"><span class="muted">' + (adDirty ? "فيه تعديلات ما انحفظت" : "") + '</span><button class="btn primary" type="button" data-gact="save">' + I.save + "حفظ التعديلات</button></div>";
     $("view").onclick = (e) => {
       const b = e.target.closest("[data-gact]");
-      if (b && !b.disabled) adAction(b.dataset.gact, Number(b.dataset.g));
+      if (b && !b.disabled) adAction(b.dataset.gact, Number(b.dataset.g), b.dataset.k);
     };
+    $("view").oninput = (e) => { if (e.target.matches("[data-glink],[data-gtitle]") && !adDirty) { adDirty = true; const s = $("view").querySelector(".save-bar .muted"); if (s) s.textContent = "فيه تعديلات ما انحفظت"; } };
     $("view").onchange = (e) => {
       const f = e.target.closest ? e.target.closest("[data-gfile]") : null;
       if (f && f.files && f.files[0]) { const [key, lang] = f.dataset.gfile.split("|"); uploadAdImage(key, lang, f.files[0]); }
     };
   }
-  // رفع صورة من الجهاز إلى التخزين (bucket: ad-images) ثم تعبئة رابطها تلقائياً
+  // رفع صورة من الجهاز إلى التخزين (bucket: ad-images)، وتنحفظ في الموقع بعد «حفظ التعديلات»
   async function uploadAdImage(key, lang, file) {
     if (!/^image\/(png|jpe?g|webp|gif)$/i.test(file.type)) return toast("اختر صورة PNG أو JPG أو WEBP أو GIF", "err");
     if (file.size > 5 * 1024 * 1024) return toast("حجم الصورة لازم يكون أقل من 5MB", "err");
@@ -1477,64 +1557,37 @@
     const [a, b] = key.split("-");
     const im = a === "h" ? heroDraft[Number(b)] : adDraft[Number(a)].images[Number(b)];
     im[lang === "en" ? "src_en" : "src"] = pub.data.publicUrl;
+    adDirty = true;
     drawAdGroups();
-    toast("تم رفع الصورة. اضغط حفظ الكل");
+    toast("تم رفع الصورة. اضغط حفظ التعديلات");
   }
-  // ===== صور الصفحة الرئيسة: نفس ترتيب الصفحة الرئيسية بدون منتجات =====
-  async function viewHomeImages() {
-    const [, c] = await Promise.all([
-      loadAdDraft(),
-      sb.from("categories").select("id,name_ar,hidden,parent_id,position").is("parent_id", null).eq("hidden", false).order("position", { ascending: true })
-    ]);
-    if (c.error) throw new Error(c.error.message);
-    const sections = ["الخصومات"].concat((c.data || []).map((x) => x.name_ar || "فئة"));
-    const shown = new Set();
-    const html = sections.map((name, si) => {
-      const gi = si % adDraft.length;
-      const grp = adDraft[gi];
-      const first = !shown.has(gi);
-      shown.add(gi);
-      const editor = grp.images.map((im, ii) =>
-        '<div class="adg-img"><span class="slot">الصورة ' + (ii + 1) + "</span>" +
-          '<input class="input" data-gsrc="' + gi + "-" + ii + '" value="' + esc(im.src) + '" placeholder="رابط الصورة https (اختياري)" inputmode="url">' +
-          '<input class="input" data-glink="' + gi + "-" + ii + '" value="' + esc(im.link) + '" placeholder="رابط عند الضغط (اختياري)" inputmode="url"></div>').join("");
-      const thumbs = grp.images.map((im, ii) => im.src ? '<img src="' + esc(im.src) + '" alt="" loading="lazy">' : '<span class="hi-num">' + (ii + 1) + "</span>").join("");
-      return '<div class="panel-card hi-sec">' +
-        '<div class="hi-h"><b>' + esc(name) + '</b><span class="muted">القسم ' + (si + 1) + "</span></div>" +
-        '<div class="hi-ph">مكان بطاقة المنتجات (بدون منتجات)</div>' +
-        '<div class="hi-ph hi-ph2">مكان لباقة المنتجات (بدون منتجات، نفس المساحة)</div>' +
-        '<div><span class="muted">التصنيف رقم ' + (gi + 1) + " · " + grp.images.length + " صور" + (first ? "" : " (يتكرر، عدّل من أول ظهور)") + "</span>" +
-        (first ? editor : '<div class="hi-thumbs">' + thumbs + "</div>") + "</div></div>";
-    }).join("");
-    $("view").innerHTML =
-      '<div class="head"><div class="grow"><h2>صور الصفحة الرئيسة</h2><p>نفس ترتيب الصفحة الرئيسية بدون منتجات. كل قسم ياخذ التصنيف بالترتيب، والتعديل يصير من أول ظهور لكل تصنيف.</p></div></div>' +
-      html +
-      '<button class="btn primary full" type="button" data-gact="save">حفظ الكل</button>';
-    $("view").onclick = (e) => {
-      const b = e.target.closest("[data-gact]");
-      if (b) adAction(b.dataset.gact, 0);
-    };
-  }
-  function adAction(act, gi) {
+  function adAction(act, gi, key) {
     readAdDraft();
     const G = adDraft;
     if (act === "save") return saveAdGroups();
+    if (act === "toggle") { adOpen.has(key) ? adOpen.delete(key) : adOpen.add(key); return drawAdGroups(); }
+    if (act === "hadd" && heroDraft.length < HERO_MAX) { heroDraft.push(normalizeImg(null)); adOpen.add("h-" + (heroDraft.length - 1)); }
+    if (act === "hdel") {
+      if (heroDraft.length === 1) return toast("لازم تبقى شريحة وحدة على الأقل", "err");
+      return askConfirm("متأكد إنك تبي تحذف الشريحة رقم " + (gi + 1) + "؟", () => { heroDraft.splice(gi, 1); adOpen.clear(); adDirty = true; drawAdGroups(); });
+    }
     if (act === "add") G.push({ title: "تصنيف رقم " + (G.length + 1), images: Array.from({ length: 4 }, () => normalizeImg(null)) });
     if (act === "up" && gi > 0) [G[gi - 1], G[gi]] = [G[gi], G[gi - 1]];
     if (act === "down" && gi < G.length - 1) [G[gi + 1], G[gi]] = [G[gi], G[gi + 1]];
     if (act === "copy") G.splice(gi + 1, 0, JSON.parse(JSON.stringify(G[gi])));
     if (act === "del") {
       if (G.length === 1) return toast("لازم يبقى تصنيف واحد على الأقل", "err");
-      G.splice(gi, 1);
+      return askConfirm("متأكد إنك تبي تحذف «" + G[gi].title + "»؟", () => { G.splice(gi, 1); adOpen.clear(); adDirty = true; drawAdGroups(); });
     }
     if (act === "more" && G[gi].images.length < AD_MAX) G[gi].images.push(normalizeImg(null));
     if (act === "fewer" && G[gi].images.length > 1) G[gi].images.pop();
+    if (["up", "down", "copy"].includes(act)) adOpen.clear();
+    adDirty = true;
     drawAdGroups();
   }
   async function saveAdGroups() {
     readAdDraft();
     for (const im of heroDraft.concat(...adDraft.map((g) => g.images))) {
-      if ((im.src && !safeUrl(im.src)) || (im.src_en && !safeUrl(im.src_en))) return toast("رابط الصورة لازم يبدأ بـ https://", "err");
       if (im.link && !safeUrl(im.link)) return toast("رابط الضغط لازم يبدأ بـ https://", "err");
     }
     const value = adDraft.map((g, gi) => ({ title: g.title || "تصنيف رقم " + (gi + 1), images: g.images.map(normalizeImg) }));
@@ -1545,8 +1598,339 @@
       { key: "home_hero_ads", value: hero, updated_at: now }
     ], { onConflict: "key" });
     if (error) return toast("تعذر الحفظ: " + error.message, "err");
-    toast("تم حفظ الإعلانات");
-    adDraft = value; heroDraft = hero; drawAdGroups();
+    toast("تم حفظ التعديلات");
+    adDraft = value; heroDraft = hero; adDirty = false; drawAdGroups();
+  }
+
+  // ===== الإعلانات المتحركة: شرائط نصية تنحط بين أقسام الرئيسية =====
+  // المعاينة مخطط للصفحة الرئيسية بترتيبها، والشرائط وحدها تنسحب. ما ينحفظ شي إلا بزر «حفظ التعديلات»
+  const SS = window.ShowbizStrips;
+  let stDraft = null;
+  const stOpen = new Set();
+  let stDirty = false;
+  const ccName = (c) => (SS.COUNTRIES.find((x) => x[0] === c) || [c, c])[1];
+  async function viewStrips() {
+    const [r] = await Promise.all([sb.from("settings").select("value").eq("key", "home_strips").maybeSingle(), loadAdDraft()]);
+    if (r.error) throw new Error(r.error.message);
+    stDraft = SS.cleanConfig(r.data && r.data.value) || SS.defaultConfig();
+    stOpen.clear();
+    stDirty = false;
+    drawStrips();
+  }
+  // لمين يطلع الإعلان
+  function itemScope(it) {
+    if (it.mode === "same") return "لكل الدول";
+    const cs = Object.keys(it.per);
+    if (cs.length === SS.CODES.length) return "لكل الدول (نص لكل دولة)";
+    return cs.length === 1 ? "فقط " + ccName(cs[0]) : "حسب الدولة: " + cs.map(ccName).join("، ");
+  }
+  function groupScope(g) { return g.items.length === 1 ? itemScope(g.items[0]) : g.items.length + " إعلانات تتبدّل"; }
+  // أول إعلان يطلع في المجموعة (للمعاينة)
+  function firstVariant(g) {
+    for (const it of g.items) {
+      if (it.mode === "same") return { style: it.style, text: it.text, item: it };
+      const c = Object.keys(it.per)[0];
+      if (c) return { style: it.per[c].style || it.style, text: it.per[c], item: it };
+    }
+    return null;
+  }
+  const stripPrev = (v) => v ? SS.render(v.style, v.text, { lang: "ar", timerEnd: v.item.timerEnd, still: true }) : '<div class="muted">فاضي</div>';
+  function groupCard(g) {
+    const open = stOpen.has(g.id);
+    const one = g.items.length === 1;
+    const rows = open ? g.items.map((it, ii) => {
+      const head = '<div class="sg-item"><div class="sg-row"><b>' + (one ? "الإعلان" : "الإعلان " + (ii + 1)) + '</b><span class="muted">' + esc(itemScope(it)) + "</span>" +
+        '<button class="btn sm" type="button" data-sact="edit" data-g="' + g.id + '" data-i="' + ii + '" aria-label="تعديل">' + AD_EDIT + "</button>" +
+        '<button class="btn sm danger" type="button" data-sact="idel" data-g="' + g.id + '" data-i="' + ii + '" aria-label="حذف">' + AD_DEL + "</button></div>";
+      if (it.mode === "same") return head + '<div class="sg-prev">' + SS.render(it.style, it.text, { lang: "ar", timerEnd: it.timerEnd, still: true }) + "</div></div>";
+      return head + Object.keys(it.per).map((c) =>
+        '<div class="sg-cc"><div class="sg-row"><span>' + esc(ccName(c)) + (it.per[c].style ? ' <span class="pill">تنسيق خاص</span>' : "") + "</span>" +
+          '<button class="btn sm" type="button" data-sact="cedit" data-g="' + g.id + '" data-i="' + ii + '" data-c="' + c + '" aria-label="تعديل ' + esc(ccName(c)) + '">' + AD_EDIT + "</button>" +
+          '<button class="btn sm danger" type="button" data-sact="cdel" data-g="' + g.id + '" data-i="' + ii + '" data-c="' + c + '" aria-label="حذف ' + esc(ccName(c)) + '">' + AD_DEL + "</button></div>" +
+          '<div class="sg-prev">' + SS.render(it.per[c].style || it.style, it.per[c], { lang: "ar", timerEnd: it.timerEnd, still: true }) + "</div></div>").join("") + "</div>";
+    }).join("") : "";
+    return '<div class="sg-card" data-gid="' + g.id + '">' +
+      '<div class="sg-top"><span class="grip" data-sgrip="' + g.id + '" aria-label="اسحب لتغيير المكان">' + AD_GRIP + "</span>" +
+        '<div class="sg-main"><div class="sg-prev">' + stripPrev(firstVariant(g)) + '</div><span class="muted sg-scope">' + esc(groupScope(g)) + "</span></div>" +
+        (one ? '<button class="btn sm" type="button" data-sact="edit" data-g="' + g.id + '" data-i="0" aria-label="تعديل">' + AD_EDIT + "</button>" : "") +
+        '<button class="btn sm danger" type="button" data-sact="gdel" data-g="' + g.id + '" aria-label="حذف">' + AD_DEL + "</button>" +
+        '<button class="btn sm sg-chev" type="button" data-sact="toggle" data-g="' + g.id + '" aria-expanded="' + open + '" aria-label="التفاصيل">' + I.chev + "</button></div>" +
+      rows + "</div>";
+  }
+  function slotHTML(slot, label) {
+    const gs = stDraft.groups.filter((g) => g.slot === slot);
+    return '<div class="s-slot" data-slot="' + slot + '"><span class="s-slot-l">' + label + "</span>" + gs.map(groupCard).join("") + "</div>";
+  }
+  function drawStrips() {
+    const heroImg = (heroDraft[0] && heroDraft[0].src) || adDefaultSrc("hero-1", "ar");
+    let layout = slotHTML("top", "مكان شريط فوق الهيدر") +
+      '<div class="s-blk">الهيدر: الشعار والبحث</div>' +
+      '<div class="s-blk s-hero"><img src="' + esc(heroImg) + '" alt=""><span>الإعلانات الرئيسية</span></div>' +
+      slotHTML("hero", "تحت الإعلانات الرئيسية") +
+      '<div class="s-blk">الفئات وعروض اليوم</div>' +
+      slotHTML("cats", "تحت الفئات");
+    adDraft.forEach((g, i) => {
+      const thumbs = g.images.map((im, j) => { const src = im.src || (adDefaultName(i + "-" + j) ? adDefaultSrc(adDefaultName(i + "-" + j), "ar") : ""); return src ? '<img src="' + esc(src) + '" alt="">' : "<span></span>"; }).join("");
+      layout += '<div class="s-blk"><span>القسم ' + (i + 1) + ": " + (i === 0 ? "الخصومات" : "الفئات") + '</span><div class="s-thumbs">' + thumbs + "</div></div>" + slotHTML("sec-" + i, "تحت القسم " + (i + 1));
+    });
+    $("view").innerHTML =
+      '<div class="head"><div class="grow"><h2>الإعلانات المتحركة</h2></div></div>' +
+      '<button class="btn primary full" type="button" data-sact="add" style="margin-bottom:14px">+ إضافة</button>' +
+      '<div class="s-layout">' + layout + "</div>" +
+      '<div class="save-bar"><span class="muted">' + (stDirty ? "فيه تعديلات ما انحفظت" : "") + '</span><button class="btn primary" type="button" data-sact="save">' + I.save + "حفظ التعديلات</button></div>";
+    $("view").onclick = (e) => {
+      const b = e.target.closest("[data-sact]");
+      if (b && !b.disabled) stripAction(b.dataset.sact, b.dataset.g, Number(b.dataset.i), b.dataset.c);
+    };
+    $("view").onpointerdown = (e) => { const h = e.target.closest("[data-sgrip]"); if (h) startStripDrag(e, h.dataset.sgrip); };
+    $("view").oninput = null; $("view").onchange = null;
+  }
+  const findGroup = (id) => stDraft.groups.find((g) => g.id === id);
+  function markStrips() { stDirty = true; drawStrips(); }
+  function stripAction(act, gid, ii, cc) {
+    const g = gid ? findGroup(gid) : null;
+    if (act === "save") return saveStrips();
+    if (act === "add") return openStripEditor(null, null, null);
+    if (act === "toggle") { stOpen.has(gid) ? stOpen.delete(gid) : stOpen.add(gid); return drawStrips(); }
+    if (act === "edit") return openStripEditor(g, ii, null);
+    if (act === "cedit") return openStripEditor(g, ii, cc);
+    if (act === "gdel") return askConfirm("متأكد إنك تبي تحذف هالإعلان" + (g.items.length > 1 ? " وكل اللي داخل مجموعته" : "") + "؟", () => { stDraft.groups = stDraft.groups.filter((x) => x !== g); markStrips(); });
+    if (act === "idel") return askConfirm("متأكد إنك تبي تحذف هالإعلان؟", () => { g.items.splice(ii, 1); if (!g.items.length) stDraft.groups = stDraft.groups.filter((x) => x !== g); markStrips(); });
+    if (act === "cdel") return askConfirm("متأكد إنك تبي تحذف نسخة " + ccName(cc) + "؟", () => {
+      const it = g.items[ii];
+      delete it.per[cc];
+      if (!Object.keys(it.per).length) g.items.splice(ii, 1);
+      if (!g.items.length) stDraft.groups = stDraft.groups.filter((x) => x !== g);
+      markStrips();
+    });
+  }
+  // ----- السحب: فوق شريط ثاني = دمج في مجموعة، فوقه أو تحته = ترتيب، في مكان فاضي = نقل -----
+  function startStripDrag(e, gid) {
+    const card = $("view").querySelector('.sg-card[data-gid="' + gid + '"]');
+    if (!card) return;
+    e.preventDefault();
+    const r = card.getBoundingClientRect();
+    const ghost = card.cloneNode(true);
+    ghost.className = "sg-card sg-ghost";
+    ghost.style.width = r.width + "px";
+    document.body.appendChild(ghost);
+    card.classList.add("dragging");
+    const dy = e.clientY - r.top;
+    let target = null, timer = null, lastY = e.clientY;
+    const clear = () => $("view").querySelectorAll(".drop-merge,.drop-before,.drop-after,.drop-slot").forEach((x) => x.classList.remove("drop-merge", "drop-before", "drop-after", "drop-slot"));
+    const move = (ev) => {
+      lastY = ev.clientY;
+      ghost.style.top = (ev.clientY - dy) + "px";
+      ghost.style.left = r.left + "px";
+      clear();
+      target = null;
+      const el = document.elementFromPoint(ev.clientX, ev.clientY);
+      const over = el && el.closest(".sg-card:not(.sg-ghost)");
+      if (over && over !== card) {
+        const o = over.getBoundingClientRect(), y = (ev.clientY - o.top) / o.height;
+        const mode = y < 0.28 ? "before" : y > 0.72 ? "after" : "merge";
+        over.classList.add("drop-" + mode);
+        target = { mode, gid: over.dataset.gid };
+      } else {
+        const sl = el && el.closest(".s-slot");
+        if (sl && !(over === card)) { sl.classList.add("drop-slot"); target = { mode: "slot", slot: sl.dataset.slot }; }
+      }
+    };
+    // تمرير تلقائي إذا قرّبت من طرف الشاشة
+    timer = setInterval(() => { if (lastY < 70) window.scrollBy(0, -12); else if (lastY > window.innerHeight - 70) window.scrollBy(0, 12); }, 30);
+    const up = () => {
+      document.removeEventListener("pointermove", move);
+      document.removeEventListener("pointerup", up);
+      document.removeEventListener("pointercancel", up);
+      clearInterval(timer);
+      ghost.remove();
+      card.classList.remove("dragging");
+      clear();
+      if (target) applyStripDrop(gid, target);
+    };
+    move(e);
+    document.addEventListener("pointermove", move);
+    document.addEventListener("pointerup", up);
+    document.addEventListener("pointercancel", up);
+  }
+  function applyStripDrop(gid, t) {
+    const G = stDraft.groups, g = findGroup(gid);
+    if (!g) return;
+    if (t.mode === "merge") {
+      const to = findGroup(t.gid);
+      to.items.push(...g.items);
+      stDraft.groups = G.filter((x) => x !== g);
+      stOpen.add(to.id);
+      toast("انضاف للمجموعة، ويتبدّلون في نفس المكان");
+    } else if (t.mode === "slot") {
+      G.splice(G.indexOf(g), 1);
+      g.slot = t.slot;
+      G.push(g);
+    } else {
+      const to = findGroup(t.gid);
+      G.splice(G.indexOf(g), 1);
+      g.slot = to.slot;
+      G.splice(G.indexOf(to) + (t.mode === "after" ? 1 : 0), 0, g);
+    }
+    markStrips();
+  }
+  // ----- نافذة الإضافة والتعديل (الخلفية مغبّشة) -----
+  // cc: تعديل نسخة دولة وحدة (نصها وتنسيقها الخاص)
+  function openStripEditor(group, ii, cc) {
+    const editing = group ? group.items[ii] : null;
+    const it = editing ? JSON.parse(JSON.stringify(editing)) : SS.cleanItem({ mode: "same", style: SS.DEF });
+    let style = SS.cleanStyle(cc ? (it.per[cc].style || it.style) : it.style);
+    const sel = new Set(it.mode === "country" ? Object.keys(it.per) : []);
+    const texts = {};
+    SS.CODES.forEach((c) => { texts[c] = it.per[c] ? { ar: it.per[c].ar, en: it.per[c].en } : { ar: "", en: "" }; });
+    const opt = (list, v) => list.map((x) => '<option value="' + x[0] + '"' + (String(x[0]) === String(v) ? " selected" : "") + ">" + x[1] + "</option>").join("");
+    const toLocal = (iso) => { if (!iso) return ""; const d = new Date(iso); d.setMinutes(d.getMinutes() - d.getTimezoneOffset()); return d.toISOString().slice(0, 16); };
+    const title = cc ? "تعديل نسخة " + ccName(cc) : editing ? "تعديل الإعلان" : "إضافة إعلان متحرك";
+    const ov = document.createElement("div");
+    ov.className = "smodal";
+    ov.innerHTML = '<div class="box" role="dialog" aria-modal="true"><div class="row" style="justify-content:space-between;margin-bottom:12px"><h3 style="margin:0">' + esc(title) + '</h3><button class="close" type="button" data-x aria-label="إغلاق">✕</button></div>' +
+      (cc
+        ? '<div class="se-txt"><label class="field"><span>النص عربي</span><input class="input" data-t="ar" value="' + esc(texts[cc].ar) + '"></label><label class="field"><span>النص إنجليزي (اختياري)</span><input class="input" dir="ltr" data-t="en" value="' + esc(texts[cc].en) + '"></label></div>'
+        : '<label class="field"><span>الدول</span><select class="input" id="seMode"><option value="same"' + (it.mode === "same" ? " selected" : "") + '>كل الدول (نص واحد)</option><option value="country"' + (it.mode === "country" ? " selected" : "") + '>حسب الدولة (نص لكل دولة)</option></select></label>' +
+          '<div id="seSame" class="se-txt"><label class="field"><span>النص عربي</span><input class="input" id="seAr" value="' + esc(it.text.ar) + '" placeholder="مثلاً: توصيل مجاني لكل الطلبات"></label><label class="field"><span>النص إنجليزي (اختياري)</span><input class="input" dir="ltr" id="seEn" value="' + esc(it.text.en) + '"></label></div>' +
+          '<div id="seCountry"><div class="se-chips" id="seChips"></div><div id="seRows"></div></div>') +
+      '<div class="se-grid">' +
+        '<label class="field"><span>شكل العنصر</span><select class="input" data-s="kind">' + opt(SS.KINDS, style.kind) + "</select></label>" +
+        '<label class="field"><span>طريقة العرض</span><select class="input" data-s="anim">' + opt(SS.ANIMS, style.anim) + "</select></label>" +
+        '<label class="field"><span>السرعة</span><select class="input" data-s="spd">' + opt(SS.SPEEDS, style.spd) + "</select></label>" +
+        '<label class="field"><span>الحجم</span><select class="input" data-s="sz">' + opt(SS.SIZES, style.sz) + "</select></label>" +
+        '<label class="field"><span>الوزن</span><select class="input" data-s="wt">' + opt(SS.WEIGHTS, style.wt) + "</select></label>" +
+        '<label class="field"><span>الخط</span><select class="input" data-s="font"><optgroup label="عربي">' + SS.FONTS_AR.map((f) => "<option" + (f === style.font ? " selected" : "") + ">" + f + "</option>").join("") + '</optgroup><optgroup label="English">' + SS.FONTS_EN.map((f) => "<option" + (f === style.font ? " selected" : "") + ">" + f + "</option>").join("") + "</optgroup></select></label>" +
+      "</div>" +
+      '<div class="field"><span>الخلفية</span><div class="se-bgs">' + SS.BGS.map((b) => '<button type="button" class="se-sw" data-bg="' + b[0] + '" aria-label="' + b[1] + '" title="' + b[1] + '" style="background:' + b[0] + '"></button>').join("") + "</div></div>" +
+      '<div class="field"><span>لون الخط</span><button type="button" class="btn se-cbtn" id="seCol"><span class="se-dot" id="seDot"></span><span id="seHex" dir="ltr"></span>' + I.chev + "</button>" +
+        '<div class="se-cp" id="seCp" hidden><div class="se-pal">' + ["#FFFFFF", "#FBF6F2", "#F0B49B", "#D9734E", "#C2603C", "#2B2B2B", "#000000", "#6E655F", "#E24B4A", "#F28C28", "#EFB800", "#2E9E5B", "#1D9E75", "#378ADD", "#534AB7", "#D4537E"].map((c) => '<button type="button" data-fg="' + c + '" aria-label="' + c + '" style="background:' + c + '"></button>').join("") + "</div>" +
+        '<label class="field"><span>درجة اللون</span><input type="range" class="se-hue" id="seHue" min="0" max="360" value="20"></label>' +
+        '<label class="field"><span>الفتاحة</span><input type="range" id="seLit" min="10" max="95" value="60"></label>' +
+        '<label class="field"><span>كود اللون</span><input class="input" id="seHexIn" dir="ltr" maxlength="7" placeholder="#FFFFFF"></label><span class="se-err" id="seHexErr"></span></div></div>' +
+      (cc ? "" :
+        '<div id="seTimer" class="field"><span>وقت انتهاء العدّاد</span><input class="input" type="datetime-local" id="seEnd" value="' + toLocal(it.timerEnd) + '"></div>' +
+        '<label class="se-check"><input type="checkbox" id="seHide"' + (it.hideAt ? " checked" : "") + "> يختفي بعد فترة</label>" +
+        '<div id="seHideBox" class="field"' + (it.hideAt ? "" : " hidden") + '><span>يختفي في</span><input class="input" type="datetime-local" id="seHideAt" value="' + toLocal(it.hideAt) + '"></div>') +
+      '<div class="field"><span>المعاينة</span>' + (cc ? "" : '<select class="input" id="sePrevC" style="margin-bottom:8px"></select>') + '<div class="se-prev" id="sePrev"></div></div>' +
+      '<span class="se-err" id="seErr"></span>' +
+      '<div class="acts"><button class="btn" type="button" id="seReset">' + AD_SWAP + 'رجوع للطبيعي</button><button class="btn" type="button" data-x>إلغاء</button><button class="btn primary" type="button" id="seOk">' + (editing ? "حفظ" : "إضافة") + "</button></div></div>";
+    document.body.appendChild(ov);
+    const q = (s) => ov.querySelector(s);
+    const close = () => ov.remove();
+    ov.addEventListener("click", (e) => { if (e.target === ov || e.target.closest("[data-x]")) close(); });
+    const mode = () => cc ? "country" : q("#seMode").value;
+    function drawCountries() {
+      if (cc) return;
+      q("#seSame").hidden = mode() !== "same";
+      q("#seCountry").hidden = mode() !== "country";
+      q("#seChips").innerHTML = '<label><input type="checkbox" data-all' + (sel.size === SS.CODES.length ? " checked" : "") + "> كل الدول</label>" +
+        SS.COUNTRIES.map((c) => '<label><input type="checkbox" data-cc="' + c[0] + '"' + (sel.has(c[0]) ? " checked" : "") + "> " + c[1] + "</label>").join("");
+      q("#seRows").innerHTML = SS.COUNTRIES.filter((c) => sel.has(c[0])).map((c) =>
+        '<div class="se-crow"><b>' + c[1] + '</b><input class="input" data-cc-ar="' + c[0] + '" value="' + esc(texts[c[0]].ar) + '" placeholder="النص عربي"><input class="input" dir="ltr" data-cc-en="' + c[0] + '" value="' + esc(texts[c[0]].en) + '" placeholder="English (optional)"></div>').join("") ||
+        '<span class="muted">اختر دولة وحدة على الأقل.</span>';
+      const pc = q("#sePrevC"), keep = pc.value;
+      const list = mode() === "same" ? [["", "كل الدول"]] : SS.COUNTRIES.filter((c) => sel.has(c[0])).map((c) => [c[0], c[1]]);
+      pc.innerHTML = list.map((c) => '<option value="' + c[0] + '">' + c[1] + "</option>").join("");
+      if (list.some((c) => c[0] === keep)) pc.value = keep;
+    }
+    function curText() {
+      if (cc) return { ar: q('[data-t="ar"]').value.trim(), en: q('[data-t="en"]').value.trim() };
+      if (mode() === "same") return { ar: q("#seAr").value.trim(), en: q("#seEn").value.trim() };
+      const c = q("#sePrevC").value;
+      return c ? texts[c] : { ar: "", en: "" };
+    }
+    function drawPrev() {
+      ov.querySelectorAll("[data-s]").forEach((el) => { el.value = String(style[el.dataset.s]); });
+      ov.querySelectorAll(".se-sw").forEach((b) => b.classList.toggle("on", b.dataset.bg === style.bg));
+      ov.querySelectorAll("[data-fg]").forEach((b) => b.classList.toggle("on", b.dataset.fg === style.fg));
+      q("#seDot").style.background = style.fg;
+      q("#seHex").textContent = style.fg;
+      if (document.activeElement !== q("#seHexIn")) q("#seHexIn").value = style.fg;
+      q('[data-s="spd"]').disabled = style.anim === "static";
+      if (!cc) q("#seTimer").hidden = style.kind !== "timer";
+      const end = cc ? it.timerEnd : (q("#seEnd").value ? new Date(q("#seEnd").value).toISOString() : "");
+      const t = curText();
+      q("#sePrev").innerHTML = t.ar || t.en ? SS.render(style, t, { lang: "ar", timerEnd: end }) : '<div class="muted">اكتب النص عشان تشوف المعاينة</div>';
+    }
+    const hsl = (h, s, l) => { s /= 100; l /= 100; const k = (n) => (n + h / 30) % 12, a = s * Math.min(l, 1 - l), f = (n) => l - a * Math.max(-1, Math.min(k(n) - 3, Math.min(9 - k(n), 1))); return "#" + [f(0), f(8), f(4)].map((x) => Math.round(x * 255).toString(16).padStart(2, "0")).join("").toUpperCase(); };
+    ov.addEventListener("input", (e) => {
+      const el = e.target;
+      if (el.dataset.ccAr) texts[el.dataset.ccAr].ar = el.value;
+      if (el.dataset.ccEn) texts[el.dataset.ccEn].en = el.value;
+      if (el.id === "seHue" || el.id === "seLit") style.fg = hsl(+q("#seHue").value, 80, +q("#seLit").value);
+      if (el.id === "seHexIn") {
+        let v = el.value.trim(); if (v && v[0] !== "#") v = "#" + v;
+        if (/^#[0-9a-fA-F]{6}$/.test(v)) { style.fg = v.toUpperCase(); q("#seHexErr").textContent = ""; }
+        else q("#seHexErr").textContent = v.length >= 7 ? "الكود لازم يكون مثل #D9734E" : "";
+      }
+      drawPrev();
+    });
+    ov.addEventListener("change", (e) => {
+      const el = e.target;
+      if (el.dataset.s) style[el.dataset.s] = ["spd", "sz", "wt"].includes(el.dataset.s) ? Number(el.value) : el.value;
+      if (el.id === "seMode") drawCountries();
+      if (el.hasAttribute("data-all")) { if (el.checked) SS.CODES.forEach((c) => sel.add(c)); else sel.clear(); drawCountries(); }
+      if (el.dataset.cc) { el.checked ? sel.add(el.dataset.cc) : sel.delete(el.dataset.cc); drawCountries(); }
+      if (el.id === "seHide") q("#seHideBox").hidden = !el.checked;
+      drawPrev();
+    });
+    ov.addEventListener("click", (e) => {
+      const b = e.target.closest("button");
+      if (!b) return;
+      if (b.dataset.bg) { style.bg = b.dataset.bg; drawPrev(); }
+      if (b.dataset.fg) { style.fg = b.dataset.fg; drawPrev(); }
+      if (b.id === "seCol") q("#seCp").hidden = !q("#seCp").hidden;
+      if (b.id === "seReset") { style = SS.cleanStyle(SS.DEF); drawPrev(); }
+      if (b.id === "seOk") submit();
+    });
+    function submit() {
+      const err = (m) => { q("#seErr").textContent = m; };
+      if (cc) {
+        const t = curText();
+        if (!t.ar) return err("اكتب النص العربي");
+        it.per[cc] = { ar: t.ar, en: t.en };
+        if (JSON.stringify(style) !== JSON.stringify(SS.cleanStyle(it.style))) it.per[cc].style = SS.cleanStyle(style);
+      } else {
+        it.mode = mode();
+        it.style = SS.cleanStyle(style);
+        if (it.mode === "same") {
+          it.text = curText();
+          if (!it.text.ar) return err("اكتب النص العربي");
+          it.per = {};
+        } else {
+          if (!sel.size) return err("اختر دولة وحدة على الأقل");
+          const empty = SS.CODES.filter((c) => sel.has(c) && !texts[c].ar.trim());
+          if (empty.length) return err("اكتب النص العربي لـ: " + empty.map(ccName).join("، "));
+          const per = {};
+          SS.CODES.forEach((c) => { if (sel.has(c)) { per[c] = { ar: texts[c].ar.trim(), en: texts[c].en.trim() }; const old = editing && editing.per[c]; if (old && old.style) per[c].style = old.style; } });
+          it.per = per;
+          it.text = { ar: "", en: "" };
+        }
+        it.timerEnd = style.kind === "timer" && q("#seEnd").value ? new Date(q("#seEnd").value).toISOString() : "";
+        if (style.kind === "timer" && !it.timerEnd) return err("اختر وقت انتهاء العدّاد");
+        it.hideAt = q("#seHide").checked && q("#seHideAt").value ? new Date(q("#seHideAt").value).toISOString() : "";
+        if (q("#seHide").checked && !it.hideAt) return err("اختر وقت الاختفاء");
+      }
+      const clean = SS.cleanItem(it);
+      if (editing) group.items[ii] = clean;
+      // الإعلان الجديد ينضاف في بداية الصفحة (فوق الهيدر)، وبعدين تسحبه وين ما تبي
+      else stDraft.groups.unshift({ id: SS.uid(), slot: "top", items: [clean] });
+      close();
+      markStrips();
+      toast(editing ? "تم التعديل. اضغط حفظ التعديلات" : "انضاف في بداية الصفحة. اسحبه للمكان اللي تبيه، وبعدين اضغط حفظ التعديلات");
+    }
+    drawCountries();
+    drawPrev();
+  }
+  async function saveStrips() {
+    const value = { groups: stDraft.groups.map((g) => ({ id: g.id, slot: g.slot, items: g.items.map(SS.cleanItem) })) };
+    const { error } = await sb.from("settings").upsert({ key: "home_strips", value: value, updated_at: new Date().toISOString() }, { onConflict: "key" });
+    if (error) return toast("تعذر الحفظ: " + error.message, "err");
+    stDraft = SS.cleanConfig(value) || { groups: [] };
+    stDirty = false;
+    drawStrips();
+    toast("تم حفظ التعديلات");
   }
 
   // ===== الطلبات (قراءة مباشرة من Supabase) =====
@@ -2051,8 +2435,8 @@
     "home": { label: "الرئيسية", view: viewHome },
     "products": { label: "المنتجات", view: viewProducts },
     "categories": { label: "الفئات", view: viewCategories },
-    "banners": { label: "اعلانات الموقع العامة", view: viewBanners },
-    "home-images": { label: "صور الصفحة الرئيسة", view: viewHomeImages },
+    "banners": { label: "إعلانات الموقع", view: viewBanners },
+    "home-images": { label: "الإعلانات المتحركة", view: viewStrips },
     "orders": { label: "الطلبات", view: viewOrders },
     "customers": { label: "الزبائن", view: viewCustomers },
     "settings-store": { label: "اعدادات المتجر", view: viewSettings },

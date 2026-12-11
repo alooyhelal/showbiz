@@ -251,6 +251,10 @@
   .pbanners.tall .pb.has-img { aspect-ratio:3 / 4; }
   .ad .ad-s.has-img { display:block; width:100%; margin:0; padding:0; min-height:0; aspect-ratio:12 / 5; overflow:hidden; border-radius:18px; background:var(--sb-card2); cursor:pointer; }
   .ad .ad-s.has-img[hidden] { display:none; }
+  .ad .ad-s.no-link, .pb.no-link { cursor:default; }
+  #announce.strips { padding:0; background:none; white-space:normal; direction:inherit; }
+  .home-strip { margin:10px 0; }
+  .home-strip .sbs-k-strip { border-radius:12px; }
   .ad-s.has-img img { width:100%; height:100%; object-fit:cover; display:block; }
   .ph-card, .ph-tile { visibility:hidden; }
   .mtitle { transition:font-size .2s, color .2s; }
@@ -349,6 +353,7 @@
 <script src="currency-logos.js"></script>
 <script src="shipping.js"></script>
 <script src="ui.js"></script>
+<script src="strips.js"></script>
 </head>
 <body>
 
@@ -531,7 +536,8 @@
 
   let products = [], loaded = false, loadError = false, rawCount = 0, loadMsg = "";
   let adGroups = null; // تصنيفات الإعلانات من لوحة التحكم (settings: home_ad_groups)
-  let heroAds = null; // صور البانر المتحرك فوق من لوحة التحكم (settings: home_hero_ads)
+  let heroAds = null; // صور الإعلانات الرئيسية (البانر) من لوحة التحكم (settings: home_hero_ads)
+  let stripsCfg = null; // الشرائط المتحركة من لوحة التحكم (settings: home_strips)، وإذا فاضي شريط التوصيل المجاني
   // منتجات CJ للتجربة: قسم منفصل، والمنتجات الوهمية تبقى كما هي
   const CJ_WORKER = "https://shrill-math-8abeshowbiz-api.alooyhelal.workers.dev/";
   // الفئات من لوحة التحكم (جدول الفئات وربط المنتجات)، وإذا ما انقرأت ترجع للبيانات القديمة
@@ -742,17 +748,36 @@
   // تصنيفات الإعلانات: عدد الصور لكل تصنيف، والروابط https فقط. إذا ما فيه شي محفوظ نستخدم الافتراضي
   async function loadAdGroups() {
     try {
-      const { data, error } = await sb.from("settings").select("key,value").in("key", ["home_ad_groups", "home_hero_ads"]);
+      const { data, error } = await sb.from("settings").select("key,value").in("key", ["home_ad_groups", "home_hero_ads", "home_strips"]);
       if (error || !Array.isArray(data)) return;
       const val = (k) => (data.find(r => r.key === k) || {}).value;
       adGroups = cleanAdGroups(val("home_ad_groups"));
       heroAds = cleanHeroAds(val("home_hero_ads"));
+      stripsCfg = ShowbizStrips.cleanConfig(val("home_strips"));
+      renderTopStrips();
     } catch (e) { adGroups = null; heroAds = null; }
   }
   function safeHttps(u) { const s = String(u || "").trim(); return /^https:\/\/[^\s"'<>]+$/i.test(s) ? s : ""; }
   // كل صورة إعلان: src للعربي، src_en للإنجليزي (اختياري)، link عند الضغط
   function cleanAdImg(im) { return { src: safeHttps(im && im.src), src_en: safeHttps(im && im.src_en), link: safeHttps(im && im.link) }; }
-  function cleanHeroAds(v) { return Array.isArray(v) ? v.slice(0, 3).map(cleanAdImg) : null; }
+  function cleanHeroAds(v) { return Array.isArray(v) && v.length ? v.slice(0, 10).map(cleanAdImg) : null; }
+  // الشرائط المتحركة: الشريط اللي فوق الهيدر، والباقي بين أقسام الرئيسية
+  function stripsConfig() { return stripsCfg || ShowbizStrips.defaultConfig(); }
+  function stripsSlot(slot) { return ShowbizStrips.slotHTML(stripsConfig(), slot, state.country, state.lang); }
+  function renderTopStrips() {
+    const box = document.getElementById("announce");
+    if (!box) return;
+    const h = stripsSlot("top");
+    box.innerHTML = h;
+    box.classList.add("strips");
+    box.hidden = !h;
+  }
+  // رابط الإعلان: صفحات موقعنا تنفتح بنفس التبويب (وتبقى لغة الزائر)، والمواقع الثانية بتبويب جديد
+  function adLinkAttrs(u) {
+    let internal = false;
+    try { internal = new URL(u, location.href).host === location.host; } catch (e) {}
+    return 'href="' + esc(u) + '"' + (internal ? "" : ' target="_blank" rel="noopener"');
+  }
   function cleanAdGroups(v) {
     if (!Array.isArray(v)) return null;
     const out = v.slice(0, 30).map(g => ({
@@ -1554,28 +1579,27 @@
   const saleList = () => products.filter(p => cmpUSD(p) > 0);
   // إعلانات متعددة تتنقل تلقائياً كل 7 ثواني، مع أسهم ونقاط
   let adIdx = 0;
-  const AD_N = 3;
+  let AD_N = 3;
   function adHTML() {
     const rtl = document.documentElement.dir === "rtl";
-    // 3 شرائح: عروض الموسم، أبرز الفئات، عروض عامة. الصورة من لوحة التحكم، وإذا فاضية التصميم الافتراضي
-    const slides = [
-      { h: t("adTitle"), go: `data-cat="${SALE}"` },
-      { h: t("adTitle2"), go: `data-cats="all"` },
-      { h: t("adTitle3"), go: `data-cat="${SALE}"` }
-    ];
+    // الإعلانات الرئيسية: أول 3 لها تصميم افتراضي، والشرائح الزيادة تطلع بس إذا لها صورة. بدون رابط ما تودّي لأي مكان
+    const alts = [t("adTitle"), t("adTitle2"), t("adTitle3")];
+    const list = heroAds || [{}, {}, {}];
+    const slides = list.map((im, i) => ({ im, src: adSrc(im) || (i < 3 ? adDefault("hero-" + (i + 1)) : ""), alt: alts[i] || "" })).filter(x => x.src);
+    AD_N = Math.max(1, slides.length);
+    if (adIdx >= AD_N) adIdx = 0;
     return `<div class="ad" id="adBox">
       ${slides.map((s, i) => {
-        const im = (heroAds && heroAds[i]) || {};
-        const img = `<img src="${esc(adSrc(im) || adDefault("hero-" + (i + 1)))}" alt="${esc(s.h)}" ${i ? 'loading="lazy"' : ""} referrerpolicy="no-referrer">`;
+        const img = `<img src="${esc(s.src)}" alt="${esc(s.alt)}" ${i ? 'loading="lazy"' : ""} referrerpolicy="no-referrer">`;
         const vis = `data-ads="${i}" ${i === adIdx ? "" : "hidden"}`;
-        return im.link
-          ? `<a class="ad-s has-img" ${vis} href="${esc(im.link)}" target="_blank" rel="noopener">${img}</a>`
-          : `<button type="button" class="ad-s has-img" ${vis} ${s.go} aria-label="${esc(s.h)}">${img}</button>`;
+        return s.im.link
+          ? `<a class="ad-s has-img" ${vis} ${adLinkAttrs(s.im.link)}>${img}</a>`
+          : `<div class="ad-s has-img no-link" ${vis}>${img}</div>`;
       }).join("")}
       <button class="ad-arr n" data-ad="next" aria-label="next" ${adIdx === AD_N - 1 ? "hidden" : ""}>${rtl ? "‹" : "›"}</button>
       <button class="ad-arr p" data-ad="prev" aria-label="prev" ${adIdx === 0 ? "hidden" : ""}>${rtl ? "›" : "‹"}</button>
     </div>
-    <div class="ad-dots">${[0, 1, 2].map(i => `<button class="ad-dot ${i === adIdx ? "on" : ""}" data-ad="go" data-i="${i}" aria-label="${i + 1}"></button>`).join("")}</div>`;
+    <div class="ad-dots"${AD_N < 2 ? " hidden" : ""}>${Array.from({ length: AD_N }, (_, i) => i).map(i => `<button class="ad-dot ${i === adIdx ? "on" : ""}" data-ad="go" data-i="${i}" aria-label="${i + 1}"></button>`).join("")}</div>`;
   }
   function syncAd() {
     const box = document.getElementById("adBox");
@@ -1614,11 +1638,11 @@
       if (src) {
         const img = `<span class="pb-im"><img src="${esc(src)}" alt="" loading="lazy" referrerpolicy="no-referrer"></span>`;
         return im.link
-          ? `<a class="pb has-img" href="${esc(im.link)}" target="_blank" rel="noopener">${img}</a>`
-          : `<button type="button" class="pb has-img" data-cat="${esc(key)}">${img}</button>`;
+          ? `<a class="pb has-img" ${adLinkAttrs(im.link)}>${img}</a>`
+          : `<div class="pb has-img no-link">${img}</div>`;
       }
       // صورة فارغة: مكان مؤقت برقمها
-      return `<button type="button" class="pb" data-cat="${esc(key)}" style="--c1:${c1};--c2:${c2}"><span class="pb-n">${j + 1}</span><span class="pb-t">${esc(label)}</span><span class="pb-s">${subs[j % subs.length]}</span><span class="pb-cta">${t("shopNow")}</span></button>`;
+      return `<div class="pb no-link" style="--c1:${c1};--c2:${c2}"><span class="pb-n">${j + 1}</span><span class="pb-t">${esc(label)}</span><span class="pb-s">${subs[j % subs.length]}</span></div>`;
     }).join("");
     const cols = imgs.length === 4 ? 2 : Math.min(imgs.length, 3); // 4 صور = شبكة 2×2
     return `<div class="pbanners${imgs.length === 3 ? " tall" : ""}" style="--cols:${cols}">${tiles}</div>`;
@@ -1670,19 +1694,20 @@
     const n = (adGroups || AD_DEFAULT_GROUPS).length;
     const tops = shopCategories();
     const homeTiles = shopTilesHTML();
-    let html = adHTML();
+    const slot = (k) => { const h = stripsSlot(k); return h ? `<div class="home-strip">${h}</div>` : ""; };
+    let html = adHTML() + slot("hero");
     html += `<div class="sec-h"><h3>${t("catsHead")}</h3><button class="linkbtn" data-cats="all">${t("seeAll")}</button></div>`;
     html += homeTiles
       ? `<div class="tiles">${homeTiles}</div>`
       : `<div class="tiles" aria-hidden="true">${'<div class="tile ph-tile"></div>'.repeat(4)}</div>`;
-    html += marqueeHTML();
+    html += marqueeHTML() + slot("cats");
     for (let i = 0; i < n; i++) {
       const sale = i === 0;
       const title = sale ? t("saleTitle") : t("catsHead");
       const key = sale ? SALE : ALL;
       html += `<div class="sec-h"><h3>${esc(title)}</h3><button class="linkbtn" data-cat="${key}">${t("seeAll")}</button></div>`;
       html += `<div class="hs" aria-hidden="true">${phCardHTML()}</div>`;
-      html += bannersHTML(key, title, i);
+      html += bannersHTML(key, title, i) + slot("sec-" + i);
     }
     return html;
   }
@@ -2083,8 +2108,7 @@
     document.getElementById("menuDel").textContent = t("menuDel");
     document.getElementById("menuLogout").textContent = t("logout");
     // الشعار نص بلونين: Show برتقالي و biz تركوازي، بدون رابط
-    document.getElementById("announce").innerHTML = ShowbizUI.announceHTML();
-    ShowbizUI.runAnnounce();
+    renderTopStrips();
     document.getElementById("sideFoot").textContent = ShowbizCore.copyright(state.lang);
     document.getElementById("catBtn").textContent = t("cats");
     document.getElementById("catPanel").innerHTML = catLinksHTML();
