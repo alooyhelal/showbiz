@@ -2,13 +2,14 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="UTF-8">
+<link rel="stylesheet" href="theme.css">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1, user-scalable=no">
 <meta name="claude:viewport-fit-sides" content="cover">
 <title>سجل التصفح</title>
 <script src="version.js"></script>
 <script src="shared.js"></script>
 <style>
-  :root { --bg:#0c1628; --card:#14213a; --card2:#1a2b4a; --line:#2c4168; --fg:#f2f5fa; --muted:#9aa8bf; --orange:#f59e4b; --orange-d:#e0852f; color-scheme:dark; }
+  :root { --bg:var(--sb-bg-2); --card:var(--sb-card); --card2:var(--sb-card2); --line:var(--sb-line-2); --fg:var(--sb-fg-2); --muted:var(--sb-muted); --orange:var(--sb-acc); --orange-d:var(--sb-acc-d); color-scheme:dark; }
   * { box-sizing:border-box; }
   body { margin:0; min-height:100vh; background:var(--bg); color:var(--fg); font-family:'Tajawal',system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif; padding:0 max(16px, env(safe-area-inset-left, 0px)) 110px max(16px, env(safe-area-inset-right, 0px)); }
   h1, h2 { font-family:'Cairo',system-ui,sans-serif; margin:0; }
@@ -29,7 +30,7 @@
   .confirm[hidden] { display:none; }
   .confirm .btns { display:flex; gap:8px; }
   .confirm button { height:34px; padding:0 14px; border-radius:999px; border:1px solid var(--line); background:transparent; color:var(--fg); font:inherit; font-weight:800; cursor:pointer; }
-  .confirm button.yes { background:var(--orange); color:#111; border-color:var(--orange); }
+  .confirm button.yes { background:var(--orange); color:var(--sb-on-acc); border-color:var(--orange); }
 </style>
 </head>
 <body data-xbar>

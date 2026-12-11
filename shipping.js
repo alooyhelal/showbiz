@@ -175,13 +175,13 @@
     s.id = "shipCss";
     s.textContent =
       ".shipbox{margin-top:10px}" +
-      ".shipnote{color:#9aa7bd;font-size:12px;line-height:1.7;margin:6px 0}" +
+      ".shipnote{color:var(--sb-muted);font-size:12px;line-height:1.7;margin:6px 0}" +
       ".shiprate{font-size:11px;opacity:.8}" +
       ".shipopt{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;width:100%;text-align:start;" +
-        "background:transparent;color:inherit;border:1px solid #2c4168;border-radius:12px;padding:10px 12px;margin:6px 0;font:inherit;cursor:pointer}" +
-      ".shipopt.on{border-color:#f59e4b;box-shadow:0 0 0 1px #f59e4b inset}" +
+        "background:transparent;color:inherit;border:1px solid var(--sb-line-2);border-radius:12px;padding:10px 12px;margin:6px 0;font:inherit;cursor:pointer}" +
+      ".shipopt.on{border-color:var(--sb-acc);box-shadow:0 0 0 1px var(--sb-acc) inset}" +
       ".shipname{font-weight:700}" +
-      ".shipaging{color:#9aa7bd;font-size:12px}" +
+      ".shipaging{color:var(--sb-muted);font-size:12px}" +
       ".shipprice{margin-inline-start:auto;white-space:nowrap}";
     document.head.appendChild(s);
   })();

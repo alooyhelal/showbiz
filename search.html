@@ -2,6 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="UTF-8">
+<link rel="stylesheet" href="theme.css">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1, user-scalable=no">
 <meta name="claude:viewport-fit-sides" content="cover">
 <title>البحث</title>
@@ -9,7 +10,7 @@
 <script src="shared.js"></script>
 <script src="popular.js"></script>
 <style>
-  :root { --bg:#0c1628; --card:#14213a; --card2:#1a2b4a; --line:#2c4168; --fg:#f2f5fa; --muted:#9aa8bf; --orange:#f59e4b; color-scheme:dark; }
+  :root { --bg:var(--sb-bg-2); --card:var(--sb-card); --card2:var(--sb-card2); --line:var(--sb-line-2); --fg:var(--sb-fg-2); --muted:var(--sb-muted); --orange:var(--sb-acc); color-scheme:dark; }
   * { box-sizing:border-box; }
   body { margin:0; min-height:100vh; background:var(--bg); color:var(--fg); font-family:'Tajawal',system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif; padding:0 max(16px, env(safe-area-inset-left, 0px)) 110px max(16px, env(safe-area-inset-right, 0px)); }
   .wrap { max-width:480px; margin:0 auto; padding-top:16px; animation:sIn .25s ease-out; }
@@ -31,7 +32,7 @@
   .confirm[hidden] { display:none; }
   .confirm .btns { display:flex; gap:8px; }
   .confirm button { height:34px; padding:0 14px; border-radius:999px; border:1px solid var(--line); background:transparent; color:var(--fg); font:inherit; font-weight:800; cursor:pointer; }
-  .confirm button.yes { background:var(--orange); color:#111; border-color:var(--orange); }
+  .confirm button.yes { background:var(--orange); color:var(--sb-on-acc); border-color:var(--orange); }
   .sg-grid { display:grid; grid-template-rows:repeat(2, auto); grid-auto-flow:column; grid-auto-columns:116px; gap:10px; overflow-x:auto; padding-bottom:6px; scrollbar-width:none; }
   .sg-row { display:flex; gap:10px; overflow-x:auto; padding-bottom:6px; scrollbar-width:none; }
   .card { display:block; width:100%; min-width:0; background:var(--card); border:1px solid var(--line); border-radius:14px; overflow:hidden; color:var(--fg); text-decoration:none; }

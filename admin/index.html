@@ -2,22 +2,23 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
+<link rel="stylesheet" href="../theme.css">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
 <title>لوحة التحكم | Showbiz</title>
 <style>
-  :root{--bg:#0b1220;--card:#131c2e;--card2:#1a2540;--line:#26334f;--fg:#eef2f7;--mut:#93a1b8;--acc:#f59e4b;--ok:#34d399;--err:#f87171;--r:16px}
+  :root{--bg:var(--sb-bg);--card:var(--sb-card);--card2:var(--sb-card2);--line:var(--sb-line);--fg:var(--sb-fg);--mut:var(--sb-muted);--acc:var(--sb-acc);--ok:#34d399;--err:#f87171;--r:16px}
   *{box-sizing:border-box}
   html,body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.6 "Segoe UI",Tahoma,system-ui,sans-serif}
   body{min-height:100vh;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
   button,input{font:inherit;color:inherit}
   [hidden]{display:none!important}
   .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:46px;padding:0 20px;border-radius:12px;border:1px solid var(--line);background:var(--card2);cursor:pointer;transition:transform .15s,background .2s,border-color .2s}
-  .btn:hover{border-color:#3a4a6e}
+  .btn:hover{border-color:var(--sb-line-2)}
   .btn:active{transform:scale(.98)}
   .btn:focus-visible,input:focus-visible,.nav a:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
-  .btn.primary{background:var(--acc);border-color:var(--acc);color:#111;font-weight:800;width:100%}
-  .btn.primary:hover{background:#ffb265}
+  .btn.primary{background:var(--acc);border-color:var(--acc);color:var(--sb-on-acc);font-weight:800;width:100%}
+  .btn.primary:hover{background:var(--sb-acc-soft)}
   .btn.primary:disabled{opacity:.6;cursor:wait}
 
   /* ===== شاشة الدخول ===== */
@@ -39,7 +40,7 @@
 
   /* ===== الهيكل بعد الدخول ===== */
   #panel{min-height:100vh}
-  .top{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:12px;min-height:60px;padding:10px 0;background:rgba(11,18,32,.9);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid var(--line);padding-top:max(10px,env(safe-area-inset-top,0px))}
+  .top{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:12px;min-height:60px;padding:10px 0;background:color-mix(in srgb, var(--sb-bg) 90%, transparent);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid var(--line);padding-top:max(10px,env(safe-area-inset-top,0px))}
   .burger{width:46px;height:46px;border-radius:12px;border:1px solid var(--line);background:var(--card);display:flex;flex-direction:column;justify-content:center;align-items:center;gap:5px;cursor:pointer}
   .burger i{display:block;width:20px;height:2px;border-radius:2px;background:var(--fg)}
   .title{font-weight:800;font-size:17px;flex:1}
@@ -51,7 +52,7 @@
   .stat{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:18px}
   .stat small{color:var(--mut)}
   .stat strong{display:block;font-size:26px;margin-top:4px}
-  .soon{margin-top:22px;background:var(--card);border:1px dashed #33466d;border-radius:var(--r);padding:22px;color:var(--mut)}
+  .soon{margin-top:22px;background:var(--card);border:1px dashed var(--sb-line);border-radius:var(--r);padding:22px;color:var(--mut)}
 
   /* ===== القائمة الجانبية (من اليمين) ===== */
   .scrim{position:fixed;inset:0;background:rgba(0,0,0,.55);opacity:0;pointer-events:none;transition:opacity .25s;z-index:40}
@@ -64,7 +65,7 @@
   .nav{display:flex;flex-direction:column;gap:4px;overflow:auto;flex:1}
   .nav a{display:flex;align-items:center;gap:12px;min-height:46px;padding:0 12px;border-radius:12px;color:var(--fg);text-decoration:none;cursor:pointer}
   .nav a:hover{background:var(--card2)}
-  .nav a.on{background:var(--acc);color:#111;font-weight:800}
+  .nav a.on{background:var(--acc);color:var(--sb-on-acc);font-weight:800}
   .nav .ic{width:22px;text-align:center;opacity:.9}
   .nav .grp{margin:12px 12px 4px;font-size:12px;color:var(--mut);letter-spacing:.4px}
   .drawer .out{margin-top:12px}
