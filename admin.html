@@ -132,6 +132,36 @@
   .pk-count{font-size:13px;color:var(--mut);white-space:nowrap}
   .pk-list{display:grid;gap:8px;padding-top:10px}
   .pk-err{display:grid;gap:12px;justify-items:start;color:var(--err)}
+  .pr-bar input{flex:1;min-width:0}.pr-bar select{flex:none;width:auto;max-width:45%}
+  .pr-row{display:flex;align-items:center;gap:12px;min-height:72px;padding:8px 12px;border:1px solid var(--line);border-radius:12px;background:var(--card);min-width:0}
+  .pr-row img,.pr-row .pk-ph{width:56px;height:56px;flex:none;border-radius:10px;object-fit:cover;background:var(--card2)}
+  .pr-row.off img{filter:grayscale(1);opacity:.6}
+  .pr-txt{flex:1;min-width:0;display:grid;gap:2px}.pr-txt b{overflow-wrap:anywhere}.pr-txt span{color:var(--muted);font-size:13px;overflow-wrap:anywhere}.pr-txt em{font-style:normal;color:inherit}
+  .pr-row input,.pe-var>input,.pe-media input,.pe-cat input{width:22px;height:22px;flex:none;accent-color:var(--sb-acc)}
+  .pe-bar{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:start;gap:8px}
+  .pe-tabs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;min-width:0}
+  .pe-tabs button{min-height:38px;padding:0 8px;border-radius:999px;border:1px solid var(--line);background:var(--card);cursor:pointer;font-size:13px;min-width:0;overflow-wrap:anywhere}
+  .pe-save{align-self:stretch}
+  .pe-tabs button[aria-pressed="true"]{background:var(--sb-acc);border-color:var(--sb-acc);color:var(--sb-on-acc)}
+  .pe-body{display:grid;gap:14px;padding-top:12px}
+  .pe-desc{display:grid;gap:8px}.pe-desc textarea{width:100%;resize:vertical}
+  .pe-dimg{display:flex;align-items:center;gap:10px;color:var(--muted);font-size:13px}.pe-dimg img{width:56px;height:56px;border-radius:8px;object-fit:cover}
+  .pe-media{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+  .pe-media li{display:flex;align-items:center;gap:10px;padding:6px 10px;border:1px solid var(--line);border-radius:12px;background:var(--card)}
+  .pe-media li.sel{border-color:var(--sb-acc)}.pe-media li.dragging{opacity:.6}
+  .pe-media img{width:72px;height:72px;border-radius:10px;object-fit:cover;cursor:pointer;flex:none}
+  .pe-media li.off img{filter:grayscale(1);opacity:.5}
+  .pe-mtxt{flex:1;min-width:0;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+  .pe-vcount{color:var(--muted);font-size:13px}
+  .pe-var{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--card)}
+  .pe-var img,.pe-var .pk-ph{width:52px;height:52px;border-radius:8px;object-fit:cover;flex:none}
+  .pe-var.off img{filter:grayscale(1);opacity:.5}.pe-var.off .pe-vbody{opacity:.6}
+  .pe-vbody{flex:1;min-width:0;display:grid;gap:6px}
+  .pe-vfix{display:flex;gap:8px;flex-wrap:wrap;align-items:center;font-size:12px;color:var(--muted)}
+  .pe-vfix b{margin-inline-start:auto;color:var(--txt,inherit);font-size:14px}
+  .pe-cats{display:grid;gap:6px}
+  .pe-cat{display:flex;align-items:center;gap:10px;min-height:48px;padding:6px 12px;border:1px solid var(--line);border-radius:12px;background:var(--card);cursor:pointer}
+  .pe-cat span:first-of-type{flex:1;min-width:0}
   .pk-row{display:flex;align-items:center;gap:12px;min-height:64px;padding:8px 12px;border:1px solid var(--line);border-radius:12px;background:var(--card);cursor:pointer;min-width:0}
   .pk-row.on{background:#4a4a4a;border-color:#6a6a6a}
   .pk-row input{width:22px;height:22px;flex:none;accent-color:var(--sb-acc)}
@@ -886,7 +916,7 @@
     if (cjLoading) return cjLoading;
     cjLoading = (async () => {
       let res;
-      try { res = await ShowbizCJ.fetchAll(WORKER); }
+      try { res = await ShowbizCJ.fetchAll(WORKER, null, { raw: true }); }
       catch (e) { res = { products: [], error: String((e && e.message) || e) }; }
       const out = res.products.filter((p) => p && p.pid != null);
       const why = res.error === "empty" ? "الوسيط رجّع قائمة فاضية" : res.error === "timeout" ? "انتهت مهلة جلب منتجات CJ" : res.error;
@@ -989,116 +1019,237 @@
   }
 
   // ===== المنتجات =====
-  let prodFilter = "all", prodSearch = "";
+  let prodFilter = "all", prodSearch = "", prodEdit = null;
+  // ===== المنتجات: قائمة مختصرة، والقلم يفتح نافذة التعديل (معلومات، صور، خيارات، فئات) =====
+  const uiEn = () => !!(window.ShowbizI18n && window.ShowbizI18n.lang === "en");
+  const prodName = (p) => {
+    const ov = cache.ov[String(p.pid)] || {};
+    return uiEn() ? (ov.name_en || p.nameEn || "") : (ov.name_ar || ov.name_en || p.nameEn || "");
+  };
+  const catLabel = (c) => uiEn() ? (c.name_en || c.name_ar) : (c.name_ar || c.name_en);
   async function viewProducts() {
     await loadDb(); const cj = await loadCJ();
+    if (prodEdit && cj.some((p) => String(p.pid) === prodEdit.pid)) return viewProductEdit(cj);
+    prodEdit = null;
     const catOfProduct = {};
-    cache.pc.forEach((r) => { (catOfProduct[String(r.product_id)] = catOfProduct[String(r.product_id)] || []).push(r.category_id); });
-    $("view").innerHTML =
-      '<div class="head"><div class="grow"><h2>المنتجات</h2><p>كلها من CJ. التعديلات تنحفظ في قاعدة البيانات، والمنتج المخفي ما يظهر للزبون.</p></div></div>' +
-      errBox() + (cache.cjErr ? '<div class="panel-card pill bad">' + esc(cache.cjErr) + "</div>" : "") +
-      '<div class="panel-card row"><input class="input grow" id="pSearch" type="search" placeholder="ابحث بالاسم أو رقم المنتج" value="' + esc(prodSearch) + '"></div>' +
-      '<div class="tabs" role="group" aria-label="فلترة">' +
-      [["all", "الكل"], ["visible", "ظاهر"], ["hidden", "مخفي"], ["nocat", "بدون فئة"]].map(([k, l]) =>
-        '<button type="button" data-flt="' + k + '" aria-pressed="' + (prodFilter === k) + '">' + l + "</button>").join("") +
-      "</div><div class=\"pgrid\" id=\"pList\"></div>";
-
+    cache.pc.forEach((r) => { (catOfProduct[String(r.product_id)] = catOfProduct[String(r.product_id)] || []).push(String(r.category_id)); });
+    const catById = Object.fromEntries((cache.cats || []).map((c) => [String(c.id), c]));
+    const opts = [["all", "كل المنتجات"], ["visible", "الظاهرة"], ["hidden", "المخفية"], ["nocat", "بدون فئة"]];
+    $("view").innerHTML = errBox() + (cache.cjErr ? '<div class="panel-card pill bad">' + esc(cache.cjErr) + "</div>" : "") +
+      '<div class="pk-head"><h2>المنتجات</h2></div>' +
+      '<div class="pk-bar pr-bar"><input class="input" id="pSearch" type="search" placeholder="ابحث بالاسم أو رقم المنتج" value="' + esc(prodSearch) + '">' +
+      '<select class="input" id="pFlt" aria-label="تصفية">' + opts.map(([k, l]) => '<option value="' + k + '"' + (prodFilter === k ? " selected" : "") + ">" + l + "</option>").join("") + "</select></div>" +
+      '<div class="pk-list" id="pList"></div>';
     const draw = () => {
       const q = prodSearch.trim().toLowerCase();
       const list = cj.filter((p) => {
         const ov = cache.ov[String(p.pid)] || {};
-        const isHidden = !!ov.hidden;
-        if (prodFilter === "visible" && isHidden) return false;
-        if (prodFilter === "hidden" && !isHidden) return false;
+        if (prodFilter === "visible" && ov.hidden) return false;
+        if (prodFilter === "hidden" && !ov.hidden) return false;
         if (prodFilter === "nocat" && (catOfProduct[String(p.pid)] || []).length) return false;
-        if (q && !(String(p.pid).includes(q) || String((ov.name_en || p.nameEn || "")).toLowerCase().includes(q) || String(ov.name_ar || p.nameAr || "").toLowerCase().includes(q))) return false;
+        if (q && !(String(p.pid).toLowerCase().includes(q) || String(ov.name_en || p.nameEn || "").toLowerCase().includes(q) || String(ov.name_ar || "").toLowerCase().includes(q))) return false;
         return true;
       });
       if (!list.length) { $("pList").innerHTML = '<div class="empty">ما فيه منتجات تطابق الفلترة</div>'; return; }
-      $("pList").innerHTML = list.slice(0, 60).map((p) => productCard(p, catOfProduct[String(p.pid)] || [])).join("") +
-        (list.length > 60 ? '<div class="empty">تعرض أول 60 منتج، ضيّق البحث لتشوف الباقي</div>' : "");
+      $("pList").innerHTML = list.map((p) => {
+        const ov = cache.ov[String(p.pid)] || {};
+        const img = safeUrl(ov.media && ov.media[0] && ov.media[0].url) || safeUrl(ov.image_url) || safeUrl(p.image);
+        const cats = (catOfProduct[String(p.pid)] || []).map((id) => catById[id]).filter(Boolean).map(catLabel);
+        const catTxt = ["كل المنتجات"].concat(cats.length ? cats : ["لا توجد فئة"]).map((x) => "<em>" + esc(x) + "</em>").join(" · ");
+        return '<div class="pr-row' + (ov.hidden ? " off" : "") + '" data-pid="' + esc(p.pid) + '">' +
+          (img ? '<img src="' + esc(img) + '" alt="" loading="lazy" referrerpolicy="no-referrer">' : '<span class="pk-ph"></span>') +
+          '<div class="pr-txt"><b>' + esc(prodName(p)) + '</b><span>' + catTxt + "</span></div>" +
+          '<input type="checkbox" data-vis aria-label="ظاهر"' + (ov.hidden ? "" : " checked") + ">" +
+          '<button class="btn sm ic-btn" type="button" data-pedit aria-label="تعديل">' + AD_PEN + "</button></div>";
+      }).join("");
     };
     draw();
     $("pSearch").addEventListener("input", (e) => { prodSearch = e.target.value; draw(); });
+    $("pFlt").addEventListener("change", (e) => { prodFilter = e.target.value; draw(); });
     $("view").onclick = (e) => {
-      const f = e.target.closest("[data-flt]");
-      if (f) { prodFilter = f.dataset.flt; return viewProducts(); }
-      const save = e.target.closest("[data-save]");
-      if (save) saveProduct(save.closest(".pcard"), save.dataset.save);
-      const eye = e.target.closest("[data-eye]");
-      if (eye) toggleHidden(eye.dataset.eye);
+      const ed = e.target.closest("[data-pedit]");
+      if (ed) { openProductEdit(ed.closest(".pr-row").dataset.pid, cj); }
+    };
+    $("view").onchange = async (e) => {
+      const c = e.target.closest("[data-vis]");
+      if (!c) return;
+      const pid = c.closest(".pr-row").dataset.pid;
+      if (!c.checked && !(await ask("متأكد من إخفاء هذا المنتج؟", "إخفاء"))) { c.checked = true; return; }
+      c.disabled = true;
+      const { error } = await sb.from("product_overrides").upsert({ product_id: pid, hidden: !c.checked }, { onConflict: "product_id" });
+      c.disabled = false;
+      if (error) { c.checked = !c.checked; return toast("تعذر التحديث: " + error.message, "err"); }
+      cache.ov[pid] = Object.assign({}, cache.ov[pid] || { product_id: pid }, { hidden: !c.checked });
+      c.closest(".pr-row").classList.toggle("off", !c.checked);
+      toast(c.checked ? "تم إظهار المنتج" : "تم إخفاء المنتج");
     };
   }
-  function productCard(p, cats) {
-    const ov = cache.ov[String(p.pid)] || {};
-    const pr = cache.pr[String(p.pid)] || {};
-    const c = cheapest(p);
-    const img = safeUrl(ov.image_url) || safeUrl(p.image);
-    const isHidden = !!ov.hidden;
-    const flat = catTreeFlat();
-    const checks = flat.map(({ c: cat, depth }) =>
-      '<label style="padding-inline-start:' + (8 + depth * 10) + 'px"><input type="checkbox" value="' + esc(cat.id) + '"' + (cats.includes(cat.id) ? " checked" : "") + "> " + esc(cat.name_ar || cat.name_en) + "</label>").join("");
-    return '<article class="pcard' + (isHidden ? " hidden" : "") + '" data-pid="' + esc(p.pid) + '">' +
-      (img ? '<img class="pimg" src="' + esc(img) + '" alt="" loading="lazy" referrerpolicy="no-referrer">' : '<div class="pimg"></div>') +
-      '<div style="min-width:0">' +
-        '<div class="row" style="justify-content:space-between"><span class="pill">CJ ' + esc(p.pid) + '</span><span class="pill ' + (isHidden ? "bad" : "ok") + '">' + (isHidden ? "مخفي" : "ظاهر") + "</span></div>" +
-        '<div class="meta" style="margin:6px 0">الاسم الأصلي: ' + esc(p.cjNameEn || p.nameEn || "") + " · سعر CJ: $" + esc(costOf(c).toFixed(2)) + "</div>" +
-        '<div class="fgrid">' +
-          '<label class="field"><span>الاسم بالعربي</span><input class="input" data-fld="nameAr" value="' + esc(ov.name_ar || "") + '"></label>' +
-          '<label class="field"><span>الاسم بالإنجليزي</span><input class="input" data-fld="nameEn" value="' + esc(ov.name_en || "") + '"></label>' +
-          '<label class="field full"><span>رابط الصورة (https فقط)</span><input class="input" data-fld="image" value="' + esc(ov.image_url || "") + '" inputmode="url"></label>' +
-          '<label class="field"><span>هامش الربح %</span><input class="input" data-fld="margin" type="number" min="0" step="0.1" value="' + esc(pr.margin_pct != null ? pr.margin_pct : 0) + '"></label>' +
-          '<label class="field"><span>شحن إضافي (USD)</span><input class="input" data-fld="shipAdd" type="number" min="0" step="0.01" value="' + esc(pr.ship_add != null ? pr.ship_add : 0) + '"></label>' +
-        "</div>" +
-        '<div class="field"><span>يظهر تحت الفئات (يصح أكثر من فئة)</span><div class="cats">' + (checks || '<span class="muted">ما فيه فئات بعد</span>') + "</div></div>" +
-        '<div class="row"><span class="muted" style="font-size:13px">سعر تقريبي: $' + esc(finalPrice(costOf(c), num(pr.ship_add), num(pr.margin_pct)).toFixed(2)) + "</span>" +
-        '<span class="grow"></span>' +
-        '<button class="btn sm" type="button" data-eye="' + esc(p.pid) + '">' + (isHidden ? "إظهار" : "إخفاء") + "</button>" +
-        '<button class="btn primary sm" type="button" data-save="' + esc(p.pid) + '">حفظ</button></div>' +
-      "</div></article>";
+
+  // وصف CJ (HTML) يتقسم أجزاء: نص، ثم صورة، ثم نص...
+  function descToBlocks(html) {
+    const doc = new DOMParser().parseFromString(String(html || ""), "text/html");
+    const out = [];
+    let buf = "";
+    const flush = () => { const t = buf.replace(/[ \t]+/g, " ").replace(/\n{3,}/g, "\n\n").trim(); if (t) out.push({ t }); buf = ""; };
+    const walk = (n) => {
+      n.childNodes.forEach((c) => {
+        if (c.nodeType === 3) { buf += c.textContent; return; }
+        if (c.nodeType !== 1) return;
+        const tag = c.tagName;
+        if (tag === "IMG") { const u = safeUrl(c.getAttribute("src")); if (u) { flush(); out.push({ img: u }); } return; }
+        if (tag === "SCRIPT" || tag === "STYLE") return;
+        if (tag === "BR") { buf += "\n"; return; }
+        const block = /^(P|DIV|LI|H[1-6]|TR|UL|OL|TABLE|SECTION)$/.test(tag);
+        if (block) buf += "\n";
+        walk(c);
+        if (block) buf += "\n";
+      });
+    };
+    walk(doc.body);
+    flush();
+    return out;
   }
-  async function saveProduct(card, pid) {
-    if (!card) return;
-    const btn = card.querySelector("[data-save]"); btn.disabled = true;
-    const get = (k) => card.querySelector('[data-fld="' + k + '"]').value.trim();
-    const img = get("image");
-    if (img && !safeUrl(img)) { btn.disabled = false; return toast("رابط الصورة لازم يبدأ بـ https://", "err"); }
+  const parseBlocks = (s) => { try { const b = JSON.parse(s); return Array.isArray(b) ? b : null; } catch (e) { return null; } };
+  function openProductEdit(pid, cj) {
+    const p = cj.find((x) => String(x.pid) === String(pid));
+    if (!p) return;
     const ov = cache.ov[String(pid)] || {};
-    const cats = [...card.querySelectorAll(".cats input:checked")].map((i) => i.value);
-    const errs = [];
-    const r1 = await sb.from("product_overrides").upsert({
-      product_id: String(pid), name_ar: get("nameAr") || null, name_en: get("nameEn") || null,
-      image_url: img || null, hidden: !!ov.hidden,
-    }, { onConflict: "product_id" });
-    if (r1.error) errs.push(r1.error.message);
-    const r2 = await sb.from("product_pricing").upsert({
-      product_id: String(pid), margin_pct: num(get("margin")), ship_add: num(get("shipAdd")),
-    }, { onConflict: "product_id" });
-    if (r2.error) errs.push(r2.error.message);
-    const r3 = await sb.from("product_categories").delete().eq("product_id", String(pid));
-    if (r3.error) errs.push(r3.error.message);
-    if (cats.length) {
-      const r4 = await sb.from("product_categories").insert(cats.map((cid, i) => ({ product_id: String(pid), category_id: cid, position: i })));
-      if (r4.error) errs.push(r4.error.message);
+    // الوصف: أجزاء الإنجليزي من التعديل المحفوظ أو من CJ، والعربي بنفس الأجزاء
+    const en = parseBlocks(ov.desc_en) || descToBlocks(p.description);
+    const ar = parseBlocks(ov.desc_ar) || [];
+    const desc = en.map((b, i) => b.img ? { img: b.img } : { en: String(b.t || ""), ar: String((ar[i] && ar[i].t) || "") });
+    // الصور: الترتيب المحفوظ، وأي صورة جديدة من CJ تنضاف آخر القائمة
+    const cjImgs = (p.images && p.images.length ? p.images : [p.image]).map(safeUrl).filter(Boolean);
+    const saved = Array.isArray(ov.media) ? ov.media.filter((m) => m && safeUrl(m.url)) : [];
+    const media = saved.map((m) => ({ url: m.url, hidden: !!m.hidden }));
+    cjImgs.forEach((u) => { if (!media.some((m) => m.url === u)) media.push({ url: u, hidden: false }); });
+    const vo = ov.variants || {};
+    const variants = (p.variants || []).map((v) => {
+      const o = vo[String(v.vid)] || {};
+      return { vid: String(v.vid), sku: v.sku || "", cj: String(v.key || ""), price: v.price, image: safeUrl(v.image), name_en: o.name_en || String(v.key || ""), name_ar: o.name_ar || "", hidden: !!o.hidden };
+    });
+    const cats = new Set(cache.pc.filter((r) => String(r.product_id) === String(pid)).map((r) => String(r.category_id)));
+    prodEdit = { pid: String(pid), tab: prodEdit && prodEdit.pid === String(pid) ? prodEdit.tab : "info", name_ar: ov.name_ar || "", name_en: ov.name_en || p.nameEn || "", desc, media, variants, cats, coverSel: -1, dirty: false };
+    viewProductEdit(cj);
+  }
+  function viewProductEdit(cj) {
+    const d = prodEdit;
+    const p = cj.find((x) => String(x.pid) === d.pid);
+    const tabs = [["info", "معلومات المنتج"], ["media", "الصور والفيديو"], ["variants", "الخيارات والأسعار"], ["cats", "الفئات"]];
+    let body = "";
+    if (d.tab === "info") {
+      let n = 0;
+      const imgNo = d.desc.map((b) => (b.img ? ++n : 0));
+      const part = (lang) => d.desc.map((b, i) => b.img
+        ? '<div class="pe-dimg"><img src="' + esc(b.img) + '" alt="" loading="lazy" referrerpolicy="no-referrer"><span>الصورة</span> <span>' + imgNo[i] + "</span></div>"
+        : '<textarea class="input" data-desc="' + i + '" data-lang="' + lang + '" rows="4"' + (lang === "en" ? ' dir="ltr"' : "") + ">" + esc(b[lang]) + "</textarea>").join("");
+      body =
+        '<label class="field"><span>الاسم بالعربي</span><input class="input" data-pf="name_ar" value="' + esc(d.name_ar) + '"></label>' +
+        '<label class="field"><span>الاسم بالإنجليزي</span><input class="input" dir="ltr" data-pf="name_en" value="' + esc(d.name_en) + '"></label>' +
+        '<div class="field"><span>الوصف بالعربي</span><div class="pe-desc">' + (d.desc.length ? part("ar") : '<textarea class="input" data-desc-new="ar" rows="4"></textarea>') + "</div></div>" +
+        '<div class="field"><span>الوصف بالإنجليزي</span><div class="pe-desc">' + (d.desc.length ? part("en") : '<textarea class="input" data-desc-new="en" dir="ltr" rows="4"></textarea>') + "</div></div>";
+    } else if (d.tab === "media") {
+      body = '<ul class="pe-media">' + d.media.map((m, i) =>
+        '<li data-sortrow data-i="' + i + '" class="' + (m.hidden ? "off" : "") + (d.coverSel === i ? " sel" : "") + '">' + GRIP +
+          '<img src="' + esc(m.url) + '" alt="" loading="lazy" referrerpolicy="no-referrer" data-msel="' + i + '">' +
+          '<div class="pe-mtxt">' + (i === 0 ? '<span class="pill ok">غلاف</span>' : "") +
+            (d.coverSel === i && i !== 0 ? '<button class="btn sm" type="button" data-cover="' + i + '">تعيين كغلاف</button>' : "") + "</div>" +
+          '<input type="checkbox" data-mvis="' + i + '" aria-label="ظاهرة"' + (m.hidden ? "" : " checked") + "></li>").join("") + "</ul>";
+    } else if (d.tab === "variants") {
+      const on = d.variants.filter((v) => !v.hidden).length;
+      body = '<div class="pe-vcount" dir="ltr">' + on + " / " + d.variants.length + "</div>" +
+        d.variants.map((v, i) =>
+        '<div class="pe-var' + (v.hidden ? " off" : "") + '">' +
+          '<input type="checkbox" data-vvis="' + i + '" aria-label="ظاهر"' + (v.hidden ? "" : " checked") + ">" +
+          (v.image ? '<img src="' + esc(v.image) + '" alt="" loading="lazy" referrerpolicy="no-referrer">' : '<span class="pk-ph"></span>') +
+          '<div class="pe-vbody">' +
+            '<div class="pe-vfix"><span dir="ltr">' + esc(v.sku) + '</span><span dir="ltr">' + esc(v.cj) + '</span><b dir="ltr">$' + esc(v.price != null && !isNaN(v.price) ? Number(v.price).toFixed(2) : "—") + "</b></div>" +
+            '<input class="input" data-vn="' + i + '" data-lang="ar" placeholder="الاسم بالعربي" value="' + esc(v.name_ar) + '">' +
+            '<input class="input" data-vn="' + i + '" data-lang="en" dir="ltr" placeholder="الاسم بالإنجليزي" value="' + esc(v.name_en) + '">' +
+          "</div></div>").join("");
+    } else {
+      const flat = catTreeFlat();
+      body = '<div class="pe-cats"><label class="pe-cat"><input type="checkbox" checked disabled><span>كل المنتجات</span></label>' +
+        flat.map(({ c, depth }) =>
+          '<label class="pe-cat" style="padding-inline-start:' + (12 + depth * 18) + 'px"><input type="checkbox" data-pcat="' + esc(c.id) + '"' + (d.cats.has(String(c.id)) ? " checked" : "") + "><span>" + esc(catLabel(c)) + "</span>" + (c.hidden ? '<span class="pill bad">مخفية</span>' : "") + "</label>").join("") + "</div>";
     }
-    btn.disabled = false;
-    if (errs.length) return toast("تعذر الحفظ: " + errs.join(" | "), "err");
-    toast("تم حفظ المنتج");
-    await loadDb();
-    viewProducts();
+    $("view").innerHTML = errBox() +
+      '<div class="pk-head"><button class="btn sm ic-btn pk-back" type="button" data-peback aria-label="رجوع">' + BACK_IC + "</button><h2>" + esc(prodName(p)) + "</h2></div>" +
+      '<div class="pk-bar pe-bar"><div class="pe-tabs" role="group">' + tabs.map(([k, l]) => '<button type="button" data-ptab="' + k + '" aria-pressed="' + (d.tab === k) + '">' + l + "</button>").join("") + "</div>" +
+      '<button class="btn primary pe-save" type="button" data-pesave>' + I.save + "حفظ</button></div>" +
+      '<div class="pe-body">' + body + "</div>";
+    if (d.tab === "media") enableDrag($("view").querySelector(".pe-media"), (list) => {
+      const order = [...list.querySelectorAll(":scope > [data-sortrow]")].map((li) => Number(li.dataset.i));
+      d.media = order.map((i) => d.media[i]); d.coverSel = -1; d.dirty = true; viewProductEdit(cj);
+    });
+    $("view").oninput = (e) => {
+      const t = e.target;
+      if (t.dataset.pf) d[t.dataset.pf] = t.value;
+      else if (t.dataset.desc) d.desc[Number(t.dataset.desc)][t.dataset.lang] = t.value;
+      else if (t.dataset.descNew) { d.desc = [{ en: "", ar: "" }]; d.desc[0][t.dataset.descNew] = t.value; }
+      else if (t.dataset.vn) d.variants[Number(t.dataset.vn)]["name_" + t.dataset.lang] = t.value;
+      else return;
+      d.dirty = true;
+    };
+    $("view").onchange = (e) => {
+      const t = e.target;
+      if (t.dataset.mvis) { d.media[Number(t.dataset.mvis)].hidden = !t.checked; t.closest("li").classList.toggle("off", !t.checked); }
+      else if (t.dataset.vvis) {
+        d.variants[Number(t.dataset.vvis)].hidden = !t.checked; t.closest(".pe-var").classList.toggle("off", !t.checked);
+        $("view").querySelector(".pe-vcount").textContent = d.variants.filter((v) => !v.hidden).length + " / " + d.variants.length;
+      } else if (t.dataset.pcat) { if (t.checked) d.cats.add(t.dataset.pcat); else d.cats.delete(t.dataset.pcat); }
+      else return;
+      d.dirty = true;
+    };
+    $("view").onclick = async (e) => {
+      const tb = e.target.closest("[data-ptab]");
+      if (tb) { d.tab = tb.dataset.ptab; return viewProductEdit(cj); }
+      const sel = e.target.closest("[data-msel]");
+      if (sel) { const i = Number(sel.dataset.msel); d.coverSel = d.coverSel === i ? -1 : i; return viewProductEdit(cj); }
+      const cv = e.target.closest("[data-cover]");
+      if (cv) { const i = Number(cv.dataset.cover); const m = d.media.splice(i, 1)[0]; m.hidden = false; d.media.unshift(m); d.coverSel = -1; d.dirty = true; return viewProductEdit(cj); }
+      if (e.target.closest("[data-pesave]")) return saveProductEdit(cj);
+      if (e.target.closest("[data-peback]")) {
+        if (d.dirty && !(await ask("تطلع بدون حفظ؟ التعديلات بتروح.", "طلوع"))) return;
+        prodEdit = null; return viewProducts();
+      }
+    };
   }
-  async function toggleHidden(pid) {
-    const ov = cache.ov[String(pid)] || {};
-    const nowHidden = !ov.hidden;
-    if (nowHidden && !(await ask("إخفاء هذا المنتج؟ ما يظهر للزبون أبداً حتى ترجعه.", "إخفاء"))) return;
-    const { error } = await sb.from("product_overrides").upsert({
-      product_id: String(pid), name_ar: ov.name_ar || null, name_en: ov.name_en || null,
-      image_url: ov.image_url || null, hidden: nowHidden,
-    }, { onConflict: "product_id" });
-    if (error) return toast("تعذر التحديث: " + error.message, "err");
-    toast(nowHidden ? "تم إخفاء المنتج" : "تم إظهار المنتج");
+  async function saveProductEdit(cj) {
+    const d = prodEdit;
+    const btn = $("view").querySelector("[data-pesave]"); if (btn) btn.disabled = true;
+    const descEn = d.desc.map((b) => b.img ? { img: b.img } : { t: String(b.en || "").trim() });
+    const descAr = d.desc.map((b) => b.img ? { img: b.img } : { t: String(b.ar || "").trim() });
+    const variants = {};
+    d.variants.forEach((v) => { variants[v.vid] = { name_ar: v.name_ar.trim() || null, name_en: v.name_en.trim() || null, hidden: !!v.hidden }; });
+    const row = {
+      product_id: d.pid, name_ar: d.name_ar.trim() || null, name_en: d.name_en.trim() || null,
+      desc_en: JSON.stringify(descEn), desc_ar: descAr.some((b) => b.t) ? JSON.stringify(descAr) : null,
+      media: d.media.map((m) => ({ url: m.url, hidden: !!m.hidden })), variants,
+    };
+    const errs = [];
+    const r1 = await sb.from("product_overrides").upsert(row, { onConflict: "product_id" });
+    if (r1.error) errs.push(r1.error.message);
+    // الفئات: نفس طريقة صفحة تحديد منتجات الفئة، وتبقى غير منشورة لين «نشر التعديلات»
+    const cur = cache.pc.filter((r) => String(r.product_id) === d.pid);
+    const had = new Set(cur.map((r) => String(r.category_id)));
+    const removed = [...had].filter((id) => !d.cats.has(id));
+    const added = [...d.cats].filter((id) => !had.has(id));
+    if (removed.length) {
+      const r = await sb.from("product_categories").delete().eq("product_id", d.pid).in("category_id", removed);
+      if (r.error) errs.push(r.error.message);
+    }
+    for (const cid of added) {
+      const pos = cache.pc.filter((r) => String(r.category_id) === cid).reduce((m, r) => Math.max(m, (Number(r.position) || 0) + 1), 0);
+      const r = await sb.from("product_categories").insert({ product_id: d.pid, category_id: cid, position: pos });
+      if (r.error) errs.push(r.error.message);
+    }
+    if (btn) btn.disabled = false;
+    if (errs.length) return toast("تعذر الحفظ: " + errs.join(" | "), "err");
+    d.dirty = false;
+    toast(removed.length || added.length ? "تم الحفظ، والفئات غير منشورة" : "تم الحفظ");
     await loadDb();
-    viewProducts();
+    openProductEdit(d.pid, cj);
   }
 
   // ===== الفئات =====

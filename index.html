@@ -264,6 +264,9 @@
   html.pp-open { overflow:hidden; }
   #pmodal .gallery { position:relative; top:auto; height:320px; border-radius:0; margin:0 -16px; width:calc(100% + 32px); background:var(--card2,var(--sb-card)); transition:none; }
   .pp-rate { display:flex; align-items:center; gap:8px; flex-wrap:wrap; font-size:14px; margin:0 0 8px; }
+  .pp-blocks { display:grid; gap:10px; }
+  .pp-blocks img { width:100%; height:auto; border-radius:12px; display:block; }
+  .pp-blocks .pp-long { margin:0; white-space:pre-line; }
   .pp-short { margin:0 0 12px; color:var(--muted); font-size:14px; line-height:1.7; }
   .pp-dimgs { display:flex; gap:10px; overflow-x:auto; scroll-snap-type:x mandatory; margin-top:12px; padding-bottom:6px; -webkit-overflow-scrolling:touch; }
   .pp-dimgs img { flex:0 0 78%; max-width:78%; height:auto; border-radius:12px; scroll-snap-align:start; background:#f3f4f6; }
@@ -1222,6 +1225,9 @@
     const txt = pDesc(p) || stripHTML(p.description) || "";
     const short = txt.slice(0, 140);
     // صور الوصف (من CJ): تنعرض تحت النص في صف واحد يتسحب يمين ويسار
+    // وصف اللوحة: نص وصور بالترتيب، والعربي إذا فيه نص مترجم وإلا الإنجليزي
+    const okBlocks = (b) => Array.isArray(b) && b.some(x => x && x.t) ? b.filter(x => x && (x.t || /^https:\/\//.test(String(x.img || "")))) : null;
+    const descBlocks = (state.lang === "ar" && okBlocks(p.descBlocksAr)) || okBlocks(p.descBlocksEn);
     const descImgs = [...new Set(Array.from(String(p.description || "").matchAll(/<img[^>]+src=["']([^"']+)["']/gi), m => m[1]))].filter(u => /^https?:\/\//.test(u)).slice(0, 30);
     const d = (v && v.dimsCm) || p.dimsCm;
     const dims = d ? d.map(x => Number(x).toFixed(1)).join(" × ") + " cm" : "—";
@@ -1244,7 +1250,7 @@
           ${reviewsFor(p).length ? `<div class="pp-rate">${starsHTML(avg)}<span class="muted">${avg.toFixed(1)}</span></div>` : ""}
           ${short ? `<p class="pp-short">${esc(short)}${txt.length > 140 ? "…" : ""}</p>` : ""}
           ${buy}
-          <section class="pp-sec"><h4>${t("detailsTitle")}</h4><p class="pp-long">${esc(txt.slice(0, 1500) || t("noDesc"))}</p>${descImgs.length ? `<div class="pp-dimgs">${descImgs.map(src => `<img src="${esc(src)}" alt="" loading="lazy">`).join("")}</div>` : ""}</section>
+          <section class="pp-sec"><h4>${t("detailsTitle")}</h4>${descBlocks ? `<div class="pp-blocks">${descBlocks.map(b => b.img ? `<img src="${esc(b.img)}" alt="" loading="lazy">` : `<p class="pp-long">${esc(b.t)}</p>`).join("")}</div>` : `<p class="pp-long">${esc(txt.slice(0, 1500) || t("noDesc"))}</p>${descImgs.length ? `<div class="pp-dimgs">${descImgs.map(src => `<img src="${esc(src)}" alt="" loading="lazy">`).join("")}</div>` : ""}`}</section>
           <section class="pp-sec"><h4>${t("specs")}</h4>
             <div class="row"><span class="muted">${t("dims")}</span><span>${dims}</span></div>
             <div class="row"><span class="muted">${t("weight")}</span><span>${w ? w + " g" : "—"}</span></div>
