@@ -124,6 +124,18 @@
   /* ===== الفئات ===== */
   .tree{list-style:none;margin:0;padding:0}
   .cat-head{display:flex;align-items:center;gap:8px}
+  .pk-head{display:flex;align-items:center;gap:10px;margin:4px 0 10px}
+  .pk-head h2{margin:0;font-size:22px;min-width:0;overflow-wrap:anywhere}
+  html[dir="ltr"] .pk-back svg{transform:scaleX(-1)}
+  .pk-bar{position:sticky;top:84px;z-index:6;display:flex;align-items:center;gap:8px;padding:10px 0;background:var(--bg);border-bottom:1px solid var(--line)}
+  .pk-bar select{flex:1;min-width:0}
+  .pk-count{font-size:13px;color:var(--mut);white-space:nowrap}
+  .pk-list{display:grid;gap:8px;padding-top:10px}
+  .pk-row{display:flex;align-items:center;gap:12px;min-height:64px;padding:8px 12px;border:1px solid var(--line);border-radius:12px;background:var(--card);cursor:pointer;min-width:0}
+  .pk-row.on{background:#4a4a4a;border-color:#6a6a6a}
+  .pk-row input{width:22px;height:22px;flex:none;accent-color:var(--sb-acc)}
+  .pk-row img,.pk-ph{width:48px;height:48px;flex:none;border-radius:8px;object-fit:cover;background:var(--card2)}
+  .pk-name{flex:1;min-width:0;font-size:14px;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
   .cat-h{flex:1;display:flex;align-items:center;gap:8px;min-height:44px;padding:0 4px;border:0;background:none;color:inherit;font:inherit;font-size:17px;font-weight:700;cursor:pointer;text-align:start}
   .cat-h svg,.cat-chev svg{transition:transform .2s}
   .cat-h[aria-expanded="true"] svg,.cat-chev[aria-expanded="true"] svg{transform:rotate(180deg)}
@@ -1077,7 +1089,8 @@
   }
 
   // ===== الفئات =====
-  let selCat = null;
+  // صفحة تحديد منتجات الفئة: الاختيار يبقى في الذاكرة لين «حفظ»، والحفظ يصير تعديل غير منشور
+  let pickCat = null, pickSel = null, pickFlt = "all", pickDirty = false;
   // السحب مقفول لين يتفعّل مربع التحرير لكل قائمة، والقوائم والفروع مسكّرة لين تنفتح بالسهم
   const catEdit = { sections: false, categories: false };
   const catOpen = new Set();
@@ -1273,7 +1286,7 @@
   }
   async function viewCategories() {
     await loadDb();
-    const cj = (await loadCJ().catch(() => [])) || [];
+    if (pickCat) return viewCatProducts();
     const pending = pendingInfo();
     const mark = (on) => (on ? ' <span class="pill bad">غير منشور</span>' : "");
     const kids = {};
@@ -1330,19 +1343,9 @@
     const catsHTML = listCard("categories", "الفئات", "category", "position", catItems);
     const publishBar = '<div class="panel-card" style="display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap"><span class="muted" style="font-size:13px">' +
       (pending.count ? "فيه " + pending.count + " تعديل غير منشور" : "كل شي منشور") + '</span><button class="btn primary" data-publish="1">نشر التعديلات</button></div>';
-    const selected = selCat && cache.cats.find((c) => c.id === selCat);
-    const catProducts = selected ? cache.pc.filter((r) => r.category_id === selCat).sort((a, b) => a.position - b.position) : [];
-    const cjMap = Object.fromEntries(cj.map((p) => [String(p.pid), p]));
     $("view").innerHTML = errBox() +
       '<div class="head"><div class="grow"><h2>الأقسام والفئات</h2></div></div>' +
-      sectionsHTML + catsHTML + publishBar +
-      (selected ? '<div class="panel-card"><h3 style="margin:0 0 8px">' + esc(catName(selected)) + "</h3>" +
-        (catProducts.length ? '<div class="prod-list">' + catProducts.map((r, i) => {
-          const p = cjMap[String(r.product_id)];
-          const ov = cache.ov[String(r.product_id)] || {};
-          const label = ov.name_ar || (p && (p.nameAr || p.nameEn)) || ("CJ " + r.product_id);
-          return '<div class="prod-row" data-pid="' + esc(r.product_id) + '"><span class="t">' + esc(label) + '</span><button class="btn sm" data-pmv="up" aria-label="تحريك لأعلى">↑</button><button class="btn sm" data-pmv="down" aria-label="تحريك لأسفل">↓</button></div>';
-        }).join("") + "</div>" : '<div class="empty">ما فيه منتجات في هذه الفئة بعد</div>') + "</div>" : "");
+      sectionsHTML + catsHTML + publishBar;
 
     enableDrag($("view"), saveOrder);
     $("view").onclick = async (e) => {
@@ -1357,15 +1360,13 @@
       if (fx) return setFixed(fx.dataset.fixed, fx.dataset.fmode);
       const add = e.target.closest("[data-add]");
       if (add) return createCat(null, add.dataset.add);
-      const pm = e.target.closest("[data-pmv]");
-      if (pm && selCat) return moveProduct(pm.closest(".prod-row").dataset.pid, pm.dataset.pmv);
       const row = e.target.closest("[data-cid]");
       const t = e.target.closest("button");
       if (!row || !t) return;
       const id = row.dataset.cid;
       if (t.dataset.edit) return editCat(id);
       if (t.dataset.sub) return createCat(id, null);
-      if (t.dataset.open) { selCat = id; return viewCategories(); }
+      if (t.dataset.open) { pickCat = id; pickSel = null; pickFlt = "all"; pickDirty = false; return viewCatProducts(); }
       if (t.dataset.hide) return setHide(id, t.dataset.hide);
       if (t.dataset.del) return delCat(id, t.dataset.where);
     };
@@ -1462,21 +1463,76 @@
     else if (choice === "categories") res = await sb.from("categories").update({ in_categories: false }).eq("id", id);
     else res = await sb.from("categories").update({ in_sections: false }).eq("id", id);
     if (res.error) return toast("تعذر الحذف: " + res.error.message, "err");
-    if (selCat === id && choice === "both") selCat = null;
     toast("تم الحذف، وينحذف من الموقع بعد النشر");
     await loadDb(); viewCategories();
   }
-  async function moveProduct(pid, dir) {
-    const list = cache.pc.filter((r) => r.category_id === selCat).sort((a, b) => a.position - b.position);
-    const i = list.findIndex((r) => String(r.product_id) === String(pid));
-    const j = dir === "up" ? i - 1 : i + 1;
-    if (i < 0 || j < 0 || j >= list.length) return;
-    const a = list[i], b = list[j];
-    const [ra, rb] = await Promise.all([
-      sb.from("product_categories").update({ position: b.position }).eq("product_id", String(a.product_id)).eq("category_id", selCat),
-      sb.from("product_categories").update({ position: a.position }).eq("product_id", String(b.product_id)).eq("category_id", selCat),
-    ]);
-    if (ra.error || rb.error) return toast("تعذر الترتيب", "err");
+  // ----- تحديد منتجات الفئة: تصفية، وسطر لكل منتج (مربع تحديد وصورة واسم)، وزر حفظ ثابت فوق -----
+  const BACK_IC = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>';
+  async function viewCatProducts() {
+    const cat = cache.cats.find((c) => c.id === pickCat);
+    if (!cat) { pickCat = null; return viewCategories(); }
+    $("view").innerHTML = '<div class="loading">جاري التحميل...</div>';
+    const cj = (await loadCJ().catch(() => [])) || [];
+    if (!pickSel) pickSel = new Set(cache.pc.filter((r) => r.category_id === pickCat).map((r) => String(r.product_id)));
+    const en = adminLang() === "en";
+    const pName = (p) => { const ov = cache.ov[String(p.pid)] || {}; return (en ? ov.name_en || p.nameEn : ov.name_ar || p.nameAr) || p.nameEn || p.nameAr || "CJ " + p.pid; };
+    const pImg = (p) => { const ov = cache.ov[String(p.pid)] || {}; return safeUrl(ov.image_url) || safeUrl(p.image); };
+    const isHidden = (p) => !!(cache.ov[String(p.pid)] || {}).hidden;
+    const FLT = [["all", "كل المنتجات"], ["on", "المحدد"], ["off", "غير المحدد"], ["hidden", "المخفي"]];
+    $("view").innerHTML = errBox() +
+      '<div class="pk-head"><button class="btn sm ic-btn pk-back" type="button" data-pkback aria-label="رجوع">' + BACK_IC + "</button><h2>" + esc(catName(cat)) + "</h2></div>" +
+      '<div class="pk-bar"><select class="input" id="pkFlt" aria-label="فلترة">' + FLT.map((f) => '<option value="' + f[0] + '"' + (f[0] === pickFlt ? " selected" : "") + ">" + f[1] + "</option>").join("") + "</select>" +
+        '<span class="pk-count" id="pkCount" dir="ltr"></span><button class="btn primary" type="button" data-pksave>' + I.save + "حفظ</button></div>" +
+      '<div class="pk-list" id="pkList"></div>';
+    const draw = () => {
+      const list = cj.filter((p) => {
+        const on = pickSel.has(String(p.pid));
+        return pickFlt === "on" ? on : pickFlt === "off" ? !on : pickFlt === "hidden" ? isHidden(p) : true;
+      });
+      $("pkCount").textContent = pickSel.size + " / " + cj.length;
+      $("pkList").innerHTML = list.length ? list.map((p) => {
+        const on = pickSel.has(String(p.pid)), img = pImg(p);
+        return '<label class="pk-row' + (on ? " on" : "") + '"><input type="checkbox" data-pk="' + esc(p.pid) + '"' + (on ? " checked" : "") + ">" +
+          (img ? '<img src="' + esc(img) + '" alt="" loading="lazy" referrerpolicy="no-referrer">' : '<span class="pk-ph"></span>') +
+          '<span class="pk-name">' + esc(pName(p)) + "</span>" + (isHidden(p) ? '<span class="pill bad">مخفي</span>' : "") + "</label>";
+      }).join("") : '<div class="empty">ما فيه منتجات تطابق الفلترة</div>';
+    };
+    draw();
+    $("pkFlt").onchange = (e) => { pickFlt = e.target.value; draw(); };
+    $("view").onchange = (e) => {
+      const c = e.target.closest("[data-pk]");
+      if (!c) return;
+      c.checked ? pickSel.add(c.dataset.pk) : pickSel.delete(c.dataset.pk);
+      c.closest(".pk-row").classList.toggle("on", c.checked);
+      $("pkCount").textContent = pickSel.size + " / " + cj.length;
+      pickDirty = true;
+    };
+    $("view").onclick = async (e) => {
+      if (e.target.closest("[data-pksave]")) return saveCatProducts();
+      if (e.target.closest("[data-pkback]")) {
+        if (pickDirty && !(await ask("فيه تعديلات ما انحفظت. تطلع بدونها؟", "طلوع"))) return;
+        pickCat = null; pickSel = null; return viewCategories();
+      }
+    };
+  }
+  // يحفظ ربط المنتجات بالفئة في الجدول، والموقع ما يشوفه إلا بعد «نشر التعديلات»
+  async function saveCatProducts() {
+    const cur = cache.pc.filter((r) => r.category_id === pickCat);
+    const had = new Set(cur.map((r) => String(r.product_id)));
+    const removed = [...had].filter((id) => !pickSel.has(id));
+    const added = [...pickSel].filter((id) => !had.has(id));
+    if (!removed.length && !added.length) { pickCat = null; pickSel = null; return viewCategories(); }
+    if (removed.length) {
+      const r = await sb.from("product_categories").delete().eq("category_id", pickCat).in("product_id", removed);
+      if (r.error) return toast("تعذر الحفظ: " + r.error.message, "err");
+    }
+    if (added.length) {
+      let pos = cur.reduce((m, r) => Math.max(m, (Number(r.position) || 0) + 1), 0);
+      const r = await sb.from("product_categories").insert(added.map((id) => ({ product_id: id, category_id: pickCat, position: pos++ })));
+      if (r.error) return toast("تعذر الحفظ: " + r.error.message, "err");
+    }
+    toast("تم الحفظ (غير منشور)");
+    pickCat = null; pickSel = null; pickDirty = false;
     await loadDb(); viewCategories();
   }
 
