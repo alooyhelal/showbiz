@@ -2,6 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="UTF-8">
+<link rel="stylesheet" href="theme.css">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1, user-scalable=no">
 <meta name="claude:viewport-fit-sides" content="cover">
 <title>Showbiz</title>
@@ -9,7 +10,7 @@
 <script src="shared.js"></script>
 <script src="demo-catalog.js"></script>
 <style>
-  :root { --bg:#0c1628; --card:#14213a; --card2:#1a2b4a; --line:#2c4168; --fg:#f2f5fa; --muted:#9aa8bf; --orange:#f59e4b; --orange-d:#e0852f; --teal:#2ec4b6; color-scheme:dark; }
+  :root { --bg:var(--sb-bg-2); --card:var(--sb-card); --card2:var(--sb-card2); --line:var(--sb-line-2); --fg:var(--sb-fg-2); --muted:var(--sb-muted); --orange:var(--sb-acc); --orange-d:var(--sb-acc-d); --teal:var(--sb-acc); color-scheme:dark; }
   * { box-sizing:border-box; }
   body { margin:0; min-height:100vh; background:var(--bg); color:var(--fg); font-family:'Tajawal',system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif; padding:0 max(16px, env(safe-area-inset-left, 0px)) 110px max(16px, env(safe-area-inset-right, 0px)); }
   h1, h2, h3 { font-family:'Cairo',system-ui,sans-serif; margin:0; }
@@ -20,7 +21,7 @@
   .tbtn.round { width:36px; padding:0; border-radius:50%; }
   .tbtn.pill { min-width:44px; }
   .tbtn svg { width:18px; height:18px; }
-  .toast { position:fixed; left:50%; top:16px; transform:translateX(-50%); z-index:60; background:#f2f5fa; color:#111; font-size:13px; font-weight:700; padding:9px 16px; border-radius:999px; box-shadow:0 8px 24px rgba(0,0,0,.3); opacity:0; pointer-events:none; transition:opacity .25s; }
+  .toast { position:fixed; left:50%; top:16px; transform:translateX(-50%); z-index:60; background:var(--sb-fg-2); color:#111; font-size:13px; font-weight:700; padding:9px 16px; border-radius:999px; box-shadow:0 8px 24px rgba(0,0,0,.3); opacity:0; pointer-events:none; transition:opacity .25s; }
   .toast.on { opacity:1; }
   .hero { text-align:center; margin:16px 0 14px; }
   .kick { color:var(--orange); font-size:12px; font-weight:800; letter-spacing:2px; text-transform:uppercase; }
@@ -33,7 +34,7 @@
   .btn .arr { margin-inline-start:auto; font-size:20px; color:var(--muted); }
   .btn .sub { display:block; font-size:12px; font-weight:400; color:var(--muted); margin-top:2px; font-family:'Tajawal',system-ui,sans-serif; direction:ltr; text-align:start; }
   .btn .tx { flex:1; min-width:0; }
-  .btn.main { background:var(--orange); border-color:transparent; color:#111; box-shadow:0 12px 28px rgba(245,158,75,.25); }
+  .btn.main { background:var(--orange); border-color:transparent; color:var(--sb-on-acc); box-shadow:0 12px 28px color-mix(in srgb, var(--sb-acc) 25%, transparent); }
   .btn.main .ic { background:rgba(0,0,0,.08); color:#111; }
   .btn.main .arr { color:#111; }
   .btn:hover { border-color:var(--orange); }
@@ -48,7 +49,7 @@
   .sh .lbl { color:var(--orange); font-size:12px; font-weight:800; letter-spacing:1.5px; text-transform:uppercase; }
   .tabs { display:flex; background:var(--card); border:1px solid var(--line); border-radius:999px; padding:4px; margin-bottom:14px; }
   .tab { flex:1; border:0; background:transparent; color:var(--muted); font:inherit; font-weight:700; font-size:14px; padding:8px 8px; border-radius:999px; cursor:pointer; }
-  .tab.on { background:var(--orange); color:#111; }
+  .tab.on { background:var(--orange); color:var(--sb-on-acc); }
   .car { display:flex; gap:12px; overflow-x:auto; scroll-snap-type:x mandatory; padding-bottom:6px; scrollbar-width:none; }
   .car::-webkit-scrollbar { display:none; }
   .pc { flex:0 0 44%; max-width:180px; scroll-snap-align:start; background:var(--card); border:1px solid var(--line); border-radius:16px; overflow:hidden; text-decoration:none; color:var(--fg); position:relative; }
@@ -81,7 +82,7 @@
   .dock a svg { width:22px; height:22px; }
   .dock a.on { background:var(--orange-d); color:#111; }
   /* نافذة أوقات العمل */
-  .modal { position:fixed; inset:0; z-index:50; background:rgba(5,10,20,.6); display:flex; align-items:center; justify-content:center; padding:16px; }
+  .modal { position:fixed; inset:0; z-index:50; background:color-mix(in srgb, var(--sb-bg-2) 60%, transparent); display:flex; align-items:center; justify-content:center; padding:16px; }
   .modal[hidden] { display:none !important; }
   .mbox { width:min(92vw,380px); background:var(--card); border:1px solid var(--line); border-radius:18px; overflow:hidden; }
   .mhead { display:flex; align-items:center; justify-content:space-between; padding:16px 18px; border-bottom:1px solid var(--line); }
