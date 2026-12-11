@@ -5,6 +5,8 @@
 //
 // الأوامر:
 //   GET  ?action=list            منتجات قائمة "منتجاتي" في CJ (القائمة تتجدد كل مرة، وتفاصيل المنتج تنحفظ ساعة)
+//   GET  ?action=ids             أرقام منتجات My Products بس (للجلب على دفعات)
+//   GET  ?action=details&pids=a,b  تفاصيل لين 6 منتجات في الطلب الواحد
 //   GET  ?pid=...                تفاصيل منتج واحد
 //   POST ?action=freight         طرق الشحن وأسعارها بعملة الدولة (تكلفة CJ، بدون مخاطرة)
 //        body: { "country": "BH", "items": [ { "vid": "...", "qty": 2 } ] }
@@ -265,6 +267,47 @@ export function applyAdmin(p, maps, pid) {
     };
   });
   return out;
+}
+
+// ===== جلب المنتجات على دفعات (حد الخطة المجانية 50 طلب داخلي لكل تشغيل) =====
+// ?action=ids يرجّع أرقام المنتجات بس، و ?action=details&pids=a,b يرجّع تفاصيل لين DETAILS_MAX منتج
+const DETAILS_MAX = 6;
+async function getMyList(env) {
+  const key = new Request("https://list.internal/raw");
+  const hit = await caches.default.match(key);
+  if (hit) return hit.json();
+  const d = await cjGet(env, "/product/myProduct/query?pageNum=1&pageSize=50");
+  const list = Array.isArray(d.data?.content) ? d.data.content : Array.isArray(d.data?.list) ? d.data.list : null;
+  if (d.result === false || !list) {
+    console.log("CJ myProduct fail " + JSON.stringify({ result: d.result, code: d.code, message: d.message }));
+    throw new Error("CJ: " + (d.message || d.code || "no data"));
+  }
+  await caches.default.put(key, new Response(JSON.stringify(list), {
+    headers: { "Content-Type": "application/json", "Cache-Control": "max-age=60" },
+  }));
+  return list;
+}
+
+async function handleIds(env) {
+  const list = await getMyList(env);
+  const pids = list.map((it) => it.productId || it.pid).filter(Boolean).map(String);
+  return jsonResponse({ pids, count: pids.length });
+}
+
+async function handleDetails(env, pidsParam) {
+  const want = String(pidsParam || "").split(",").map((x) => x.trim()).filter(Boolean).slice(0, DETAILS_MAX);
+  if (!want.length) return jsonResponse({ error: "missing pids" }, 400);
+  const list = await getMyList(env);
+  const byPid = Object.fromEntries(list.map((it) => [String(it.productId || it.pid), it]));
+  const maps = await loadAdminMaps(env);
+  const products = [];
+  for (const pid of want) {
+    const item = byPid[pid] || { pid };
+    const detail = await getDetail(env, pid);
+    const p = applyAdmin(normalize(item, detail), maps, pid);
+    if (p.variants.length > 0) products.push(p);
+  }
+  return jsonResponse({ products, count: products.length });
 }
 
 async function handleList(env, stream = false) {
@@ -545,6 +588,8 @@ export default {
       }
 
       const action = url.searchParams.get("action");
+      if (action === "ids") return await handleIds(env);
+      if (action === "details") return await handleDetails(env, url.searchParams.get("pids"));
       if (action === "list") {
         // قائمة المنتجات تنحفظ 5 دقايق في Cache API: التحميل الثاني يكون فوري بدل ما يعيد كل طلبات التفاصيل من CJ
         if (url.searchParams.get("stream") === "1") return await handleList(env, true);
@@ -566,6 +611,7 @@ export default {
       if (!pid) return jsonResponse({ error: "missing pid or action" }, 400);
       return await handleProduct(env, pid);
     } catch (e) {
+      console.log("worker error " + String(e.message || e));
       return jsonResponse({ error: String(e.message || e) }, 500);
     }
   },
