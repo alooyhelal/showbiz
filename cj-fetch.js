@@ -32,7 +32,9 @@ window.ShowbizCJ = (function () {
 
   // onBatch(products) ينادى بعد كل دفعة بكل المنتجات اللي وصلت لين الحين، بنفس ترتيب CJ
   // يرجّع { products, error }: error فيه آخر خطأ إذا فيه دفعة ما وصلت
-  async function fetchAll(base, onBatch) {
+  // opts.raw: اللوحة تبي بيانات CJ الأصلية بدون تعديلاتها، ومعها المنتجات المخفية
+  async function fetchAll(base, onBatch, opts) {
+    var raw = opts && opts.raw ? "&raw=1" : "";
     var ids = await retry(function () { return getJson(base + "?action=ids", 30000); }, 3);
     var pids = (ids.pids || []).map(String);
     var order = {};
@@ -50,7 +52,7 @@ window.ShowbizCJ = (function () {
         var c = chunks[next++];
         try {
           var d = await retry(function () {
-            return getJson(base + "?action=details&pids=" + encodeURIComponent(c.join(",")), 60000);
+            return getJson(base + "?action=details&pids=" + encodeURIComponent(c.join(",")) + raw, 60000);
           }, 3);
           got = got.concat(Array.isArray(d.products) ? d.products : []);
           if (onBatch) onBatch(sorted());

@@ -269,6 +269,60 @@ export function applyAdmin(p, maps, pid) {
   return out;
 }
 
+// ===== تعديلات اللوحة على المنتج (product_overrides): الاسم والوصف والصور والخيارات والإخفاء =====
+// الأسعار ما تنلمس هني: تبقى سعر CJ لين يتقرر التسعير
+const OV_TTL = 60 * 1000;
+let ovCache = { at: 0, data: null };
+async function loadOvMap(env) {
+  if (ovCache.data && Date.now() - ovCache.at < OV_TTL) return ovCache.data;
+  const key = env.SUPABASE_SERVICE_ROLE_KEY;
+  if (!key || !env.SUPABASE_URL) return {};
+  const headers = { apikey: key, ...(key.startsWith("eyJ") ? { Authorization: "Bearer " + key } : {}) };
+  try {
+    const r = await fetch(env.SUPABASE_URL + "/rest/v1/product_overrides?select=*", { headers });
+    if (!r.ok) throw new Error("supabase " + r.status);
+    const rows = await r.json();
+    const data = Object.fromEntries(rows.map((x) => [String(x.product_id), x]));
+    ovCache = { at: Date.now(), data };
+    return data;
+  } catch (e) {
+    console.log("overrides load error " + String(e.message || e));
+    return ovCache.data || {};
+  }
+}
+function ovBlocks(s) {
+  try { const b = typeof s === "string" ? JSON.parse(s) : s; return Array.isArray(b) ? b : null; } catch (e) { return null; }
+}
+// يرجّع null إذا المنتج مخفي
+function applyOv(p, ov) {
+  if (!ov) return p;
+  if (ov.hidden) return null;
+  const out = { ...p, cjNameEn: p.nameEn };
+  if (ov.name_ar) out.nameAr = ov.name_ar;
+  if (ov.name_en) out.nameEn = ov.name_en;
+  const txt = (b) => b.filter((x) => x && x.t).map((x) => String(x.t)).join("\n\n");
+  const be = ovBlocks(ov.desc_en), ba = ovBlocks(ov.desc_ar);
+  if (be) { out.descBlocksEn = be; out.descEn = txt(be); }
+  if (ba) { out.descBlocksAr = ba; out.descAr = txt(ba); }
+  if (Array.isArray(ov.media) && ov.media.length) {
+    const imgs = ov.media.filter((m) => m && !m.hidden && /^https:\/\//.test(String(m.url || ""))).map((m) => String(m.url));
+    if (imgs.length) { out.images = imgs; out.image = imgs[0]; }
+  } else if (ov.image_url) {
+    out.image = ov.image_url;
+    out.images = [ov.image_url, ...(p.images || []).slice(1)];
+  }
+  if (ov.variants && typeof ov.variants === "object") {
+    out.variants = (p.variants || [])
+      .filter((v) => !(ov.variants[String(v.vid)] || {}).hidden)
+      .map((v) => {
+        const o = ov.variants[String(v.vid)];
+        if (!o) return v;
+        return { ...v, keyCj: v.key, key: o.name_en || v.key, keyAr: o.name_ar || v.keyAr || "" };
+      });
+  }
+  return out;
+}
+
 // ===== جلب المنتجات على دفعات (حد الخطة المجانية 50 طلب داخلي لكل تشغيل) =====
 // ?action=ids يرجّع أرقام المنتجات بس، و ?action=details&pids=a,b يرجّع تفاصيل لين DETAILS_MAX منتج
 const DETAILS_MAX = 6;
@@ -294,18 +348,19 @@ async function handleIds(env) {
   return jsonResponse({ pids, count: pids.length });
 }
 
-async function handleDetails(env, pidsParam) {
+async function handleDetails(env, pidsParam, raw = false) {
   const want = String(pidsParam || "").split(",").map((x) => x.trim()).filter(Boolean).slice(0, DETAILS_MAX);
   if (!want.length) return jsonResponse({ error: "missing pids" }, 400);
   const list = await getMyList(env);
   const byPid = Object.fromEntries(list.map((it) => [String(it.productId || it.pid), it]));
-  const maps = await loadAdminMaps(env);
+  const ovs = raw ? {} : await loadOvMap(env);
   const products = [];
   for (const pid of want) {
     const item = byPid[pid] || { pid };
     const detail = await getDetail(env, pid);
-    const p = applyAdmin(normalize(item, detail), maps, pid);
-    if (p.variants.length > 0) products.push(p);
+    const base = normalize(item, detail);
+    const p = raw ? base : applyOv(base, ovs[pid]);
+    if (p && p.variants.length > 0) products.push(p);
   }
   return jsonResponse({ products, count: products.length });
 }
@@ -589,7 +644,7 @@ export default {
 
       const action = url.searchParams.get("action");
       if (action === "ids") return await handleIds(env);
-      if (action === "details") return await handleDetails(env, url.searchParams.get("pids"));
+      if (action === "details") return await handleDetails(env, url.searchParams.get("pids"), url.searchParams.get("raw") === "1");
       if (action === "list") {
         // قائمة المنتجات تنحفظ 5 دقايق في Cache API: التحميل الثاني يكون فوري بدل ما يعيد كل طلبات التفاصيل من CJ
         if (url.searchParams.get("stream") === "1") return await handleList(env, true);
