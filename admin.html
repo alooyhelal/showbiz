@@ -6,6 +6,7 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
 <meta charset="utf-8">
 <link rel="stylesheet" href="theme.css">
+<script src="admin-i18n.js"></script>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
 <title>لوحة التحكم | Showbiz</title>
@@ -122,6 +123,17 @@
 
   /* ===== الفئات ===== */
   .tree{list-style:none;margin:0;padding:0}
+  .cat-head{display:flex;align-items:center;gap:8px}
+  .cat-h{flex:1;display:flex;align-items:center;gap:8px;min-height:44px;padding:0 4px;border:0;background:none;color:inherit;font:inherit;font-size:17px;font-weight:700;cursor:pointer;text-align:start}
+  .cat-h svg,.cat-chev svg{transition:transform .2s}
+  .cat-h[aria-expanded="true"] svg,.cat-chev[aria-expanded="true"] svg{transform:rotate(180deg)}
+  .cat-list .tree{margin-top:8px}
+  .edit-tog{width:40px;height:40px;flex:none;display:inline-flex;align-items:center;justify-content:center;border:2px solid var(--sb-acc);border-radius:10px;background:transparent;color:#fff;cursor:pointer;padding:0}
+  .edit-tog.on{background:var(--sb-acc)}
+  .ic-btn{min-width:40px;min-height:40px;padding:0 8px;display:inline-flex;align-items:center;justify-content:center}
+  .fixed-ic{display:inline-flex;vertical-align:middle;margin-inline-start:4px}
+  .node .names{flex:1 1 calc(100% - 110px);min-width:0}
+  .node .acts{display:flex;flex-wrap:wrap;gap:6px;margin-inline-start:auto}
   .tree ul{list-style:none;margin:0;padding:0 14px;border-inline-start:1px dashed var(--sb-line);margin-inline-start:10px}
   .node{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:8px;margin:6px 0;border:1px solid var(--line);border-radius:12px;background:var(--card2);min-width:0}
   .node .names{display:flex;gap:6px;flex:1 1 220px;min-width:0}
@@ -427,11 +439,21 @@
   .se-prev{border:1px solid var(--line);border-radius:10px;overflow:hidden}
   .se-err{color:var(--err);font-size:13px;min-height:0}
   .field[hidden],#seSame[hidden],#seCountry[hidden]{display:none}
+  .lang-gate{position:absolute;top:max(14px,env(safe-area-inset-top,0px));inset-inline-end:16px;min-width:48px;min-height:40px;padding:0 12px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--fg);font:inherit;font-weight:700;cursor:pointer}
+  #gate{position:relative}
+  .lang-top{font-weight:700;font-size:14px;color:var(--fg)}
+  html[dir="ltr"] body{font-family:"IBM Plex Sans","IBM Plex Sans Arabic",system-ui,sans-serif}
+  html[dir="ltr"] .drawer{right:auto;left:0;border-left:0;border-right:1px solid var(--line);transform:translateX(-100%);box-shadow:20px 0 50px rgba(0,0,0,.5)}
+  html[dir="ltr"] .drawer.on{transform:none}
+  html[dir="ltr"] th,html[dir="ltr"] td,html[dir="ltr"] .nav .nparent,html[dir="ltr"] .sh-t,html[dir="ltr"] .acc-id,html[dir="ltr"] .mtxt{text-align:left}
+  html[dir="ltr"] .tg input:checked + span::after{transform:translateX(22px)}
+  html[dir="ltr"] .se-hue{background:linear-gradient(to right,red,#ff0,lime,cyan,blue,#f0f,red)}
 </style>
 </head>
 <body>
 
 <section id="gate">
+  <button type="button" class="lang-gate" data-lang-switch aria-label="تغيير اللغة" data-noi18n></button>
   <form class="login" id="loginForm" novalidate>
     <img class="brand-logo" src="assets/showbiz-logo.jpg" alt="Showbiz" width="84" height="84">
     <h1>تسجيل الدخول</h1>
@@ -468,6 +490,7 @@
     <button class="burger" id="burger" aria-label="فتح القائمة" aria-controls="drawer" aria-expanded="false"><i></i><i></i><i></i></button>
     <div class="title" id="pageTitle">الرئيسية</div>
     <button class="top-ic" id="refresh" type="button" aria-label="تحديث البيانات" title="تحديث"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 0 1-15.5 6.2M3 12a9 9 0 0 1 15.5-6.2"/><path d="M21 4v5h-5M3 20v-5h5"/></svg></button>
+    <button type="button" class="top-ic lang-top" data-lang-switch aria-label="تغيير اللغة" data-noi18n></button>
     <button type="button" class="top-ic top-acc" id="who" aria-label="بيانات الحساب" title="بيانات الحساب"><img src="assets/showbiz-logo.jpg" alt="" width="34" height="34"></button>
   </header>
   <div id="pbar" class="pbar" hidden></div>
@@ -509,6 +532,13 @@
 
   // ===== أدوات =====
   const $ = (id) => document.getElementById(id);
+  // لغة اللوحة (admin-i18n.js): زر في صفحة الدخول وزر في الشريط العلوي
+  const adminLang = () => (window.ShowbizI18n ? window.ShowbizI18n.lang : "ar");
+  document.querySelectorAll("[data-lang-switch]").forEach((b) => {
+    b.textContent = adminLang() === "en" ? "ع" : "EN";
+    b.setAttribute("aria-label", adminLang() === "en" ? "Change language" : "تغيير اللغة");
+    b.onclick = () => window.ShowbizI18n && window.ShowbizI18n.set(adminLang() === "en" ? "ar" : "en");
+  });
   const esc = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   const safeUrl = (u) => { const s = String(u || "").trim(); return /^https:\/\/[^\s"'<>]+$/i.test(s) ? s : ""; };
   const num = (v, d) => { const n = Number(v); return Number.isFinite(n) ? n : (d || 0); };
@@ -1048,6 +1078,13 @@
 
   // ===== الفئات =====
   let selCat = null;
+  // السحب مقفول لين يتفعّل مربع التحرير لكل قائمة، والقوائم والفروع مسكّرة لين تنفتح بالسهم
+  const catEdit = { sections: false, categories: false };
+  const catOpen = new Set();
+  const LOCK_IC = '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>';
+  const PLUS_IC = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>';
+  const CHECK_IC = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+  const catName = (c) => (adminLang() === "en" && c.name_en ? c.name_en : c.name_ar) || c.name_en || "";
   // ===== الفئات والأقسام: ترتيب بالسحب (ست نقاط)، تعديل الاسم بالقلم، حذف بالقمامة =====
   const GRIP = '<span class="grip" data-drag title="اسحب لترتيب التصنيف" aria-label="اسحب لترتيب التصنيف"><svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><circle cx="9" cy="6" r="1.8"/><circle cx="15" cy="6" r="1.8"/><circle cx="9" cy="12" r="1.8"/><circle cx="15" cy="12" r="1.8"/><circle cx="9" cy="18" r="1.8"/><circle cx="15" cy="18" r="1.8"/></svg></span>';
   const AD_PEN = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>';
@@ -1181,6 +1218,10 @@
     });
   }
   async function setFixed(key, mode) {
+    if (mode === "pick") {
+      mode = await choose("إخفاء", [["cat", "إخفاء القسم"], ["all", "إخفاء مع منتجاته", "danger"]]);
+      if (!mode) return;
+    }
     const cur = Object.assign({}, FIXED_DEFAULT[key] || {}, cache.fixed[key] || {});
     if (mode === "all" && !(await ask("إخفاء كل المنتجات من الموقع؟", "إخفاء"))) return;
     if (mode === "cat") { cur.hidden = true; cur.hide_products = false; }
@@ -1240,27 +1281,25 @@
     const node = (c, where) => {
       const ch = (kids[c.id] || []).slice().sort((x, y) => (x.position || 0) - (y.position || 0));
       const badge = c.hide_products ? '<span class="pill bad">مخفية مع منتجاتها</span>' : c.hidden ? '<span class="pill bad">مخفية</span>' : '<span class="pill ok">ظاهرة</span>';
-      const tag = where === "sections" && inCats(c) ? ' <span class="muted" style="font-size:12px">(فئة)</span>' : "";
-      const names = '<div class="names"><b>' + esc(c.name_ar) + "</b>" + tag + ' <span class="muted" style="font-size:12px">' + esc(c.name_en || "") + "</span>" +
-        (c.slug ? ' <span class="muted" dir="ltr" style="font-size:12px">/' + esc(c.slug) + "</span>" : "") + "</div>";
-      return '<li data-sortrow data-cid="' + esc(c.id) + '"><div class="node" data-cid="' + esc(c.id) + '">' + GRIP + names + badge + mark(pending.ids.has(String(c.id))) +
+      const ok = where + ":" + c.id, open = catOpen.has(ok);
+      const chev = ch.length ? '<button class="btn sm ic-btn cat-chev" type="button" data-ntog="' + esc(ok) + '" aria-expanded="' + open + '" aria-label="الفروع">' + I.chev + "</button>" : "";
+      return '<li data-sortrow data-cid="' + esc(c.id) + '"><div class="node" data-cid="' + esc(c.id) + '">' + (catEdit[where] ? GRIP : "") + chev +
+        '<div class="names"><b>' + esc(catName(c)) + "</b></div>" + badge + mark(pending.ids.has(String(c.id))) +
         '<div class="acts">' +
-          '<button class="btn sm" data-edit="1" aria-label="تعديل الاسم">' + AD_PEN + "</button>" +
-          '<button class="btn sm" data-sub="1">+ فرعية</button>' +
+          '<button class="btn sm ic-btn" data-edit="1" aria-label="تعديل">' + AD_PEN + "</button>" +
+          '<button class="btn sm ic-btn" data-sub="1" aria-label="إضافة فرعية">' + PLUS_IC + "</button>" +
           '<button class="btn sm" data-open="1">المنتجات</button>' +
-          '<button class="btn sm" data-hide="cat">إخفاء الفئة</button>' +
-          '<button class="btn sm" data-hide="all">إخفاء مع منتجاتها</button>' +
-          (c.hidden ? '<button class="btn sm" data-hide="show">إظهار</button>' : "") +
-          '<button class="btn sm danger" data-del="1" data-where="' + where + '" aria-label="حذف">' + I.trash + "</button>" +
+          (c.hidden ? '<button class="btn sm" data-hide="show">إظهار</button>' : '<button class="btn sm" data-hide="pick">إخفاء</button>') +
+          '<button class="btn sm ic-btn danger" data-del="1" data-where="' + where + '" aria-label="حذف">' + I.trash + "</button>" +
         "</div></div>" +
-        (ch.length ? '<ul data-field="position">' + ch.map((x) => node(x, where)).join("") + "</ul>" : "") + "</li>";
+        (ch.length && open ? '<ul data-field="position">' + ch.map((x) => node(x, where)).join("") + "</ul>" : "") + "</li>";
     };
     const fixedRow = (k) => {
       const m = mark(pending.fixed.has(k));
       if (k === "divider") return '<li data-fixed-key="divider" class="divrow"><div class="node" style="display:flex;align-items:center;gap:10px"><div style="flex:1;height:1px;background:var(--line);margin:10px 6px"></div>' + m + "</div></li>";
       const f = cache.fixed[k] || FIXED_DEFAULT[k];
-      return '<li data-sortrow data-fixed-key="' + k + '"><div class="node">' + GRIP +
-        '<div class="names"><b>' + esc(f.label || FIXED_DEFAULT[k].label) + '</b> <span class="muted" style="font-size:12px">ثابت لا يمكن تعديله</span></div>' + m + "</div></li>";
+      return '<li data-sortrow data-fixed-key="' + k + '"><div class="node">' + (catEdit.sections ? GRIP : "") +
+        '<div class="names"><b>' + esc(f.label || FIXED_DEFAULT[k].label) + '</b> <span class="muted fixed-ic" aria-label="قسم ثابت">' + LOCK_IC + "</span></div>" + m + "</div></li>";
     };
     // الأقسام: الثابتة وكل ما يظهر في الأقسام (أقسامك والفئات) بترتيب واحد
     const secRoots = (kids.root || []).filter((c) => inSecs(c));
@@ -1272,27 +1311,32 @@
     const apBadge = ap.hidden ? (ap.hide_products ? '<span class="pill bad">مخفي مع منتجاته</span>' : '<span class="pill bad">مخفي</span>') : '<span class="pill ok">ظاهر</span>';
     const apBtns = ap.hidden
       ? '<button class="btn sm" data-fixed="all_products" data-fmode="show">إظهار</button>'
-      : '<button class="btn sm" data-fixed="all_products" data-fmode="cat">إخفاء القسم</button><button class="btn sm" data-fixed="all_products" data-fmode="all">إخفاء مع منتجاته</button>';
+      : '<button class="btn sm" data-fixed="all_products" data-fmode="pick">إخفاء</button>';
     // كل المنتجات يظهر في الفئات بترتيبه الخاص (cat_position)، وفي الأقسام ضمن fixedRow
-    const allLi = '<li data-sortrow data-fixed-key="all_products"><div class="node">' + GRIP + '<div class="names"><b>كل المنتجات</b> <span class="muted" style="font-size:12px">ثابت لا يمكن تعديله</span></div>' + apBadge + mark(pending.fixed.has("all_products")) + '<div class="acts">' + apBtns + "</div></div></li>";
+    const allLi = '<li data-sortrow data-fixed-key="all_products"><div class="node">' + (catEdit.categories ? GRIP : "") + '<div class="names"><b>كل المنتجات</b> <span class="muted fixed-ic" aria-label="قسم ثابت">' + LOCK_IC + "</span></div>" + apBadge + mark(pending.fixed.has("all_products")) + '<div class="acts">' + apBtns + "</div></div></li>";
     const catItems = catRoots.map((c) => ({ p: c.position || 0, html: node(c, "categories") }))
       .concat([{ p: Number.isFinite(ap.cat_position) ? ap.cat_position : -1, html: allLi }])
       .sort((x, y) => x.p - y.p);
-    const sectionsHTML = '<div class="panel-card"><div class="head" style="margin:0 0 8px"><div class="grow"><h3 style="margin:0">الأقسام</h3></div>' +
-      '<button class="btn primary" data-add="section">+ إضافة</button></div>' +
-      '<ul class="tree sortlist" data-field="section_position">' + sectionItems.map((x) => x.html).join("") + "</ul></div>";
-    const catsHTML = '<div class="panel-card"><div class="head" style="margin:0 0 8px"><div class="grow"><h3 style="margin:0">الفئات</h3></div>' +
-      '<button class="btn primary" data-add="category">+ إضافة</button></div>' +
-      '<ul class="tree sortlist" data-field="position">' + catItems.map((x) => x.html).join("") + "</ul></div>";
+    // رأس القائمة: سهم الفتح، والعنوان، ومربع التحرير (يفعّل السحب)، وزر الإضافة
+    const listCard = (key, title, addKind, field, items) => {
+      const open = catOpen.has("list:" + key), on = catEdit[key];
+      return '<div class="panel-card cat-list"><div class="cat-head">' +
+        '<button class="cat-h" type="button" data-ltog="' + key + '" aria-expanded="' + open + '"><span>' + title + "</span>" + I.chev + "</button>" +
+        '<button class="edit-tog' + (on ? " on" : "") + '" type="button" data-etog="' + key + '" aria-pressed="' + on + '" aria-label="تحرير الترتيب">' + (on ? CHECK_IC : "") + "</button>" +
+        '<button class="btn primary sm" type="button" data-add="' + addKind + '">' + PLUS_IC + "إضافة</button></div>" +
+        (open ? '<ul class="tree sortlist' + (on ? " editing" : "") + '" data-field="' + field + '">' + items.map((x) => x.html).join("") + "</ul>" : "") + "</div>";
+    };
+    const sectionsHTML = listCard("sections", "الأقسام", "section", "section_position", sectionItems);
+    const catsHTML = listCard("categories", "الفئات", "category", "position", catItems);
     const publishBar = '<div class="panel-card" style="display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap"><span class="muted" style="font-size:13px">' +
       (pending.count ? "فيه " + pending.count + " تعديل غير منشور" : "كل شي منشور") + '</span><button class="btn primary" data-publish="1">نشر التعديلات</button></div>';
     const selected = selCat && cache.cats.find((c) => c.id === selCat);
     const catProducts = selected ? cache.pc.filter((r) => r.category_id === selCat).sort((a, b) => a.position - b.position) : [];
     const cjMap = Object.fromEntries(cj.map((p) => [String(p.pid), p]));
     $("view").innerHTML = errBox() +
-      '<div class="head"><div class="grow"><h2>الأقسام والفئات</h2><p>اسحب ⋮⋮ لترتيب العناصر. القلم يعدّل الاسم، والقمامة تحذف. التعديلات تبقى غير منشورة لين تضغط نشر التعديلات.</p></div></div>' +
+      '<div class="head"><div class="grow"><h2>الأقسام والفئات</h2></div></div>' +
       sectionsHTML + catsHTML + publishBar +
-      (selected ? '<div class="panel-card"><h3 style="margin:0 0 4px">منتجات: ' + esc(selected.name_ar) + '</h3><p class="muted" style="margin:0 0 8px;font-size:13px">رتّب المنتجات داخل هذه الفئة بالأسهم.</p>' +
+      (selected ? '<div class="panel-card"><h3 style="margin:0 0 8px">' + esc(catName(selected)) + "</h3>" +
         (catProducts.length ? '<div class="prod-list">' + catProducts.map((r, i) => {
           const p = cjMap[String(r.product_id)];
           const ov = cache.ov[String(r.product_id)] || {};
@@ -1303,6 +1347,12 @@
     enableDrag($("view"), saveOrder);
     $("view").onclick = async (e) => {
       if (e.target.closest("[data-publish]")) return publishCatalog();
+      const lt = e.target.closest("[data-ltog]");
+      if (lt) { const k = "list:" + lt.dataset.ltog; catOpen.has(k) ? catOpen.delete(k) : catOpen.add(k); return viewCategories(); }
+      const et = e.target.closest("[data-etog]");
+      if (et) { const k = et.dataset.etog; catEdit[k] = !catEdit[k]; if (catEdit[k]) catOpen.add("list:" + k); return viewCategories(); }
+      const nt = e.target.closest("[data-ntog]");
+      if (nt) { const k = nt.dataset.ntog; catOpen.has(k) ? catOpen.delete(k) : catOpen.add(k); return viewCategories(); }
       const fx = e.target.closest("[data-fixed]");
       if (fx) return setFixed(fx.dataset.fixed, fx.dataset.fmode);
       const add = e.target.closest("[data-add]");
@@ -1333,7 +1383,7 @@
     m.innerHTML = '<div class="box" role="dialog" aria-modal="true"><h3>' + (parent ? "فئة فرعية داخل " + esc(parent.name_ar) : k === "section" ? "إضافة قسم" : "إضافة فئة") + "</h3>" +
       '<label class="field"><span>الاسم بالعربي</span><input class="input" id="nAr" placeholder="مثلاً: سيارات"></label>' +
       '<label class="field"><span>الاسم بالإنجليزي</span><input class="input" id="nEn" placeholder="مثلاً: Cars"></label>' +
-      '<label class="field"><span>الرابط (اختياري)</span><input class="input" id="nSlug" dir="ltr" placeholder="إذا تركته فاضي ياخذ من الاسم الإنجليزي"></label>' +
+      '<label class="field"><span>الرابط (اختياري)</span><input class="input" id="nSlug" dir="ltr" placeholder="cars"></label>' +
       '<div class="acts"><button class="btn ghost" data-close>إلغاء</button><button class="btn primary" data-csave>إضافة</button></div></div>';
     const nAr = m.querySelector("#nAr"), nEn = m.querySelector("#nEn"), nSlug = m.querySelector("#nSlug");
     const close = () => m.remove();
@@ -1382,6 +1432,10 @@
     await loadDb(); viewCategories();
   }
   async function setHide(id, mode) {
+    if (mode === "pick") {
+      mode = await choose("إخفاء", [["cat", "إخفاء الفئة"], ["all", "إخفاء الفئة مع منتجاتها", "danger"]]);
+      if (!mode) return;
+    }
     let patch;
     if (mode === "cat") patch = { hidden: true, hide_products: false };
     else if (mode === "all") {
