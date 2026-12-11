@@ -197,7 +197,7 @@
 <script>
   const SUPABASE_URL = "https://fgfteqzwmtxiluqvtrak.supabase.co";
   const SUPABASE_KEY = "sb_publishable_yjE5H3v--wTK29FCi57xSA_TS3NOc5V";
-  const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+  const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY, { auth: { lock: window.ShowbizSbLock } });
   // بعد الرجوع من Google: إذا الحساب ناقص خطوات، النافذة تكملها ثم ترجع لخطوة العنوان
   setTimeout(() => { if (window.ShowbizAuth) ShowbizAuth.resume({ sb, lang: state.lang, onDone: () => { location.hash = "#address"; location.reload(); } }); }, 0);
   const WORKER_URL = "https://shrill-math-8abeshowbiz-api.alooyhelal.workers.dev/";

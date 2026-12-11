@@ -534,7 +534,10 @@
   const SB_KEY = "sb_publishable_yjE5H3v--wTK29FCi57xSA_TS3NOc5V";
   const WORKER = "https://shrill-math-8abeshowbiz-api.alooyhelal.workers.dev/";
   const FN_URL = SB_URL + "/functions/v1/admin-users";
-  const sb = window.supabase.createClient(SB_URL, SB_KEY, { auth: { persistSession: true, autoRefreshToken: true } });
+  // جلسة اللوحة بمفتاح خاص فيها (منفصلة عن جلسة المتجر على نفس الدومين)، وقفل داخل التبويب بدل قفل المتصفح المشترك
+  // اللي يعلق كل الطلبات لما يكون المتجر واللوحة مفتوحين مع بعض
+  const sbLock = (() => { let q = Promise.resolve(); return (name, t, fn) => { const run = q.then(() => fn()); q = run.catch(() => {}); return run; }; })();
+  const sb = window.supabase.createClient(SB_URL, SB_KEY, { auth: { persistSession: true, autoRefreshToken: true, storageKey: "sbadm-auth", lock: sbLock } });
   let liveSession = null;
   sb.auth.onAuthStateChange((_ev, sess) => { liveSession = sess; });
 
@@ -908,14 +911,16 @@
   };
   cache.errs = [];
   async function loadDb() {
-    cache.errs = [];
+    // كل تحميل له قائمة أخطاء خاصة فيه، عشان التحميلات المتزامنة ما تكرر نفس الرسالة
+    const errs = [];
+    cache.errs = errs;
     // كل جدول يتحمّل لحاله: إذا جدول ناقص (مثلاً قبل تشغيل SQL) ما يوقف الباقي
     const safe = async (q, name) => {
       try {
         const r = await withTimeout(q, 15000);
-        if (r.error) { cache.errs.push(name + ": " + r.error.message); return []; }
+        if (r.error) { errs.push(name + ": " + r.error.message); return []; }
         return r.data || [];
-      } catch (e) { cache.errs.push(name + ": " + e.message); return []; }
+      } catch (e) { errs.push(name + ": " + e.message); return []; }
     };
     const [ov, pr, pc, cats, set] = await Promise.all([
       safe(sb.from("product_overrides").select("*"), "product_overrides"),

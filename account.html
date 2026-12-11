@@ -193,7 +193,7 @@
   };
 
 
-  const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+  const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY, { auth: { lock: window.ShowbizSbLock } });
   const $ = (id) => document.getElementById(id);
   const L = () => T[lang];
   const digits = (s) => String(s || "").replace(/\D/g, "");
