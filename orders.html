@@ -2,9 +2,9 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="UTF-8">
-<!--sb-build--><script>window.SB_BUILD="v194";(function(){try{var u=new URL(location.href);if(u.searchParams.has("_v")){u.searchParams.delete("_v");history.replaceState(null,"",u.pathname+u.search+u.hash);}fetch("build.json?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.json():null}).then(function(j){var k="sb_build_reload";if(!j||!j.v||j.v===window.SB_BUILD||sessionStorage.getItem(k)===j.v)return;sessionStorage.setItem(k,j.v);var n=new URL(location.href);n.searchParams.set("_v",j.v);location.replace(n.href);}).catch(function(){});}catch(e){}})();</script><!--/sb-build-->
+<!--sb-build--><script>window.SB_BUILD="v195";(function(){try{var u=new URL(location.href);if(u.searchParams.has("_v")){u.searchParams.delete("_v");history.replaceState(null,"",u.pathname+u.search+u.hash);}fetch("build.json?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.json():null}).then(function(j){var k="sb_build_reload";if(!j||!j.v||j.v===window.SB_BUILD||sessionStorage.getItem(k)===j.v)return;sessionStorage.setItem(k,j.v);var n=new URL(location.href);n.searchParams.set("_v",j.v);location.replace(n.href);}).catch(function(){});}catch(e){}})();</script><!--/sb-build-->
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://unpkg.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; media-src 'self' blob: https:; connect-src 'self' https://fgfteqzwmtxiluqvtrak.supabase.co wss://fgfteqzwmtxiluqvtrak.supabase.co https://shrill-math-8abeshowbiz-api.alooyhelal.workers.dev; object-src 'none'; base-uri 'self'; form-action 'self'">
-<link rel="stylesheet" href="theme.css?v=v194">
+<link rel="stylesheet" href="theme.css?v=v195">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1, user-scalable=no">
 <title>Showbiz طلباتي</title>
 <style>
@@ -58,6 +58,17 @@
   .badge { font-size:12px; font-weight:700; padding:4px 10px; border-radius:999px; background: color-mix(in srgb, var(--sb-acc) 14%, transparent); color: var(--orange, var(--sb-acc)); }
   .ord .muted { color: var(--muted, var(--sb-muted)); font-size:13px; line-height:1.7; }
   .ord .items { font-size:14px; line-height:1.9; margin: 8px 0; }
+  .ord .steps { display:grid; grid-template-columns:repeat(5,1fr); gap:4px; margin:4px 0 12px; }
+  .ord .steps span { font-size:11px; text-align:center; color:var(--muted, var(--sb-muted)); padding-top:8px; border-top:3px solid var(--line, var(--sb-line-2)); line-height:1.35; }
+  .ord .steps span.on { color:var(--fg, var(--sb-fg-2)); border-top-color:var(--orange, var(--sb-acc)); }
+  .badge.cancelled { background:var(--errbg); color:var(--err); }
+  .badge.delivered { background:var(--okbg); color:var(--ok); }
+  .trk { border:1px solid var(--line, var(--sb-line-2)); border-radius:12px; padding:10px 12px; margin:8px 0; font-size:14px; }
+  .trk .kv { display:flex; justify-content:space-between; align-items:center; gap:10px; padding:4px 0; }
+  .trk .kv > span:first-child { color:var(--muted, var(--sb-muted)); font-size:13px; }
+  .trk .num { display:inline-flex; align-items:center; gap:6px; direction:ltr; font-family:ui-monospace, monospace; }
+  .trk .cp { border:1px solid var(--line, var(--sb-line-2)); background:transparent; color:inherit; border-radius:8px; padding:3px 8px; font:inherit; font-size:12px; cursor:pointer; }
+  .trk .go { display:block; text-align:center; margin-top:8px; padding:10px; border-radius:10px; background:var(--orange, var(--sb-acc)); color:var(--sb-on-acc, #fff); text-decoration:none; font-weight:700; }
   .ord .total { display:flex; justify-content:space-between; border-top:1px solid var(--line, var(--sb-line-2)); padding-top:10px; margin-top:8px; font-weight:800; }
   .empty { text-align:center; padding: 46px 14px; color: var(--muted, var(--sb-muted)); }
   .empty .big { font-size: 42px; margin-bottom: 8px; }
@@ -103,9 +114,9 @@
 </div>
 
 <!-- السكربتات بعد محتوى الصفحة: الصفحة تطلع قبل ما تخلص تنزل -->
-<script src="version.js?v=v194"></script>
-<script src="shared.js?v=v194"></script>
-<script src="locations.js?v=v194"></script>
+<script src="version.js?v=v195"></script>
+<script src="shared.js?v=v195"></script>
+<script src="locations.js?v=v195"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.50.0/dist/umd/supabase.js" integrity="sha384-K0oxqktRvaThvYgGL4G+OK2Ih6VS6Uyu7j3+7WJgp/uWM0Yv6Xi4YEiw0BB+mPfi" crossorigin="anonymous" onerror="document.write('<script src=\'https://unpkg.com/@supabase/supabase-js@2.50.0/dist/umd/supabase.js\' integrity=\'sha384-K0oxqktRvaThvYgGL4G+OK2Ih6VS6Uyu7j3+7WJgp/uWM0Yv6Xi4YEiw0BB+mPfi\' crossorigin=\'anonymous\'><\/script>')"></script>
 <script>
   const SUPABASE_URL = "https://fgfteqzwmtxiluqvtrak.supabase.co";
@@ -126,12 +137,16 @@
       logout:"تسجيل الخروج", switchLabel:"English", title:"طلباتي", intro:"تابع حالة طلباتك هنا.",
       loading:"جاري التحميل...", none:"ما عندك طلبات بعد.", errLoad:"تعذر تحميل الطلبات، حاول مرة ثانية.",
       qty:"×", ship:"التوصيل إلى", placed:"تاريخ الطلب", total:"الإجمالي",
-      st_default:"قيد المعالجة", ver:"النسخة", upd:"آخر تحديث" },
+      st_default:"قيد المعالجة", ver:"النسخة", upd:"آخر تحديث",
+      st:{ placed:"تم الطلب", processing:"قيد التجهيز", shipped:"تم الشحن", in_transit:"في الطريق", delivered:"تم التوصيل", cancelled:"ملغي" },
+      trkNo:"رقم التتبع", carrier:"شركة الشحن", trkSt:"حالة الشحنة", trkUpd:"آخر تحديث", eta:"موعد الوصول", trkGo:"تتبع الشحنة", copy:"نسخ", copied:"تم النسخ" },
     en: { navStore:"Store", navAccount:"Account details", navOrders:"My orders", navAddr:"My addresses", navDel:"Delete account",
       logout:"Log out", switchLabel:"العربية", title:"My orders", intro:"Follow the status of your orders here.",
       loading:"Loading...", none:"You have no orders yet.", errLoad:"Could not load orders, please try again.",
       qty:"×", ship:"Delivering to", placed:"Order date", total:"Total",
-      st_default:"Processing", ver:"Version", upd:"Last update" }
+      st_default:"Processing", ver:"Version", upd:"Last update",
+      st:{ placed:"Ordered", processing:"Processing", shipped:"Shipped", in_transit:"In transit", delivered:"Delivered", cancelled:"Cancelled" },
+      trkNo:"Tracking number", carrier:"Shipping company", trkSt:"Shipment status", trkUpd:"Last update", eta:"Estimated arrival", trkGo:"Track shipment", copy:"Copy", copied:"Copied" }
   };
   let state = { country:"BH", lang:"ar" };
   try { Object.assign(state, JSON.parse(localStorage.getItem("showbiz_state") || "{}")); } catch (e) {}
@@ -143,9 +158,20 @@
     const n = Number(amount || 0).toFixed(c.dec);
     return state.lang === "ar" ? `${n} ${c.sym.ar}` : `${c.sym.en} ${n}`;
   }
-  function statusLabel(s) {
-    if (s === "test-not-sent-to-cj") return L().st_default;
-    return s || L().st_default;
+  // مراحل الطلب: الطلب الجديد (أو اللي ما انرسل لـ CJ بعد) = تم الطلب
+  const STEPS = ["placed", "processing", "shipped", "in_transit", "delivered"];
+  const stKey = (s) => (STEPS.includes(s) || s === "cancelled" ? s : "placed");
+  function statusLabel(s) { return L().st[stKey(s)]; }
+  function fmtWhen(v) { const d = new Date(v); return isNaN(d) ? "" : d.toLocaleString(state.lang === "ar" ? "ar-u-nu-latn" : "en-GB", { dateStyle: "medium", timeStyle: "short" }); }
+  function trackHTML(o) {
+    if (!o.tracking_number) return "";
+    const kv = (l, v) => v ? `<div class="kv"><span>${l}</span><span>${v}</span></div>` : "";
+    const url = /^https:\/\//.test(o.tracking_url || "") ? o.tracking_url : "";
+    return `<div class="trk">` +
+      kv(L().trkNo, `<span class="num">${esc(o.tracking_number)}<button class="cp" type="button" data-copy="${esc(o.tracking_number)}">${L().copy}</button></span>`) +
+      kv(L().carrier, esc(o.carrier || "")) + kv(L().trkSt, esc(o.tracking_status || "")) +
+      kv(L().trkUpd, o.tracking_updated_at ? esc(fmtWhen(o.tracking_updated_at)) : "") + kv(L().eta, esc(o.eta || "")) +
+      (url ? `<a class="go" href="${esc(url)}" target="_blank" rel="noopener">${L().trkGo}</a>` : "") + `</div>`;
   }
   function saveLang() { try { const st = JSON.parse(localStorage.getItem("showbiz_state") || "{}"); st.lang = state.lang; localStorage.setItem("showbiz_state", JSON.stringify(st)); } catch (e) {} }
 
@@ -166,10 +192,12 @@
       const addr = o.shipping_address && o.shipping_address.text ? esc(o.shipping_address.text) : "";
       const date = String(o.created_at || "").slice(0, 10);
       return `<div class="ord">
-        <div class="top"><span class="id">#${esc(String(o.id).slice(0, 8))}</span><span class="badge">${esc(statusLabel(o.status))}</span></div>
+        <div class="top"><span class="id">#${esc(String(o.id).slice(0, 8))}</span><span class="badge ${stKey(o.status)}">${esc(statusLabel(o.status))}</span></div>
+        ${stKey(o.status) === "cancelled" ? "" : `<div class="steps">${STEPS.map((k, i) => `<span class="${i <= STEPS.indexOf(stKey(o.status)) ? "on" : ""}">${L().st[k]}</span>`).join("")}</div>`}
         <div class="muted">${L().placed}: ${esc(date)}</div>
         <div class="items">${items}</div>
         ${addr ? `<div class="muted">${L().ship}: ${addr}</div>` : ""}
+        ${trackHTML(o)}
         <div class="total"><span>${L().total}</span><span>${fmtFor(o.country, o.total)}</span></div>
       </div>`;
     }).join("");
@@ -200,6 +228,11 @@
     render(rows);
   }
 
+  document.getElementById("list").addEventListener("click", (e) => {
+    const b = e.target.closest("[data-copy]");
+    if (!b) return;
+    try { navigator.clipboard.writeText(b.dataset.copy); b.textContent = L().copied; setTimeout(() => { b.textContent = L().copy; }, 1500); } catch (er) {}
+  });
   document.getElementById("langBtn").addEventListener("click", () => { state.lang = state.lang === "ar" ? "en" : "ar"; saveLang(); apply(); });
   document.getElementById("menuBtn").addEventListener("click", (e) => { e.stopPropagation(); document.getElementById("navMenu").classList.toggle("hidden"); });
   document.addEventListener("click", (e) => { if (!e.target.closest(".navwrap")) document.getElementById("navMenu").classList.add("hidden"); });
