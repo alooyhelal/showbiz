@@ -21,11 +21,27 @@
       .then(function (r) { return r.error ? { failed: true } : (r.data || { ok: false, reason: "bad" }); })
       .catch(function () { return { failed: true }; });
   }
-  function msgKey(r) {
-    if (r.failed) return "couponErr";
-    if (r.reason === "expired") return "couponExpired";
-    if (r.reason === "used" || r.reason === "used_up") return "couponUsed";
-    return "couponBad";
+  // رسالة الرفض (نص عادي) بعد ما ينكتب الكود، وفيها الكود نفسه
+  function errText(r, code, t) {
+    var k = r.failed ? "cpnErr" : r.reason === "expired" ? "cpnExpired" : (r.reason === "used" || r.reason === "used_up") ? "cpnUsed" : "cpnBad";
+    return t(k).replace("{c}", code);
   }
-  window.ShowbizCoupon = { lineOk: lineOk, minOk: minOk, hasItems: hasItems, discountUSD: discountUSD, freeShip: freeShip, check: check, msgKey: msgKey };
+  // الرسالة تحت الكود المطبّق (HTML): أحمر إذا ما انطبق، وأخضر للنسبة والشحن المجاني والمتبقي للحد الأدنى
+  // o: { t, fmt, local (دولار ← عملة الزبون), esc }. المبالغ من fmt فيها رمز العملة (SVG)، فتنحط بعد التهريب
+  function noteHTML(c, lines, rate, o) {
+    if (!c) return "";
+    var T = function (k) { return o.esc(o.t(k)).replace("{c}", function () { return o.esc(c.code); }); };
+    var money = function (usd) { return o.fmt(o.local(usd)); };
+    var p = function (cls, html) { return '<p class="cpn-msg ' + cls + '">' + html + "</p>"; };
+    if (!minOk(c, lines, rate)) {
+      var minUSD = (Number(c.min_order_bhd) || 0) / rate, leftUSD = Math.max(0, minUSD - sum(lines));
+      return p("cpn-red", T("cpnMin").replace("{x}", function () { return money(minUSD); })) +
+        p("cpn-green", T("cpnLeft").replace("{x}", function () { return money(leftUSD); }));
+    }
+    if (!hasItems(c, lines)) return p("cpn-red", T("cpnNoItems"));
+    if (c.kind === "pct") return p("cpn-green", T("cpnPct").replace("{p}", String(Math.round((Number(c.value) || 0) * 100) / 100)));
+    if (c.kind === "ship") return p("cpn-green", T("cpnShip"));
+    return "";
+  }
+  window.ShowbizCoupon = { lineOk: lineOk, minOk: minOk, hasItems: hasItems, discountUSD: discountUSD, freeShip: freeShip, check: check, errText: errText, noteHTML: noteHTML };
 })();

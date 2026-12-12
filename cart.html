@@ -82,6 +82,7 @@
   .cbox { background:var(--card2); border:1px dashed var(--sb-line-2); border-radius:14px; padding:10px 12px; margin-bottom:10px; }
   .cbox.on { border-style:solid; border-color:#2f6b4f; color:var(--ok); display:flex; justify-content:space-between; align-items:center; gap:8px; }
   .cfold { display:flex; width:100%; justify-content:space-between; align-items:center; background:transparent; border:0; color:var(--fg); font-weight:700; font-size:14px; padding:4px 0; }
+  .cpn-msg{font-size:13px;line-height:1.6;margin:6px 0 0}.cpn-red{color:#ff8593}.cpn-green{color:#7ee2a8}
   .couponrow { display:flex; gap:8px; margin-top:10px; }
   .couponrow input { margin:0; flex:1; }
   .couponrow button { white-space:nowrap; }
@@ -218,7 +219,7 @@
       s1:"السلة", s2:"العنوان", s3:"الدفع والتأكيد",
       productsVal:"قيمة المنتجات", outOfStock:"غير متوفر", someOut:"بعض المنتجات في سلتك غير متوفرة، أزلها للمتابعة إلى الدفع", discount:"الخصم", shipping:"الشحن", shipLater:"يُحسب بعد اختيار العنوان",
       freeMsg:"مبروك، شحنك مجاني لهذا الطلب", needShip:"اختر طريقة الشحن أولاً", unavail:"بعض المنتجات في سلتك غير متاحة للتوصيل إلى بلدك، احذفها أو غيّر البلد", availErr:"تعذر التحقق من توفر التوصيل، حاول مرة ثانية", grand:"الإجمالي", coupon:"عندي كود خصم", apply:"تطبيق", removeCoupon:"إزالة",
-      badCoupon:"الكود غير صحيح", couponExpired:"كود الخصم منتهي", couponUsed:"كود الخصم مستخدم", couponErr:"تعذر التحقق من الكود، جرّب مرة ثانية", couponMin:"الكود يشتغل لما تكون قيمة المنتجات {x} أو أكثر", couponNoItems:"الكود ما يشمل المنتجات اللي في سلتك", toAddr:"متابعة للعنوان", toPay:"متابعة للدفع", keep:"متابعة التسوق", back2:"رجوع",
+      badCoupon:"الكود غير صحيح", cpnBad:"الكود ( {c} ) غير صحيح", cpnExpired:"الكود ( {c} ) منتهي", cpnUsed:"الكود ( {c} ) مستخدم", cpnErr:"تعذر التحقق من الكود، جرّب مرة ثانية", cpnMin:"الكود ( {c} ) صالح للطلبات بمبلغ : {x} وما فوق", cpnLeft:"المتبقي للاستفادة من كود الخصم : {x}", cpnNoItems:"الكود ( {c} ) ما يشمل المنتجات اللي في سلتك", cpnPct:"الكود ( {c} ) تم تطبيق خصم بنسبة {p}%", cpnShip:"الكود ( {c} ) تم تطبيق الشحن المجاني لك",  toAddr:"متابعة للعنوان", toPay:"متابعة للدفع", keep:"متابعة التسوق", back2:"رجوع",
       addrTitle:"عنوان التوصيل", addrSelected:"دولة الطلب", addrOther:"عناوين دول أخرى",
       noAddr:"ما عندك عناوين محفوظة بعد", addAddr:"إضافة عنوان جديد", manageAddr:"إدارة العناوين",
       payTitle:"طريقة الدفع", pay_apple:"Apple Pay", pay_cash:"الكاش عند الاستلام", pay_benefit:"Benefit", pay_card:"بطاقة ائتمان",
@@ -240,7 +241,7 @@
       s1:"Cart", s2:"Address", s3:"Payment & confirm",
       productsVal:"Products", outOfStock:"Out of stock", someOut:"Some items in your cart are out of stock. Remove them to continue to checkout", discount:"Discount", shipping:"Shipping", shipLater:"Calculated after choosing an address",
       freeMsg:"Congrats, your shipping is free on this order", needShip:"Choose a shipping method first", unavail:"Some items in your cart do not ship to your country. Remove them or change the country", availErr:"Could not verify delivery availability, please try again", grand:"Total", coupon:"Have a discount code?", apply:"Apply", removeCoupon:"Remove",
-      badCoupon:"Invalid code", couponExpired:"This discount code has expired", couponUsed:"This discount code has already been used", couponErr:"Could not check the code. Try again.", couponMin:"This code works on orders of {x} or more", couponNoItems:"This code does not cover the items in your cart", toAddr:"Continue to address", toPay:"Continue to payment", keep:"Keep shopping", back2:"Back",
+      badCoupon:"Invalid code", cpnBad:"Code ( {c} ) is invalid", cpnExpired:"Code ( {c} ) has expired", cpnUsed:"Code ( {c} ) has already been used", cpnErr:"Could not check the code. Try again.", cpnMin:"Code ( {c} ) is valid on orders of {x} or more", cpnLeft:"Add {x} more to use this discount code", cpnNoItems:"Code ( {c} ) does not cover the items in your cart", cpnPct:"Code ( {c} ) applied: {p}% off", cpnShip:"Code ( {c} ) applied: free shipping",  toAddr:"Continue to address", toPay:"Continue to payment", keep:"Keep shopping", back2:"Back",
       addrTitle:"Delivery address", addrSelected:"Order country", addrOther:"Other countries",
       noAddr:"You have no saved addresses yet", addAddr:"Add new address", manageAddr:"Manage addresses",
       payTitle:"Payment method", pay_apple:"Apple Pay", pay_cash:"Cash on delivery", pay_benefit:"Benefit", pay_card:"Credit card",
@@ -318,12 +319,8 @@
   // كوبون الخصم: الحساب في coupon.js (نفسه في المتجر والسلة الجانبية)
   const discountUSD = () => ShowbizCoupon.discountUSD(state.cpn, selLines(), RATE_BHD);
   const cpnFreeShip = () => ShowbizCoupon.freeShip(state.cpn, selLines(), RATE_BHD);
-  function cpnNote() {
-    if (!state.cpn) return "";
-    if (!ShowbizCoupon.minOk(state.cpn, selLines(), RATE_BHD)) return t("couponMin").replace("{x}", fmt(localPrice((Number(state.cpn.min_order_bhd) || 0) / RATE_BHD)));
-    if (!ShowbizCoupon.hasItems(state.cpn, selLines())) return t("couponNoItems");
-    return "";
-  }
+  // رسالة الكوبون تحت الكود (حمراء أو خضراء)، تتحدث مع كل تغيير في السلة
+  const cpnNoteHTML = () => ShowbizCoupon.noteHTML(state.cpn, selLines(), RATE_BHD, { t, fmt, local: localPrice, esc });
 
   function shippingCalc() {
     let actualKg = 0, volKg = 0;
@@ -379,11 +376,12 @@
     const r = await ShowbizCoupon.check(sb, code);
     cpnBusy = false;
     if (r.ok) { state.coupon = r.code; state.cpn = r; save(); render(); return null; }
-    return ShowbizCoupon.msgKey(r);
+    return ShowbizCoupon.errText(r, code, t);
   }
   async function applyCoupon() {
-    const k = await applyCouponCode((($("cpn") || {}).value || "").trim().toUpperCase());
-    if (k && $("cpnMsg")) $("cpnMsg").textContent = t(k === "couponBad" ? "badCoupon" : k);
+    const code = (($("cpn") || {}).value || "").trim().toUpperCase();
+    const msg = await applyCouponCode(code);
+    if (msg && $("cpnMsg")) $("cpnMsg").textContent = msg;
   }
   // الكود المحفوظ ينفحص من جديد عند فتح الصفحة (يمكن انتهى أو انوقف)
   async function recheckCoupon() {
@@ -749,7 +747,7 @@
     const outN = lines.filter(l => l.v.unavailable).length;
     const allOn = lines.filter(l => !l.v.unavailable).every(isSelected);
     const cpnBox = state.coupon
-      ? `<div class="cbox on"><span dir="ltr">${esc(state.coupon)}</span><button class="linkbtn" data-a="removeCoupon">${t("removeCoupon")}</button></div>${cpnNote() ? `<p class="errmsg">${esc(cpnNote())}</p>` : ""}`
+      ? `<div class="cbox on"><span dir="ltr">${esc(state.coupon)}</span><button class="linkbtn" data-a="removeCoupon">${t("removeCoupon")}</button></div>${cpnNoteHTML()}`
       : `<div class="cbox"><button class="cfold" data-a="foldCpn"><span>% ${t("coupon")}</span><span>${folds.cpn ? "▴" : "▾"}</span></button>` +
         (folds.cpn ? `<div class="couponrow"><input id="cpn" placeholder="${esc(t("coupon"))}"><button class="ghostbtn" data-a="applyCoupon">${t("apply")}</button></div><p id="cpnMsg" class="errmsg"></p>` : "") + `</div>`;
     const noteBox = `<div class="cbox"><button class="cfold" data-a="foldNote"><span>${t("note")}</span><span>${folds.note ? "▴" : "▾"}</span></button>` +

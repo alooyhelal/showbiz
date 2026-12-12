@@ -1,7 +1,7 @@
 /* ui.js (v41): واجهة مشتركة للصفحة الرئيسية وصفحة السلة.
    يعتمد على متغيرات الصفحة نفسها: state, save, cartLines, selLines, subtotalUSD, discountUSD,
    shippingCalc, shipLocal, localPrice, fmt, COUNTRIES, selectedAddr, variantLabel,
-   وللكوبون: applyCouponCode, cpnFreeShip, cpnNote (من الصفحة، والحساب في coupon.js). */
+   وللكوبون: applyCouponCode, cpnFreeShip, cpnNoteHTML (من الصفحة، والحساب في coupon.js). */
 (function () {
   "use strict";
 
@@ -20,7 +20,7 @@
       remaining: "باقي {x} للتوصيل المجاني", freeDone: "وصلت للتوصيل المجاني",
       freeMsg: "مبروك، شحنك مجاني لهذا الطلب", freeIn: "التوصيل المجاني",
       tierLeft: "باقي {x} لمستوى الخصم", tierDone: "وصلت لمستوى الخصم",
-      wish: "حفظ في المفضلة", remove: "حذف", addCart: "إضافة للسلة", details: "التفاصيل", coupon: "عندي كود خصم", apply: "تطبيق", couponBad: "الكود غير صحيح", couponExpired: "كود الخصم منتهي", couponUsed: "كود الخصم مستخدم", couponErr: "تعذر التحقق من الكود، جرّب مرة ثانية",
+      wish: "حفظ في المفضلة", remove: "حذف", addCart: "إضافة للسلة", details: "التفاصيل", coupon: "عندي كود خصم", apply: "تطبيق", couponBad: "الكود غير صحيح",
       productsVal: "قيمة المنتجات", discount: "الخصم", shipping: "الشحن",
       shipLater: "يُحسب بعد اختيار العنوان", grand: "الإجمالي",
       shipInfo: "رسوم التوصيل تُحسب حسب الوزن والدولة",
@@ -34,7 +34,7 @@
       remaining: "{x} more for free delivery", freeDone: "You reached free delivery",
       freeMsg: "Congrats, your shipping is free on this order", freeIn: "Free delivery",
       tierLeft: "{x} more to reach the next tier", tierDone: "You reached the next tier",
-      wish: "Save to wishlist", remove: "Remove", addCart: "Add to cart", details: "Details", coupon: "Have a discount code?", apply: "Apply", couponBad: "Invalid code", couponExpired: "This discount code has expired", couponUsed: "This discount code has already been used", couponErr: "Could not check the code. Try again.",
+      wish: "Save to wishlist", remove: "Remove", addCart: "Add to cart", details: "Details", coupon: "Have a discount code?", apply: "Apply", couponBad: "Invalid code",
       productsVal: "Products", discount: "Discount", shipping: "Shipping",
       shipLater: "Calculated after choosing an address", grand: "Total",
       shipInfo: "Delivery fee depends on weight and country",
@@ -394,14 +394,14 @@
   function couponHTML() {
     var s = st();
     if (s.coupon) {
-      var note = typeof cpnNote === "function" ? cpnNote() : "";
+      var note = typeof cpnNoteHTML === "function" ? cpnNoteHTML() : "";
       return '<div class="sd-coupon sd-coupon-on"><span dir="ltr">' + esc(s.coupon) + '</span><button class="sd-ic" data-ui="removeCoupon" aria-label="' + tr("remove") + '">' + trashSVG() + '</button></div>' +
-        (note ? '<p class="sd-hint">' + esc(note) + '</p>' : '');
+        note;
     }
     var isOpen = !!folded.coupon;
     return '<div class="sd-coupon">' +
       '<button class="sd-fold" data-ui="fold" data-k="coupon"><span>% ' + tr("coupon") + '</span><span>' + (isOpen ? "▴" : "▾") + '</span></button>' +
-      (isOpen ? '<div class="sd-cpn"><input id="sdCpn" placeholder="' + esc(tr("coupon")) + '"><button data-ui="apply">' + tr("apply") + '</button></div><p id="sdCpnMsg" class="sd-hint"></p>' : '') +
+      (isOpen ? '<div class="sd-cpn"><input id="sdCpn" placeholder="' + esc(tr("coupon")) + '"><button data-ui="apply">' + tr("apply") + '</button></div><p id="sdCpnMsg" class="cpn-msg cpn-red"></p>' : '') +
       '</div>';
   }
   // سطور المنتجات المحددة لحساب الشحن من CJ
@@ -489,10 +489,10 @@
     var inp = document.getElementById("sdCpn");
     var code = ((inp && inp.value) || "").trim().toUpperCase();
     if (!code || typeof applyCouponCode !== "function") return;
-    applyCouponCode(code).then(function (k) {
-      if (!k) { emit(); return; }
+    applyCouponCode(code).then(function (msg) {
+      if (!msg) { emit(); return; }
       var m = document.getElementById("sdCpnMsg");
-      if (m) m.textContent = tr(k);
+      if (m) m.textContent = msg;
     });
   }
 
@@ -575,6 +575,7 @@
     ".sd-qty span{min-width:28px;text-align:center;font-weight:700}",
     ".sd-totals .sd-row,.sd-row{display:flex;justify-content:space-between;gap:8px;padding:5px 0}",
     ".sd-ok{color:#7ee2a8;font-weight:700}",
+    ".cpn-msg{font-size:13px;line-height:1.6;margin:6px 0 0}.cpn-red{color:#ff8593}.cpn-green{color:#7ee2a8}",
     ".sd-total{border-top:1px solid var(--sb-line);margin-top:6px;padding-top:10px;font-size:16px}",
     ".sd-empty{text-align:center;color:var(--sb-muted);padding:20px 0}",
     ".sd-emp{text-align:center;padding:28px 8px 8px}",
