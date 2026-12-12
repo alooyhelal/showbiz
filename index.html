@@ -3,8 +3,9 @@
 <head>
 <link rel="icon" type="image/jpeg" href="assets/showbiz-logo.jpg">
 <meta charset="UTF-8">
-<!--sb-build--><script>window.SB_BUILD="v190";(function(){try{var u=new URL(location.href);if(u.searchParams.has("_v")){u.searchParams.delete("_v");history.replaceState(null,"",u.pathname+u.search+u.hash);}fetch("build.json?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.json():null}).then(function(j){var k="sb_build_reload";if(!j||!j.v||j.v===window.SB_BUILD||sessionStorage.getItem(k)===j.v)return;sessionStorage.setItem(k,j.v);var n=new URL(location.href);n.searchParams.set("_v",j.v);location.replace(n.href);}).catch(function(){});}catch(e){}})();</script><!--/sb-build-->
-<link rel="stylesheet" href="theme.css?v=v190">
+<!--sb-build--><script>window.SB_BUILD="v191";(function(){try{var u=new URL(location.href);if(u.searchParams.has("_v")){u.searchParams.delete("_v");history.replaceState(null,"",u.pathname+u.search+u.hash);}fetch("build.json?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.json():null}).then(function(j){var k="sb_build_reload";if(!j||!j.v||j.v===window.SB_BUILD||sessionStorage.getItem(k)===j.v)return;sessionStorage.setItem(k,j.v);var n=new URL(location.href);n.searchParams.set("_v",j.v);location.replace(n.href);}).catch(function(){});}catch(e){}})();</script><!--/sb-build-->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://unpkg.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; media-src 'self' blob: https:; connect-src 'self' https://fgfteqzwmtxiluqvtrak.supabase.co wss://fgfteqzwmtxiluqvtrak.supabase.co https://shrill-math-8abeshowbiz-api.alooyhelal.workers.dev; object-src 'none'; base-uri 'self'; form-action 'self'">
+<link rel="stylesheet" href="theme.css?v=v191">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <title>Showbiz | تسوّق أونلاين في الخليج</title>
 <meta name="description" content="Showbiz: سيارات وإلكترونيات وملابس وأحذية وساعات وعطور وألعاب ومنزل، بأسعار بعملتك المحلية، وتوصيل لدول الخليج.">
@@ -355,18 +356,7 @@
   .rv-star.on { color:var(--orange); }
   .stars { color:var(--orange); }
 </style>
-<link rel="stylesheet" href="polish.css?v=v190">
-<script src="version.js?v=v190"></script>
-<script src="shared.js?v=v190"></script>
-<script src="cj-fetch.js?v=v190"></script>
-<script src="auth-modal.js?v=v190"></script>
-<script src="popular.js?v=v190"></script>
-<script src="flags.js?v=v190"></script>
-<script src="currency-logos.js?v=v190"></script>
-<script src="shipping.js?v=v190"></script>
-<script src="coupon.js?v=v190"></script>
-<script src="ui.js?v=v190"></script>
-<script src="strips.js?v=v190"></script>
+<link rel="stylesheet" href="polish.css?v=v191">
 </head>
 <body>
 
@@ -448,9 +438,21 @@
   </div>
 </div>
 
-<script src="locations.js?v=v190"></script>
+<!-- السكربتات بعد محتوى الصفحة: الصفحة تطلع قبل ما تخلص تنزل -->
+<script src="version.js?v=v191"></script>
+<script src="shared.js?v=v191"></script>
+<script src="cj-fetch.js?v=v191"></script>
+<script src="auth-modal.js?v=v191"></script>
+<script src="popular.js?v=v191"></script>
+<script src="flags.js?v=v191"></script>
+<script src="currency-logos.js?v=v191"></script>
+<script src="shipping.js?v=v191"></script>
+<script src="coupon.js?v=v191"></script>
+<script src="ui.js?v=v191"></script>
+<script src="strips.js?v=v191"></script>
+<script src="locations.js?v=v191"></script>
 <script>try { history.scrollRestoration = "manual"; } catch (e) {}</script>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.50.0/dist/umd/supabase.js" onerror="document.write('<script src=\'https://unpkg.com/@supabase/supabase-js@2.50.0/dist/umd/supabase.js\'><\/script>')"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.50.0/dist/umd/supabase.js" integrity="sha384-K0oxqktRvaThvYgGL4G+OK2Ih6VS6Uyu7j3+7WJgp/uWM0Yv6Xi4YEiw0BB+mPfi" crossorigin="anonymous" onerror="document.write('<script src=\'https://unpkg.com/@supabase/supabase-js@2.50.0/dist/umd/supabase.js\' integrity=\'sha384-K0oxqktRvaThvYgGL4G+OK2Ih6VS6Uyu7j3+7WJgp/uWM0Yv6Xi4YEiw0BB+mPfi\' crossorigin=\'anonymous\'><\/script>')"></script>
 <script>
   // رقم النسخة: يتشال من هنا بعد اعتماد الموقع
   const BUILD = window.SHOWBIZ_BUILD;
@@ -921,44 +923,12 @@
   }
 
   // ===== إتمام الطلب =====
+  // الطلب ينحفظ من صفحة الدفع بس (الوسيط يحسب السعر ويحفظه)
   async function confirmOrder() {
-    const msg = document.getElementById("formMsg");
-    const addr = selectedAddr();
-    if (!addr) { msg.textContent = t("pickAddrErr"); return; }
-    if (!me) { goLogin(); return; }
-
-    const s = shippingCalc();
-    const subtotal = localPrice(subtotalUSD());
-    const discount = localPrice(discountUSD());
-    const ship = shipLocal(s.shipBHD);
-    const row = {
-      customer_id: me.id, country: state.country, status: "test-not-sent-to-cj",
-      items: cartLines().map(l => ({ pid: l.p.pid, vid: l.vid, sku: l.v.sku, name: l.p.nameEn, variant: l.v.key, qty: l.qty, unitUSD: l.v.price, wasUSD: l.p.disc ? l.v.compareAt : null })),
-      shipping_address: {
-        id: addr.id, label: addr.label, text: addrText(addr), fields: addr.fields || {},
-        phone: addr.phone, recipient: addr.recipient || "", path: addr.path || []
-      },
-      contact: { name: `${profile?.first_name || ""} ${profile?.last_name || ""}`.trim(), phone: profile?.phone || null },
-      coupon: (discount > 0 || cpnFreeShip()) ? state.coupon : null, subtotal, discount, shipping: ship,
-      total: subtotal - discount + ship, internal_risk_bhd: s.riskBHD
-    };
-
-    lastSaveOk = false;
-    try {
-      const { error } = await sb.from("orders").insert(row);
-      if (!error) lastSaveOk = true; else console.warn(error);
-    } catch (e) { console.warn(e); }
-    if (!lastSaveOk) {
-      try {
-        const arr = JSON.parse(localStorage.getItem("showbiz_orders") || "[]");
-        arr.push({ ...row, created: new Date().toISOString() });
-        localStorage.setItem("showbiz_orders", JSON.stringify(arr));
-      } catch (e) {}
-    }
-    state.cart = []; state.addrId = null; state.coupon = null; state.cpn = null;
-    save();
-    go("done", "");
+    if (!cartCount() || hasOutLines()) return;
+    location.href = "cart.html#checkout";
   }
+
 
   // ===== المنتجات والنافذة =====
   function priceRange(p) {
@@ -1695,7 +1665,7 @@
   const AD_DEFAULT_GROUPS = [4, 2, 3].map(n => ({ images: Array.from({ length: n }, () => ({ src: "", src_en: "", link: "" })) }));
   // التصاميم الافتراضية في assets/ads/ar و assets/ads/en (الأسماء: hero-1..3، g1-1..4، g2-1..2، g3-1..3)
   const AD_DEFAULT_N = [4, 2, 3];
-  function adDefault(name) { return "assets/ads/" + (state.lang === "en" ? "en" : "ar") + "/" + name + ".png"; }
+  function adDefault(name) { return "assets/ads/" + (state.lang === "en" ? "en" : "ar") + "/" + name + ".webp"; }
   function adSrc(im) { return (state.lang === "en" && im.src_en) || im.src || ""; }
   const BANNER_CLR = [["var(--sb-banner)", "var(--sb-banner)"], ["var(--sb-acc)", "var(--sb-acc)"], ["var(--sb-acc-d)", "var(--sb-acc-d)"]];
   function bannersHTML(key, label, idx) {

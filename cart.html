@@ -2,18 +2,11 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
-<!--sb-build--><script>window.SB_BUILD="v190";(function(){try{var u=new URL(location.href);if(u.searchParams.has("_v")){u.searchParams.delete("_v");history.replaceState(null,"",u.pathname+u.search+u.hash);}fetch("build.json?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.json():null}).then(function(j){var k="sb_build_reload";if(!j||!j.v||j.v===window.SB_BUILD||sessionStorage.getItem(k)===j.v)return;sessionStorage.setItem(k,j.v);var n=new URL(location.href);n.searchParams.set("_v",j.v);location.replace(n.href);}).catch(function(){});}catch(e){}})();</script><!--/sb-build-->
-<link rel="stylesheet" href="theme.css?v=v190">
+<!--sb-build--><script>window.SB_BUILD="v191";(function(){try{var u=new URL(location.href);if(u.searchParams.has("_v")){u.searchParams.delete("_v");history.replaceState(null,"",u.pathname+u.search+u.hash);}fetch("build.json?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.json():null}).then(function(j){var k="sb_build_reload";if(!j||!j.v||j.v===window.SB_BUILD||sessionStorage.getItem(k)===j.v)return;sessionStorage.setItem(k,j.v);var n=new URL(location.href);n.searchParams.set("_v",j.v);location.replace(n.href);}).catch(function(){});}catch(e){}})();</script><!--/sb-build-->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://unpkg.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; media-src 'self' blob: https:; connect-src 'self' https://fgfteqzwmtxiluqvtrak.supabase.co wss://fgfteqzwmtxiluqvtrak.supabase.co https://shrill-math-8abeshowbiz-api.alooyhelal.workers.dev; object-src 'none'; base-uri 'self'; form-action 'self'">
+<link rel="stylesheet" href="theme.css?v=v191">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover, maximum-scale=1, user-scalable=no">
 <title>Showbiz — السلة والدفع</title>
-<script src="version.js?v=v190"></script>
-<script src="shared.js?v=v190"></script>
-<script src="auth-modal.js?v=v190"></script>
-<script src="flags.js?v=v190"></script>
-<script src="currency-logos.js?v=v190"></script>
-<script src="shipping.js?v=v190"></script>
-<script src="coupon.js?v=v190"></script>
-<script src="ui.js?v=v190"></script>
 <style>
   :root { --bg:var(--sb-bg); --fg:var(--sb-fg); --card:var(--sb-card); --card2:var(--sb-card2); --line:var(--sb-line); --muted:var(--sb-muted); --blue:var(--sb-acc); --orange:var(--sb-acc); --orange-d:var(--sb-acc-d); --dot:var(--sb-line-2); --ok:#7ee2a8; --err:#ffb4bf; color-scheme:dark; }
   * { box-sizing:border-box; }
@@ -195,9 +188,18 @@
   </div>
 </div>
 
-<script src="locations.js?v=v190"></script>
-<script src="addr-fields.js?v=v190"></script>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.50.0/dist/umd/supabase.js" onerror="document.write('<script src=\'https://unpkg.com/@supabase/supabase-js@2.50.0/dist/umd/supabase.js\'><\/script>')"></script>
+<!-- السكربتات بعد محتوى الصفحة: الصفحة تطلع قبل ما تخلص تنزل -->
+<script src="version.js?v=v191"></script>
+<script src="shared.js?v=v191"></script>
+<script src="auth-modal.js?v=v191"></script>
+<script src="flags.js?v=v191"></script>
+<script src="currency-logos.js?v=v191"></script>
+<script src="shipping.js?v=v191"></script>
+<script src="coupon.js?v=v191"></script>
+<script src="ui.js?v=v191"></script>
+<script src="locations.js?v=v191"></script>
+<script src="addr-fields.js?v=v191"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.50.0/dist/umd/supabase.js" integrity="sha384-K0oxqktRvaThvYgGL4G+OK2Ih6VS6Uyu7j3+7WJgp/uWM0Yv6Xi4YEiw0BB+mPfi" crossorigin="anonymous" onerror="document.write('<script src=\'https://unpkg.com/@supabase/supabase-js@2.50.0/dist/umd/supabase.js\' integrity=\'sha384-K0oxqktRvaThvYgGL4G+OK2Ih6VS6Uyu7j3+7WJgp/uWM0Yv6Xi4YEiw0BB+mPfi\' crossorigin=\'anonymous\'><\/script>')"></script>
 <script>
   const SUPABASE_URL = "https://fgfteqzwmtxiluqvtrak.supabase.co";
   const SUPABASE_KEY = "sb_publishable_yjE5H3v--wTK29FCi57xSA_TS3NOc5V";
@@ -231,7 +233,7 @@
       myOrders:"طلباتي", home:"الصفحة الرئيسية", savedLocal:"تم حفظ الطلب على هذا الجهاز مؤقتاً لأن الحفظ على السيرفر تعذر.",
       pickAddrErr:"اختر عنوان أولاً", loading:"جاري التحميل...", needLogin:"سجّل دخولك عشان تكمل الطلب",
       defaultVariant:"افتراضي", buildLabel:"النسخة", updatedLabel:"آخر تحديث", qty:"الكمية",
-      selAll:"تحديد الكل", selHint:"المنتجات غير المحددة تبقى في السلة ولا تنحذف", note:"أضف ملاحظة", otherItems:"منتجات أخرى لم يتم اختيارها", orderFail:"ما تم إتمام الطلب، والمنتجات باقية في السلة. حاول مرة ثانية",
+      priceChanged:"تغيّرت الأسعار أو انتهى الخصم، راجع المبلغ وأرسل الطلب مرة ثانية", cpnOrderErr:"الكوبون ما عاد صالح، شلناه من الطلب. راجع المبلغ وأرسل مرة ثانية", selAll:"تحديد الكل", selHint:"المنتجات غير المحددة تبقى في السلة ولا تنحذف", note:"أضف ملاحظة", otherItems:"منتجات أخرى لم يتم اختيارها", orderFail:"ما تم إتمام الطلب، والمنتجات باقية في السلة. حاول مرة ثانية",
       notePh:"مثال: اتصل قبل التوصيل", shipInfo:"رسوم التوصيل تُحسب حسب الوزن والدولة", mayLike:"منتجات قد تعجبك",
       addrName:"اسم العنوان", country:"الدولة", phoneCode:"رمز الدولة", phone:"رقم الهاتف", recipient:"الاسم (اختياري)",
       saveAddr:"حفظ العنوان", cancel:"إلغاء", choose:"اختر...", errLabel:"اكتب اسم العنوان", errArea:"أكمل اختيار الموقع حتى آخر مستوى",
@@ -253,7 +255,7 @@
       myOrders:"My orders", home:"Home page", savedLocal:"The order was saved on this device for now because the server could not be reached.",
       pickAddrErr:"Choose an address first", loading:"Loading...", needLogin:"Sign in to complete your order",
       defaultVariant:"Default", buildLabel:"Version", updatedLabel:"Last update", qty:"Quantity",
-      selAll:"Select all", selHint:"Unselected items stay in your cart", note:"Add a note", otherItems:"Other items (not selected)", orderFail:"Order not placed. Your items are still in the cart. Please try again",
+      priceChanged:"Prices changed or a discount ended. Check the total and send the order again", cpnOrderErr:"The coupon is no longer valid and was removed. Check the total and send again", selAll:"Select all", selHint:"Unselected items stay in your cart", note:"Add a note", otherItems:"Other items (not selected)", orderFail:"Order not placed. Your items are still in the cart. Please try again",
       notePh:"e.g. call before delivery", shipInfo:"Delivery fee depends on weight and country", mayLike:"You may also like",
       addrName:"Address name", country:"Country", phoneCode:"Country code", phone:"Phone number", recipient:"Recipient name (optional)",
       saveAddr:"Save address", cancel:"Cancel", choose:"Select...", errLabel:"Enter an address name", errArea:"Complete the location down to the last level",
@@ -273,7 +275,7 @@
   if (!COUNTRIES[state.country]) state.country = "BH";
   function save() { try { localStorage.setItem("showbiz_state", JSON.stringify(state)); } catch (e) {} }
 
-  let me = null, profile = null, ready = false, step = "cart", busy = false, doneLocal = false, orderErr = false, addrs = [];
+  let me = null, profile = null, ready = false, step = "cart", busy = false, doneLocal = false, orderErr = false, orderErrKey = "orderFail", addrs = [];
   let payMethod = null, termsOk = false, termsErr = false, catalogList = [];
   let folds = { cpn: false, note: false };
   let am = null; // حالة نافذة إضافة العنوان
@@ -608,33 +610,34 @@
       $("payMsg").textContent = t("unavail");
       return;
     }
-    const subtotal = localPrice(subtotalUSD());
-    const discount = localPrice(discountUSD());
-    const ship = free ? 0 : shipPick.price;
-    const row = {
-      customer_id: me.id, country: state.country, status: "test-not-sent-to-cj",
-      items: lines.map(l => ({ pid: l.p.pid, vid: l.vid, sku: l.v.sku, name: l.p.nameEn, variant: l.v.key, qty: l.qty, unitUSD: l.v.price, wasUSD: l.v.dname ? (Number(l.v.dcmp) || null) : null })),
-      shipping_address: {
-        id: addr.id, label: addr.label, text: addrText(addr), fields: addr.fields || {},
-        phone: addr.phone, recipient: addr.recipient || "", path: addr.path || [], country: addr.country
-      },
-      contact: {
-        name: `${profile?.first_name || ""} ${profile?.last_name || ""}`.trim(),
-        phone: profile?.phone || null,
-        payment: { method: payMethod },
-        note: state.note || "",
-        shipping_method: free || !shipPick ? null : { carrier: shipPick.carrier, aging: shipPick.aging, price: shipPick.price, currency: shipPick.currency }
-      },
-      coupon: (discount > 0 || cpnFreeShip()) ? state.coupon : null, subtotal, discount, shipping: ship,
-      total: subtotal - discount + ship
-    };
-    let saved = false;
+    // الوسيط يعيد حساب الأسعار والخصم والكوبون والشحن بنفسه ويحفظ الطلب. نرسل له اللي شافه الزبون بس عشان يقارن
+    const rateL = COUNTRIES[addr.country] ? COUNTRIES[addr.country].rate : COUNTRIES[state.country].rate;
+    const shipL = free ? 0 : Number(shipPick.price) || 0;
+    const expected = (subtotalUSD() - discountUSD()) * rateL + shipL;
+    let res = null;
     try {
-      const { error } = await sb.from("orders").insert(row);
-      if (!error) saved = true; else console.warn(error);
+      const ss = await sb.auth.getSession();
+      const tok = ss && ss.data && ss.data.session ? ss.data.session.access_token : "";
+      const r = await fetch(WORKER_URL + "?action=order", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Authorization: "Bearer " + tok },
+        body: JSON.stringify({
+          address_id: addr.id,
+          items: lines.map(l => ({ pid: l.p.pid, vid: l.vid, qty: l.qty })),
+          coupon: (discountUSD() > 0 || cpnFreeShip()) ? state.coupon : null,
+          carrier: free || !shipPick ? null : shipPick.carrier,
+          payment: payMethod, note: state.note || "",
+          shipping_address: { text: addrText(addr) },
+          expected_total: expected
+        })
+      });
+      res = await r.json().catch(() => null);
     } catch (e) { console.warn(e); }
-    if (!saved) {
+    if (!res || !res.ok) {
       // ما ينحذف شي من السلة قبل ما يتأكد الطلب، وكل المنتجات تبقى
+      const e = res && res.error;
+      orderErrKey = e === "price_changed" ? "priceChanged" : e === "unavailable" ? "unavail" : e === "coupon" ? "cpnOrderErr" : "orderFail";
+      if (e === "price_changed" || e === "coupon") { state.coupon = null; state.cpn = null; save(); }
       busy = false; orderErr = true; setStep("payment"); return;
     }
     // الطلب تم بنجاح: نحذف المنتجات اللي انطلبت بس، وغير المحددة تبقى في السلة
@@ -880,7 +883,7 @@
     else if (step === "address") v.innerHTML = addressHTML();
     else if (step === "payment") v.innerHTML = payHTML();
     else v.innerHTML = cartHTML();
-    if (orderErr && step === "payment") v.insertAdjacentHTML("afterbegin", `<div class="sd-alert">${t("orderFail")}</div>`);
+    if (orderErr && step === "payment") v.insertAdjacentHTML("afterbegin", `<div class="sd-alert">${t(orderErrKey)}</div>`);
     $("verLine").textContent = `${t("buildLabel")}: ${window.SHOWBIZ_BUILD.version} · ${t("updatedLabel")}: ${window.SHOWBIZ_BUILD.updated}`;
     ShowbizUI.syncFree();
   }
