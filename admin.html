@@ -133,6 +133,24 @@
   .pk-list{display:grid;gap:8px;padding-top:10px}
   .pk-err{display:grid;gap:12px;justify-items:start;color:var(--err)}
   .pr-bar input{flex:1;min-width:0}.pr-bar select{flex:none;width:auto;max-width:45%}
+  .cp-head{justify-content:space-between}.cp-head h2{margin:0}
+  .cp-row{padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--card);min-width:0}
+  .cp-row.off{color:var(--mut)}
+  .cp-top,.cp-meta,.cp-foot{display:flex;align-items:center;justify-content:space-between;gap:8px;min-width:0}
+  .cp-code{font-family:ui-monospace,Menlo,Consolas,monospace;letter-spacing:.5px;overflow-wrap:anywhere}
+  .cp-meta{margin-top:6px;font-size:13px;color:var(--mut)}
+  .cp-scope{margin-top:2px;font-size:12px;color:var(--mut)}.cp-scope em{font-style:normal}
+  .cp-foot{margin-top:6px;font-size:13px}.cp-acts{display:flex;align-items:center;gap:8px}
+  .cp-on{display:flex;align-items:center;gap:6px;cursor:pointer}.cp-on input{width:22px;height:22px;accent-color:var(--sb-acc)}
+  .cp-bar{height:4px;border-radius:2px;background:var(--card2);margin-top:8px;overflow:hidden}.cp-bar i{display:block;height:100%;background:var(--acc)}
+  .cp-coderow{display:flex;gap:8px}.cp-coderow .input{flex:1;min-width:0;text-transform:uppercase}
+  .cp-seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+  .cp-seg button{min-height:40px;padding:0 6px;border-radius:12px;border:1px solid var(--line);background:var(--card2);cursor:pointer;font-size:13px;min-width:0}
+  .cp-seg button[aria-pressed="true"]{background:var(--acc);border-color:var(--acc);color:var(--sb-on-acc);font-weight:700}
+  .cp-two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  .cp-pick{margin-top:8px;max-height:240px;overflow:auto;border:1px solid var(--line);border-radius:12px;padding:6px 10px}
+  .cp-pick .input{margin-bottom:6px}
+  .cp-err{color:var(--err);font-size:13px;margin:0 0 4px}
   .pr-row{display:flex;align-items:center;gap:12px;min-height:72px;padding:8px 12px;border:1px solid var(--line);border-radius:12px;background:var(--card);min-width:0}
   .pr-row img,.pr-row .pk-ph{width:56px;height:56px;flex:none;border-radius:10px;object-fit:cover;background:var(--card2)}
   .pr-row.off img{filter:grayscale(1);opacity:.6}
@@ -803,6 +821,9 @@
     cart: svgIc('<circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.7 13.4a2 2 0 0 0 2 1.6h9.7a2 2 0 0 0 2-1.6L23 6H6"/>'),
     cog: svgIc('<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/>')
   };
+  I.ticket = svgIc('<path d="M4 6h16v4a2 2 0 0 0 0 4v4H4v-4a2 2 0 0 0 0-4z"/><path d="M14 6v2M14 11v2M14 16v2"/>');
+  I.plus2 = svgIc('<path d="M12 5v14M5 12h14"/>');
+  I.copy2 = svgIc('<rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h8"/>');
   I.chev = svgIc('<path d="M6 9l6 6 6-6"/>');
   I.megaphone = svgIc('<path d="M3 11v2a1 1 0 0 0 1 1h2l5 4V6L6 10H4a1 1 0 0 0-1 1z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/>');
   I.grid = svgIc('<rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/>');
@@ -812,7 +833,7 @@
   I.message = svgIc('<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>');
   I.tag = svgIc('<path d="M20.6 13.4l-7.2 7.2a2 2 0 0 1-2.8 0L3 12V3h9l8.6 8.6a2 2 0 0 1 0 2.8z"/><circle cx="7.5" cy="7.5" r="1.5"/>');
   const ICONS = { home: I.home, store: I.products, ads: I.megaphone, sales: I.orders, system: I.settings,
-    products: I.products, categories: I.categories, banners: I.banners, homeimg: I.grid, orders: I.orders, customers: I.customers,
+    products: I.products, categories: I.categories, banners: I.banners, homeimg: I.grid, coupons: I.ticket, orders: I.orders, customers: I.customers,
     "settings-store": I.sliders, maintenance: I.wrench, footer: I.footer, contact: I.message, account: I.shield };
   // شجرة القائمة: الأيقونة للعناصر الرئيسية فقط، والباقي بخط متقطع مثل القائمة المرجعية
   const NAV = [
@@ -823,7 +844,8 @@
       { id: "ads", label: "الإعلانات", icon: "ads", children: [
         { id: "banners", label: "إعلانات الموقع", icon: "banners" },
         { id: "home-images", label: "الإعلانات المتحركة", icon: "homeimg" }
-      ] }
+      ] },
+      { id: "coupons", label: "كوبونات الخصم", icon: "coupons" }
     ] },
     { id: "sales", label: "المبيعات", icon: "sales", children: [
       { id: "orders", label: "الطلبات", icon: "orders" },
@@ -1250,6 +1272,140 @@
     toast(removed.length || added.length ? "تم الحفظ، والفئات غير منشورة" : "تم الحفظ");
     await loadDb();
     openProductEdit(d.pid, cj);
+  }
+
+  // ===== كوبونات الخصم =====
+  let cpnSearch = "", cpnFilter = "all";
+  const bhToday = () => new Date(Date.now() + 3 * 3600e3).toISOString().slice(0, 10);
+  const cpnState = (c) => !c.active ? "off" : ((c.ends_at && c.ends_at < bhToday()) || (c.max_uses && c.used_count >= c.max_uses)) ? "exp" : "on";
+  const CPN_ST = { on: ["فعّال", "ok"], exp: ["منتهي", ""], off: ["موقوف", "bad"] };
+  const bhd = (v) => (Math.round(num(v) * 1000) / 1000).toString();
+  async function viewCoupons() {
+    $("view").innerHTML = '<div class="loading">جاري التحميل...</div>';
+    let rows = [];
+    try {
+      const r = await withTimeout(sb.from("coupons").select("*").order("created_at", { ascending: false }), 15000);
+      if (r.error) throw new Error(r.error.message);
+      rows = r.data || [];
+    } catch (e) {
+      $("view").innerHTML = '<div class="panel-card pill bad">' + esc("تعذر تحميل الكوبونات: " + e.message) + "</div>";
+      return;
+    }
+    await loadDb();
+    const catById = Object.fromEntries((cache.cats || []).map((c) => [String(c.id), c]));
+    const opts = [["all", "الكل"], ["on", "فعّالة"], ["exp", "منتهية"], ["off", "موقوفة"]];
+    $("view").innerHTML =
+      '<div class="pk-head cp-head"><h2>كوبونات الخصم</h2><button class="btn primary" type="button" data-cpnew>' + I.plus2 + "كوبون جديد</button></div>" +
+      '<div class="pk-bar pr-bar"><input class="input" id="cSearch" type="search" placeholder="ابحث بالكود" value="' + esc(cpnSearch) + '" dir="ltr">' +
+      '<select class="input" id="cFlt" aria-label="تصفية">' + opts.map(([k, l]) => '<option value="' + k + '"' + (cpnFilter === k ? " selected" : "") + ">" + l + "</option>").join("") + "</select></div>" +
+      '<div class="pk-list" id="cList"></div>';
+    const discTxt = (c) => c.kind === "pct" ? num(c.value) + "%" : c.kind === "fix" ? '<span dir="ltr">' + bhd(c.value) + "</span> <span>د.ب</span>" : "<span>شحن مجاني</span>";
+    const scopeTxt = (c) => c.scope === "cat" ? (c.scope_ids || []).map((id) => catById[id]).filter(Boolean).map((x) => "<em>" + esc(catLabel(x)) + "</em>").join(" · ")
+      : c.scope === "prod" ? '<span dir="ltr">' + (c.scope_ids || []).length + "</span> <span>منتجات</span>" : "<span>كل المنتجات</span>";
+    const draw = () => {
+      const q = cpnSearch.trim().toUpperCase();
+      const list = rows.filter((c) => (!q || c.code.includes(q)) && (cpnFilter === "all" || cpnState(c) === cpnFilter));
+      if (!list.length) { $("cList").innerHTML = '<div class="empty">ما فيه كوبونات</div>'; return; }
+      $("cList").innerHTML = list.map((c) => {
+        const s = cpnState(c), pct = c.max_uses ? Math.min(100, Math.round(c.used_count / c.max_uses * 100)) : 0;
+        return '<div class="cp-row' + (s === "off" ? " off" : "") + '" data-cid="' + esc(c.id) + '">' +
+          '<div class="cp-top"><b class="cp-code" dir="ltr">' + esc(c.code) + '</b><span class="pill ' + CPN_ST[s][1] + '">' + CPN_ST[s][0] + "</span></div>" +
+          '<div class="cp-meta"><span>' + discTxt(c) + (num(c.min_order_bhd) > 0 ? ' · <span>فوق</span> <span dir="ltr">' + bhd(c.min_order_bhd) + "</span> <span>د.ب</span>" : "") + "</span>" +
+          (c.ends_at ? '<span><span>لين</span> <span dir="ltr">' + esc(c.ends_at) + "</span></span>" : "") + "</div>" +
+          '<div class="cp-scope">' + scopeTxt(c) + "</div>" +
+          '<div class="cp-foot"><span><span>انستخدم</span> <span dir="ltr">' + c.used_count + (c.max_uses ? " / " + c.max_uses : "") + "</span></span>" +
+          '<span class="cp-acts"><button class="btn sm ic-btn" type="button" data-cpcopy aria-label="نسخ">' + I.copy2 + "</button>" +
+          '<label class="cp-on"><input type="checkbox" data-cpon' + (c.active ? " checked" : "") + "><span>فعّال</span></label></span></div>" +
+          (c.max_uses ? '<div class="cp-bar"><i style="width:' + pct + '%"></i></div>' : "") + "</div>";
+      }).join("");
+    };
+    draw();
+    $("cSearch").oninput = (e) => { cpnSearch = e.target.value; draw(); };
+    $("cFlt").onchange = (e) => { cpnFilter = e.target.value; draw(); };
+    $("cList").onclick = (e) => {
+      const b = e.target.closest("[data-cpcopy]"); if (!b) return;
+      const c = rows.find((x) => x.id === b.closest("[data-cid]").dataset.cid);
+      if (navigator.clipboard) navigator.clipboard.writeText(c.code).then(() => toast("تم النسخ"), () => {});
+    };
+    $("cList").onchange = async (e) => {
+      const box = e.target.closest("[data-cpon]"); if (!box) return;
+      const c = rows.find((x) => x.id === box.closest("[data-cid]").dataset.cid);
+      if (!box.checked && !(await ask("متأكد من إيقاف هذا الكوبون؟", "إيقاف"))) { box.checked = true; return; }
+      box.disabled = true;
+      const { error } = await sb.from("coupons").update({ active: box.checked }).eq("id", c.id);
+      if (error) { box.checked = !box.checked; box.disabled = false; return toast("تعذر الحفظ: " + error.message, "err"); }
+      c.active = box.checked; draw();
+    };
+    $("view").querySelector("[data-cpnew]").onclick = () => openCouponNew((row) => { rows.unshift(row); cpnFilter = "all"; $("cFlt").value = "all"; draw(); });
+  }
+  function openCouponNew(onSaved) {
+    const d = { kind: "pct", scope: "all", ids: new Set() };
+    const seg = (name, items, cur) => '<div class="cp-seg" data-seg="' + name + '">' + items.map(([k, l]) => '<button type="button" data-v="' + k + '" aria-pressed="' + (cur === k) + '">' + l + "</button>").join("") + "</div>";
+    const body =
+      '<label class="field"><span>الكود</span><div class="cp-coderow"><input class="input" id="nCode" dir="ltr" maxlength="40" autocomplete="off" placeholder="SUMMER10"><button class="btn ic-btn" type="button" id="nGen" aria-label="توليد كود">' + AD_SWAP + "</button></div></label>" +
+      '<div class="field"><span>نوع الخصم</span>' + seg("kind", [["pct", "نسبة %"], ["fix", "مبلغ ثابت"], ["ship", "شحن مجاني"]], "pct") + "</div>" +
+      '<label class="field" id="nValF"><span id="nValL">النسبة %</span><input class="input" id="nVal" type="number" inputmode="decimal" min="0" step="any" dir="ltr"></label>' +
+      '<div class="cp-two"><label class="field"><span>يبدأ</span><input class="input" id="nFrom" type="date"></label><label class="field"><span>ينتهي</span><input class="input" id="nTo" type="date"></label></div>' +
+      '<div class="cp-two"><label class="field"><span>عدد مرات الاستخدام</span><input class="input" id="nMax" type="number" inputmode="numeric" min="1" step="1" placeholder="بلا حد" dir="ltr"></label>' +
+      '<label class="field"><span>مرة لكل عميل</span><select class="input" id="nOnce"><option value="1">نعم</option><option value="0">لا</option></select></label></div>' +
+      '<label class="field"><span>حد أدنى للطلب (د.ب)</span><input class="input" id="nMin" type="number" inputmode="decimal" min="0" step="any" placeholder="0" dir="ltr"></label>' +
+      '<div class="field"><span>يشتغل على</span>' + seg("scope", [["all", "كل المنتجات"], ["cat", "فئات"], ["prod", "منتجات"]], "all") + '<div id="nPick" class="cp-pick" hidden></div></div>' +
+      '<p class="cp-err" id="nErr" role="alert" hidden></p>' +
+      '<div class="acts"><button class="btn ghost" type="button" data-x>إلغاء</button><button class="btn primary" type="button" id="nSave">' + I.save + "حفظ</button></div>";
+    modal("كوبون جديد", body, (m, close) => {
+      const q = (s) => m.querySelector(s);
+      const err = (t) => { q("#nErr").textContent = t; q("#nErr").hidden = !t; };
+      m.addEventListener("input", () => err(""));
+      q("#nGen").onclick = () => { const a = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"; let s = "SB"; for (let i = 0; i < 6; i++) s += a[Math.floor(Math.random() * a.length)]; q("#nCode").value = s; err(""); };
+      const drawPick = async () => {
+        const box = q("#nPick");
+        if (d.scope === "all") { box.hidden = true; box.innerHTML = ""; return; }
+        box.hidden = false;
+        if (d.scope === "cat") {
+          box.innerHTML = catTreeFlat().map(({ c, depth }) => '<label class="pe-cat" style="padding-inline-start:' + (depth * 18) + 'px"><input type="checkbox" data-pk="' + esc(c.id) + '"' + (d.ids.has(String(c.id)) ? " checked" : "") + "><span>" + esc(catLabel(c)) + "</span>" + (c.hidden ? '<span class="pill">مخفية</span>' : "") + "</label>").join("") || '<div class="empty">ما فيه فئات</div>';
+          return;
+        }
+        box.innerHTML = '<div class="loading">جاري التحميل...</div>';
+        const cj = await loadCJ();
+        if (d.scope !== "prod") return;
+        box.innerHTML = '<input class="input" id="nPq" type="search" placeholder="ابحث بالاسم أو رقم المنتج"><div id="nPl"></div>';
+        const drawP = () => {
+          const s = q("#nPq").value.trim().toLowerCase();
+          q("#nPl").innerHTML = cj.filter((p) => !s || String(p.pid).toLowerCase().includes(s) || prodName(p).toLowerCase().includes(s)).map((p) =>
+            '<label class="pe-cat"><input type="checkbox" data-pk="' + esc(p.pid) + '"' + (d.ids.has(String(p.pid)) ? " checked" : "") + "><span>" + esc(prodName(p)) + "</span></label>").join("") || '<div class="empty">ما فيه منتجات</div>';
+        };
+        q("#nPq").oninput = drawP; drawP();
+      };
+      q("#nPick").addEventListener("change", (e) => { const id = e.target.dataset.pk; if (id == null) return; e.target.checked ? d.ids.add(id) : d.ids.delete(id); err(""); });
+      m.querySelectorAll("[data-seg]").forEach((g) => g.addEventListener("click", (e) => {
+        const b = e.target.closest("button[data-v]"); if (!b) return;
+        g.querySelectorAll("button").forEach((x) => x.setAttribute("aria-pressed", String(x === b)));
+        err("");
+        if (g.dataset.seg === "kind") {
+          d.kind = b.dataset.v;
+          q("#nValF").hidden = d.kind === "ship";
+          q("#nValL").textContent = d.kind === "pct" ? "النسبة %" : "المبلغ (د.ب)";
+        } else { d.scope = b.dataset.v; d.ids = new Set(); drawPick(); }
+      }));
+      q("#nSave").onclick = async () => {
+        const code = q("#nCode").value.trim().toUpperCase().replace(/\s+/g, "");
+        const val = Number(q("#nVal").value), max = q("#nMax").value ? Number(q("#nMax").value) : null;
+        const from = q("#nFrom").value || null, to = q("#nTo").value || null, min = q("#nMin").value ? Number(q("#nMin").value) : 0;
+        const bad = !code ? "اكتب الكود" : !/^[A-Z0-9_-]{2,40}$/.test(code) ? "الكود حروف إنجليزية وأرقام بس" :
+          d.kind !== "ship" && !(val > 0) ? "اكتب قيمة الخصم" : d.kind === "pct" && val > 100 ? "النسبة لازم تكون 100 أو أقل" :
+          from && to && to < from ? "تاريخ النهاية قبل البداية" : max !== null && !(max >= 1 && Number.isInteger(max)) ? "عدد مرات الاستخدام غير صحيح" :
+          !(min >= 0) ? "الحد الأدنى غير صحيح" : d.scope !== "all" && !d.ids.size ? (d.scope === "cat" ? "اختر فئة" : "اختر منتج") : "";
+        if (bad) return err(bad);
+        const btn = q("#nSave"); btn.disabled = true;
+        const row = { code, kind: d.kind, value: d.kind === "ship" ? 0 : val, starts_at: from, ends_at: to, max_uses: max,
+          once_per_customer: q("#nOnce").value === "1", min_order_bhd: min, scope: d.scope, scope_ids: d.scope === "all" ? [] : [...d.ids], active: true };
+        const { data, error } = await sb.from("coupons").insert(row).select().single();
+        btn.disabled = false;
+        if (error) return err(error.code === "23505" ? "الكود مستخدم" : "تعذر الحفظ: " + error.message);
+        close(); toast("تم الحفظ"); onSaved(data);
+      };
+      q("#nCode").focus();
+    });
   }
 
   // ===== الفئات =====
@@ -2721,6 +2877,7 @@
     "categories": { label: "الفئات", view: viewCategories },
     "banners": { label: "إعلانات الموقع", view: viewBanners },
     "home-images": { label: "الإعلانات المتحركة", view: viewStrips },
+    "coupons": { label: "كوبونات الخصم", view: viewCoupons },
     "orders": { label: "الطلبات", view: viewOrders },
     "customers": { label: "الزبائن", view: viewCustomers },
     "settings-store": { label: "اعدادات المتجر", view: viewSettings },
