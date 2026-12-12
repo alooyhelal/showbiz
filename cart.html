@@ -2,17 +2,18 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
-<link rel="stylesheet" href="theme.css">
+<!--sb-build--><script>window.SB_BUILD="v188";(function(){try{var u=new URL(location.href);if(u.searchParams.has("_v")){u.searchParams.delete("_v");history.replaceState(null,"",u.pathname+u.search+u.hash);}fetch("build.json?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.json():null}).then(function(j){var k="sb_build_reload";if(!j||!j.v||j.v===window.SB_BUILD||sessionStorage.getItem(k)===j.v)return;sessionStorage.setItem(k,j.v);var n=new URL(location.href);n.searchParams.set("_v",j.v);location.replace(n.href);}).catch(function(){});}catch(e){}})();</script><!--/sb-build-->
+<link rel="stylesheet" href="theme.css?v=v188">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover, maximum-scale=1, user-scalable=no">
 <title>Showbiz — السلة والدفع</title>
-<script src="version.js"></script>
-<script src="shared.js"></script>
-<script src="auth-modal.js"></script>
-<script src="flags.js"></script>
-<script src="currency-logos.js"></script>
-<script src="shipping.js"></script>
-<script src="coupon.js"></script>
-<script src="ui.js"></script>
+<script src="version.js?v=v188"></script>
+<script src="shared.js?v=v188"></script>
+<script src="auth-modal.js?v=v188"></script>
+<script src="flags.js?v=v188"></script>
+<script src="currency-logos.js?v=v188"></script>
+<script src="shipping.js?v=v188"></script>
+<script src="coupon.js?v=v188"></script>
+<script src="ui.js?v=v188"></script>
 <style>
   :root { --bg:var(--sb-bg); --fg:var(--sb-fg); --card:var(--sb-card); --card2:var(--sb-card2); --line:var(--sb-line); --muted:var(--sb-muted); --blue:var(--sb-acc); --orange:var(--sb-acc); --orange-d:var(--sb-acc-d); --dot:var(--sb-line-2); --ok:#7ee2a8; --err:#ffb4bf; color-scheme:dark; }
   * { box-sizing:border-box; }
@@ -83,7 +84,7 @@
   .cbox.on { border-style:solid; border-color:#2f6b4f; color:var(--ok); display:flex; justify-content:space-between; align-items:center; gap:8px; }
   .cfold { display:flex; width:100%; justify-content:space-between; align-items:center; background:transparent; border:0; color:var(--fg); font-weight:700; font-size:14px; padding:4px 0; }
   .cpn-msg{font-size:13px;line-height:1.6;margin:6px 0 0}.cpn-red{color:#ff8593}.cpn-green{color:#7ee2a8}
-  .oldp{color:var(--muted,#a39a91);font-size:12px;font-weight:400}.dname{font-size:12px;color:var(--muted,#a39a91)}
+  .oldp{color:#ff5b61;text-decoration-color:#ff5b61;font-size:12px;font-weight:400}.dname{font-size:12px;color:var(--muted,#a39a91)}
   .couponrow { display:flex; gap:8px; margin-top:10px; }
   .couponrow input { margin:0; flex:1; }
   .couponrow button { white-space:nowrap; }
@@ -194,8 +195,8 @@
   </div>
 </div>
 
-<script src="locations.js"></script>
-<script src="addr-fields.js"></script>
+<script src="locations.js?v=v188"></script>
+<script src="addr-fields.js?v=v188"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.50.0/dist/umd/supabase.js" onerror="document.write('<script src=\'https://unpkg.com/@supabase/supabase-js@2.50.0/dist/umd/supabase.js\'><\/script>')"></script>
 <script>
   const SUPABASE_URL = "https://fgfteqzwmtxiluqvtrak.supabase.co";

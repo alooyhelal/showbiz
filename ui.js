@@ -573,7 +573,7 @@
     ".sd-name{font-weight:700;line-height:1.5;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}",
     ".sd-var,.sd-days,.sd-muted{color:var(--sb-muted);font-size:12px}",
     ".sd-price{color:var(--sb-acc);font-weight:700;margin-top:2px}",
-    ".sd-old{color:var(--sb-muted);font-weight:400;font-size:12px}.sd-dname{font-size:12px;color:var(--sb-muted)}",
+    ".sd-old{color:#ff5b61;text-decoration-color:#ff5b61;font-weight:400;font-size:12px}.sd-dname{font-size:12px;color:var(--sb-muted)}",
     ".sd-ctl{display:flex;gap:6px;align-items:center;justify-content:space-between;margin-top:8px;flex-wrap:nowrap}",
     ".sd-qty{display:inline-flex;align-items:center;gap:0;border:1px solid var(--sb-line);border-radius:10px;overflow:hidden;height:34px}",
     ".sd-qty button{width:32px;height:100%;padding:0;border:0;background:transparent;color:var(--sb-fg);cursor:pointer;font-size:16px;display:flex;align-items:center;justify-content:center}",
