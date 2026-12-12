@@ -3,9 +3,9 @@
 <head>
 <link rel="icon" type="image/jpeg" href="assets/showbiz-logo.jpg">
 <meta charset="UTF-8">
-<!--sb-build--><script>window.SB_BUILD="v192";(function(){try{var u=new URL(location.href);if(u.searchParams.has("_v")){u.searchParams.delete("_v");history.replaceState(null,"",u.pathname+u.search+u.hash);}fetch("build.json?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.json():null}).then(function(j){var k="sb_build_reload";if(!j||!j.v||j.v===window.SB_BUILD||sessionStorage.getItem(k)===j.v)return;sessionStorage.setItem(k,j.v);var n=new URL(location.href);n.searchParams.set("_v",j.v);location.replace(n.href);}).catch(function(){});}catch(e){}})();</script><!--/sb-build-->
+<!--sb-build--><script>window.SB_BUILD="v193";(function(){try{var u=new URL(location.href);if(u.searchParams.has("_v")){u.searchParams.delete("_v");history.replaceState(null,"",u.pathname+u.search+u.hash);}fetch("build.json?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.json():null}).then(function(j){var k="sb_build_reload";if(!j||!j.v||j.v===window.SB_BUILD||sessionStorage.getItem(k)===j.v)return;sessionStorage.setItem(k,j.v);var n=new URL(location.href);n.searchParams.set("_v",j.v);location.replace(n.href);}).catch(function(){});}catch(e){}})();</script><!--/sb-build-->
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://unpkg.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; media-src 'self' blob: https:; connect-src 'self' https://fgfteqzwmtxiluqvtrak.supabase.co wss://fgfteqzwmtxiluqvtrak.supabase.co https://shrill-math-8abeshowbiz-api.alooyhelal.workers.dev; object-src 'none'; base-uri 'self'; form-action 'self'">
-<link rel="stylesheet" href="theme.css?v=v192">
+<link rel="stylesheet" href="theme.css?v=v193">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <title>Showbiz | تسوّق أونلاين في الخليج</title>
 <meta name="description" content="Showbiz: سيارات وإلكترونيات وملابس وأحذية وساعات وعطور وألعاب ومنزل، بأسعار بعملتك المحلية، وتوصيل لدول الخليج.">
@@ -270,7 +270,13 @@
   .home-strip { margin:10px 0; }
   .home-strip .sbs-k-strip { border-radius:12px; }
   .ad-s.has-img img { width:100%; height:100%; object-fit:cover; display:block; }
-  .ph-card, .ph-tile { visibility:hidden; }
+  .ph-card { visibility:hidden; }
+  /* وقت التحميل: مربعات الفئات وبطاقات الأقسام تبين بمكانها وتلمع لين توصل البيانات */
+  .ph-tile { background:linear-gradient(90deg,var(--card2) 25%,var(--line) 50%,var(--card2) 75%); background-size:200% 100%; animation:sk 1.3s linear infinite; border-color:transparent; }
+  .hs > .sk-card { flex:0 0 150px; }
+  .sk-card .sk-b { height:36px; border-radius:10px; margin:12px; width:auto; }
+  .sec-h .sk-t { display:inline-block; width:110px; height:16px; margin:0; }
+  @media (prefers-reduced-motion: reduce) { .ph-tile { animation:none; } }
   .mtitle { transition:font-size .2s, color .2s; }
   #pmodal .modal { margin:0; max-width:none; width:100%; min-height:100%; border-radius:0; padding:0 16px 40px; box-sizing:border-box; background:var(--card); }
   #pmodal { display:block; padding:0; overflow-y:auto; background:var(--card); z-index:40; }
@@ -361,7 +367,7 @@
   .rv-star.on { color:var(--orange); }
   .stars { color:var(--orange); }
 </style>
-<link rel="stylesheet" href="polish.css?v=v192">
+<link rel="stylesheet" href="polish.css?v=v193">
 </head>
 <body>
 
@@ -444,18 +450,18 @@
 </div>
 
 <!-- السكربتات بعد محتوى الصفحة: الصفحة تطلع قبل ما تخلص تنزل -->
-<script src="version.js?v=v192"></script>
-<script src="shared.js?v=v192"></script>
-<script src="cj-fetch.js?v=v192"></script>
-<script src="auth-modal.js?v=v192"></script>
-<script src="popular.js?v=v192"></script>
-<script src="flags.js?v=v192"></script>
-<script src="currency-logos.js?v=v192"></script>
-<script src="shipping.js?v=v192"></script>
-<script src="coupon.js?v=v192"></script>
-<script src="ui.js?v=v192"></script>
-<script src="strips.js?v=v192"></script>
-<script src="locations.js?v=v192"></script>
+<script src="version.js?v=v193"></script>
+<script src="shared.js?v=v193"></script>
+<script src="cj-fetch.js?v=v193"></script>
+<script src="auth-modal.js?v=v193"></script>
+<script src="popular.js?v=v193"></script>
+<script src="flags.js?v=v193"></script>
+<script src="currency-logos.js?v=v193"></script>
+<script src="shipping.js?v=v193"></script>
+<script src="coupon.js?v=v193"></script>
+<script src="ui.js?v=v193"></script>
+<script src="strips.js?v=v193"></script>
+<script src="locations.js?v=v193"></script>
 <script>try { history.scrollRestoration = "manual"; } catch (e) {}</script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.50.0/dist/umd/supabase.js" integrity="sha384-K0oxqktRvaThvYgGL4G+OK2Ih6VS6Uyu7j3+7WJgp/uWM0Yv6Xi4YEiw0BB+mPfi" crossorigin="anonymous" onerror="document.write('<script src=\'https://unpkg.com/@supabase/supabase-js@2.50.0/dist/umd/supabase.js\' integrity=\'sha384-K0oxqktRvaThvYgGL4G+OK2Ih6VS6Uyu7j3+7WJgp/uWM0Yv6Xi4YEiw0BB+mPfi\' crossorigin=\'anonymous\'><\/script>')"></script>
 <script>
@@ -568,6 +574,7 @@
   // الفئات من لوحة التحكم (جدول الفئات وربط المنتجات)، وإذا ما انقرأت ترجع للبيانات القديمة
   let dbById = null, dbMap = null, dbFixed = null;
   let pDiscs = []; // الخصم على المنتجات (product_discounts)، الأحدث أول
+  let discLoaded = false; // قبلها قسم «الخصومات» يبين كأنه يتحمّل، وبعدها يختفي إذا ما فيه خصم
   let mainProducts = null, cjProducts = null, cjLoading = false, cjMode = false, cjErr = "";
   const CJ_MARGIN = 0; // هامش الربح على منتجات CJ (بدون ربح حالياً، يتحدد لاحقاً)
   // توفر منتجات CJ لكل دولة (تنحفظ بالذاكرة، والوسيط يحفظ النتيجة 6 ساعات)
@@ -1541,9 +1548,9 @@
   async function loadDiscounts() {
     try {
       const r = await sb.from("product_discounts").select("*").eq("active", true).order("created_at", { ascending: false });
-      if (r.error) return;
-      pDiscs = r.data || [];
-    } catch (e) { return; }
+      if (!r.error) pDiscs = r.data || [];
+    } catch (e) { /* بدون خصومات */ }
+    discLoaded = true;
     reapplyDisc(); render();
   }
   // العد التنازلي لنهاية الخصم (نهاية يوم الانتهاء بتوقيت البحرين)
@@ -1744,7 +1751,6 @@
   }
   // ===== ترتيب أقسام الرئيسية (من «الصفحة الرئيسية» في اللوحة) =====
   // كل عنصر: منتجات (t:"p"، cat = الخصومات أو كل المنتجات أو مسار فئة، rows = سطر أو سطرين) أو صور إعلانية (t:"a"، g = رقم تصنيف الصور)
-  const HOME_MAX = 20;
   function cleanLayout(v) {
     const bl = v && Array.isArray(v.blocks) ? v.blocks : null;
     if (!bl) return null;
@@ -1784,15 +1790,19 @@
     if (b.cat === ALL) return products;
     return nodeByKey(b.cat) ? products.filter(p => inCat(p, b.cat)) : [];
   }
-  function prodEmpty(b) { return loaded && (!blockTitle(b) || !blockList(b).length); }
-  // قسم منتجات: عنوان + عرض الكل + لين 20 منتج بسطر أو سطرين (يتسحبون مع بعض). القسم الفاضي يختفي
+  function blockReady(b) { return loaded && (b.cat !== SALE || discLoaded); }
+  function prodEmpty(b) { return blockReady(b) && (!blockTitle(b) || !blockList(b).length); }
+  // بطاقة تتحمّل بنفس مقاس بطاقة المنتج
+  const skCardHTML = () => `<div class="sk-card" aria-hidden="true"><div class="sk-img"></div><div class="sk-l w"></div><div class="sk-l s"></div><div class="sk-l sk-b"></div></div>`;
+  // قسم منتجات: عنوان + عرض الكل + كل منتجاته بسطر أو سطرين (يتسحبون مع بعض). القسم الفاضي يختفي
   function prodBlockHTML(b) {
     const title = blockTitle(b);
-    const list = loaded ? blockList(b) : null;
+    const list = blockReady(b) ? blockList(b) : null;
     if (prodEmpty(b) && !PREVIEW) return "";
-    const cards = list ? list.slice(0, HOME_MAX).map(p => cardHTML(p, b.cat === SALE)).join("") : phCardHTML().repeat(b.rows === 2 ? 4 : 2);
+    const cards = list ? list.map(p => cardHTML(p)).join("") : skCardHTML().repeat(b.rows === 2 ? 6 : 3);
     const more = title ? `<button class="linkbtn" data-cat="${esc(b.cat)}">${t("seeAll")}</button>` : "";
-    return `<div class="sec-h"><h3>${esc(title || "—")}</h3>${more}</div><div class="hs${b.rows === 2 ? " hs2" : ""}">${cards || phCardHTML()}</div>`;
+    const head = title ? esc(title) : (list ? "—" : '<span class="sk-l sk-t"></span>');
+    return `<div class="sec-h"><h3>${head}</h3>${more}</div><div class="hs${b.rows === 2 ? " hs2" : ""}">${cards || skCardHTML()}</div>`;
   }
   function homeBlocksHTML(slot) {
     const blocks = homeLayout || defaultLayout();
@@ -1884,6 +1894,7 @@
       : (view === "shop" && filt.cat === SALE) ? "offers"
       : "home";
     ShowbizCore.setDockOn(k);
+    if (ShowbizCore.setDockOffers && loaded && discLoaded && !cjMode) ShowbizCore.setDockOffers(saleList().length > 0);
   }
   function refreshShop() {
     const b = document.getElementById("shopBody");
