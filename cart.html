@@ -83,6 +83,7 @@
   .cbox.on { border-style:solid; border-color:#2f6b4f; color:var(--ok); display:flex; justify-content:space-between; align-items:center; gap:8px; }
   .cfold { display:flex; width:100%; justify-content:space-between; align-items:center; background:transparent; border:0; color:var(--fg); font-weight:700; font-size:14px; padding:4px 0; }
   .cpn-msg{font-size:13px;line-height:1.6;margin:6px 0 0}.cpn-red{color:#ff8593}.cpn-green{color:#7ee2a8}
+  .oldp{color:var(--muted,#a39a91);font-size:12px;font-weight:400}.dname{font-size:12px;color:var(--muted,#a39a91)}
   .couponrow { display:flex; gap:8px; margin-top:10px; }
   .couponrow input { margin:0; flex:1; }
   .couponrow button { white-space:nowrap; }
@@ -217,7 +218,7 @@
     ar: {
       goLogin:"تسجيل الدخول", cartEmpty:"سلتك فارغة حالياً", snapMissing:"افتح الصفحة الرئيسية مرة وحدة عشان تتحدث السلة", emptyHint:"أضف منتجات من الموقع وترجع لها هنا", goStore:"تصفح المنتجات",
       s1:"السلة", s2:"العنوان", s3:"الدفع والتأكيد",
-      productsVal:"قيمة المنتجات", outOfStock:"غير متوفر", someOut:"بعض المنتجات في سلتك غير متوفرة، أزلها للمتابعة إلى الدفع", discount:"الخصم", shipping:"الشحن", shipLater:"يُحسب بعد اختيار العنوان",
+      saved:"وفّرت", productsVal:"قيمة المنتجات", outOfStock:"غير متوفر", someOut:"بعض المنتجات في سلتك غير متوفرة، أزلها للمتابعة إلى الدفع", discount:"الخصم", shipping:"الشحن", shipLater:"يُحسب بعد اختيار العنوان",
       freeMsg:"مبروك، شحنك مجاني لهذا الطلب", needShip:"اختر طريقة الشحن أولاً", unavail:"بعض المنتجات في سلتك غير متاحة للتوصيل إلى بلدك، احذفها أو غيّر البلد", availErr:"تعذر التحقق من توفر التوصيل، حاول مرة ثانية", grand:"الإجمالي", coupon:"عندي كود خصم", apply:"تطبيق", removeCoupon:"إزالة",
       badCoupon:"الكود غير صحيح", cpnBad:"الكود ( {c} ) غير صحيح", cpnExpired:"الكود ( {c} ) منتهي", cpnUsed:"الكود ( {c} ) مستخدم", cpnErr:"تعذر التحقق من الكود، جرّب مرة ثانية", cpnMin:"الكود ( {c} ) صالح للطلبات بمبلغ : {x} وما فوق", cpnLeft:"المتبقي للاستفادة من كود الخصم : {x}", cpnNoItems:"الكود ( {c} ) ما يشمل المنتجات اللي في سلتك", cpnPct:"الكود ( {c} ) تم تطبيق خصم بنسبة {p}%", cpnShip:"الكود ( {c} ) تم تطبيق الشحن المجاني لك",  toAddr:"متابعة للعنوان", toPay:"متابعة للدفع", keep:"متابعة التسوق", back2:"رجوع",
       addrTitle:"عنوان التوصيل", addrSelected:"دولة الطلب", addrOther:"عناوين دول أخرى",
@@ -239,7 +240,7 @@
     en: {
       goLogin:"Sign in", cartEmpty:"Your cart is empty", snapMissing:"Open the home page once so the cart can refresh", emptyHint:"Add products from the store and come back here", goStore:"Browse products",
       s1:"Cart", s2:"Address", s3:"Payment & confirm",
-      productsVal:"Products", outOfStock:"Out of stock", someOut:"Some items in your cart are out of stock. Remove them to continue to checkout", discount:"Discount", shipping:"Shipping", shipLater:"Calculated after choosing an address",
+      saved:"You saved", productsVal:"Products", outOfStock:"Out of stock", someOut:"Some items in your cart are out of stock. Remove them to continue to checkout", discount:"Discount", shipping:"Shipping", shipLater:"Calculated after choosing an address",
       freeMsg:"Congrats, your shipping is free on this order", needShip:"Choose a shipping method first", unavail:"Some items in your cart do not ship to your country. Remove them or change the country", availErr:"Could not verify delivery availability, please try again", grand:"Total", coupon:"Have a discount code?", apply:"Apply", removeCoupon:"Remove",
       badCoupon:"Invalid code", cpnBad:"Code ( {c} ) is invalid", cpnExpired:"Code ( {c} ) has expired", cpnUsed:"Code ( {c} ) has already been used", cpnErr:"Could not check the code. Try again.", cpnMin:"Code ( {c} ) is valid on orders of {x} or more", cpnLeft:"Add {x} more to use this discount code", cpnNoItems:"Code ( {c} ) does not cover the items in your cart", cpnPct:"Code ( {c} ) applied: {p}% off", cpnShip:"Code ( {c} ) applied: free shipping",  toAddr:"Continue to address", toPay:"Continue to payment", keep:"Keep shopping", back2:"Back",
       addrTitle:"Delivery address", addrSelected:"Order country", addrOther:"Other countries",
@@ -679,6 +680,8 @@
     const free = ShowbizUI.isFree();
     let rows = `<div class="row"><span>${t("productsVal")}</span><span>${fmt(sub)}</span></div>`;
     if (disc > 0) rows += `<div class="row"><span>${t("discount")}</span><span>- ${fmt(disc)}</span></div>`;
+    const saved = localPrice(ShowbizCoupon.savedUSD(selLines()));
+    if (saved > 0) rows += `<div class="row ok"><span>${t("saved")}</span><span>${fmt(saved)}</span></div>`;
     let total = sub - disc;
     if (free) {
       rows += `<div class="row ok"><span>${t("shipping")}</span><span>${t("freeMsg")}</span></div>`;
@@ -716,7 +719,8 @@
           <div class="name">${esc(pName(l.p))}</div>
           ${l.v.key ? `<div class="var">${esc(variantLabel(l.v))}</div>` : ""}
           ${out ? `<div class="sd-oos">${t("outOfStock")}</div>` : `
-          <div class="unit">${fmt(localPrice(l.v.price))}</div>
+          <div class="unit">${fmt(localPrice(l.v.price))}${ShowbizCoupon.saleInfo(l).old ? ` <s class="oldp">${fmt(localPrice(ShowbizCoupon.saleInfo(l).old))}</s>` : ""}</div>
+          ${ShowbizCoupon.saleInfo(l).name ? `<div class="dname">${esc(ShowbizCoupon.saleInfo(l).name)}</div>` : ""}
           <div class="days">${ShowbizUI.cfg.days[state.lang] || ""}</div>
           <div class="qty">
             <button data-a="dec" data-vid="${esc(l.vid)}" aria-label="−">−</button>

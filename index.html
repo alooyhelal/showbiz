@@ -180,6 +180,7 @@
   .price.sale { display:flex; flex-wrap:wrap; align-items:baseline; gap:4px 8px; }
   .price.sale .now { display:inline; color:var(--orange,var(--sb-acc)); font-weight:800; font-size:17px; }
   .price.sale .old { display:inline; font-size:12px; color:var(--muted); }
+  .cdown { font-size:12px; color:#f2c46d; margin-top:4px; }
   .price .pct { background:rgba(239,68,68,.15); color:#ff6b7a; font-size:11px; font-weight:800; padding:2px 7px; border-radius:999px; }
   .hs > .card { flex:0 0 150px; }
   .cico { width:24px; height:24px; fill:none; stroke:#fff; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; flex-shrink:0; }
@@ -496,7 +497,7 @@
       cats:"الأقسام", allCats:"كل الفئات", allProductsLbl:"كل المنتجات", contactLbl:"تواصل معنا", shareBtn:"مشاركة", shareDone:"تم نسخ الرابط", other:"منتجات أخرى", seeAll:"عرض الكل", clearFilter:"مسح الفلاتر",
       noResults:"ما لقينا نتائج", searchPh:"بحث", recentSearch:"آخر البحوث", recentlyHead:"شفتها مؤخراً", historyLink:"عرض الكل", popularHead:"الأكثر بحثاً", 
       sortDef:"الترتيب الافتراضي", sortAsc:"السعر: من الأقل إلى الأعلى", sortDesc:"السعر: من الأعلى إلى الأقل", sortName:"الاسم: من A إلى Z", sortNameDesc:"الاسم: من Z إلى A",
-      isNew:"جديد", isBest:"الأكثر مبيعاً", menu:"القائمة", homeLbl:"الصفحة الرئيسية", allProducts:"كل المنتجات", resetSite:"تصفير الموقع",
+      endsInD:"ينتهي بعد {d} يوم و{h} ساعة", endsInH:"ينتهي بعد {h} ساعة", isNew:"جديد", isBest:"الأكثر مبيعاً", menu:"القائمة", homeLbl:"الصفحة الرئيسية", allProducts:"كل المنتجات", resetSite:"تصفير الموقع",
       saleTitle:"الخصومات", catsHead:"الفئات", chooseColor:"اختر اللون", chooseSize:"اختر المقاس / السعة", chooseBoth:"اختر اللون والمقاس أولاً",
       fromPrice:"يبدأ من", adTag:"عروض مختارة", adTitle2:"أبرز الفئات: كل اللي تحتاجه في مكان واحد", adSub2:"أطفال، شعر، ألعاب، قرطاسية ومطبخ", adTitle3:"عروض كل يوم", adSub3:"منتجات منوّعة بأسعار تناسبك", adTitle:"عروض الموسم: خصومات الموسم وصلت", adSub:"تشكيلة مختارة بأسعار أقل لفترة محدودة", adBtn:"تسوّق الآن"
     },
@@ -524,7 +525,7 @@
       cats:"Categories", allCats:"All categories", allProductsLbl:"All products", contactLbl:"Contact us", shareBtn:"Share", shareDone:"Link copied", other:"Other products", seeAll:"See all", clearFilter:"Clear filters",
       noResults:"No results", searchPh:"Search", recentSearch:"Recent searches", recentlyHead:"Viewed recently", historyLink:"View all", popularHead:"Most searched", 
       sortDef:"Default order", sortAsc:"Price: low to high", sortDesc:"Price: high to low", sortName:"Name: A to Z", sortNameDesc:"Name: Z to A",
-      isNew:"New", isBest:"Best seller", menu:"Menu", homeLbl:"Home", allProducts:"All products", resetSite:"Reset site",
+      endsInD:"Ends in {d}d {h}h", endsInH:"Ends in {h}h", isNew:"New", isBest:"Best seller", menu:"Menu", homeLbl:"Home", allProducts:"All products", resetSite:"Reset site",
       saleTitle:"Discounts", catsHead:"Categories", chooseColor:"Choose color", chooseSize:"Choose size / capacity", chooseBoth:"Choose color and size first",
       fromPrice:"From", adTag:"Selected offers", adTitle2:"Top categories: everything you need in one place", adSub2:"Kids, hair, toys, stationery and kitchen", adTitle3:"Deals every day", adSub3:"A wide range at prices that suit you", adTitle:"Seasonal offers: season sale is here", adSub:"Selected picks at lower prices, for a limited time", adBtn:"Shop now"
     }
@@ -549,6 +550,7 @@
   const CJ_WORKER = "https://shrill-math-8abeshowbiz-api.alooyhelal.workers.dev/";
   // الفئات من لوحة التحكم (جدول الفئات وربط المنتجات)، وإذا ما انقرأت ترجع للبيانات القديمة
   let dbById = null, dbMap = null, dbFixed = null;
+  let pDiscs = []; // الخصم على المنتجات (product_discounts)، الأحدث أول
   let mainProducts = null, cjProducts = null, cjLoading = false, cjMode = false, cjErr = "";
   const CJ_MARGIN = 0; // هامش الربح على منتجات CJ (بدون ربح حالياً، يتحدد لاحقاً)
   // توفر منتجات CJ لكل دولة (تنحفظ بالذاكرة، والوسيط يحفظ النتيجة 6 ساعات)
@@ -807,7 +809,7 @@
     let firstDone;
     const first = new Promise((r) => { firstDone = r; });
     const take = (list) => {
-      const ps = list.map(normalizeProduct).filter(p => p.variants.length > 0);
+      const ps = list.map(x => applyDisc(normalizeProduct(x))).filter(p => p.variants.length > 0);
       if (!ps.length) return false;
       rawCount = list.length;
       if (cjMode) mainProducts = ps; else products = ps;
@@ -1405,6 +1407,7 @@
       });
       dbMap = new Map();
       pcRows.forEach(r => { const k = String(r.product_id); if (!dbMap.has(k)) dbMap.set(k, []); dbMap.get(k).push(String(r.category_id)); });
+      reapplyDisc(); // خصم الفئات يحتاج ربط المنتجات بالفئات
     } catch (e) { dbById = null; dbMap = null; }
   }
   function catOf(p) { return productPath(p)[0] || null; }
@@ -1519,9 +1522,53 @@
     else if (s === "nameDesc") c.sort((a, b) => pName(b).localeCompare(pName(a)));
     return c;
   }
+  // ===== الخصم على المنتجات (من اللوحة): الأحدث اللي يشمل المنتج، على كل خياراته =====
+  // السعر الأصلي ينحفظ في basePrice، والسعر قبل الخصم يصير compareAt، فيطلع المنتج في «الخصومات» تلقائياً
+  const bhToday = () => new Date(Date.now() + 3 * 3600e3).toISOString().slice(0, 10);
+  const discLive = (d) => d.active && (!d.starts_at || d.starts_at <= bhToday()) && (!d.ends_at || d.ends_at >= bhToday());
+  function discCovers(d, p) {
+    if (d.scope === "all") return true;
+    const ids = (d.scope_ids || []).map(String);
+    if (d.scope === "prod") return ids.includes(String(p.pid));
+    return productPaths(p).some(path => path.some(id => ids.includes(String(id))));
+  }
+  function applyDisc(p) {
+    p.variants.forEach(v => {
+      if (v.basePrice === undefined) { v.basePrice = v.price; v.baseCmp = v.compareAt; }
+      v.price = v.basePrice; v.compareAt = v.baseCmp;
+    });
+    const d = pDiscs.find(x => discLive(x) && discCovers(x, p));
+    p.disc = null;
+    if (!d) return p;
+    p.disc = { name: d.name, pct: d.kind === "pct" ? Math.round(Number(d.value) || 0) : 0, badge: d.show_badge !== false, old: d.show_old !== false, cd: !!d.show_countdown, ends: d.ends_at || "" };
+    p.variants.forEach(v => {
+      const np = d.kind === "pct" ? v.basePrice * (1 - Math.min(100, Number(d.value) || 0) / 100) : v.basePrice - (Number(d.value) || 0) / RATE_BHD;
+      v.price = Math.max(0, Math.round(np * 100) / 100);
+      v.compareAt = Math.max(Number(v.baseCmp) || 0, v.basePrice);
+    });
+    return p;
+  }
+  function reapplyDisc() { [products, mainProducts, cjProducts].forEach(l => { if (Array.isArray(l)) l.forEach(applyDisc); }); }
+  async function loadDiscounts() {
+    try {
+      const r = await sb.from("product_discounts").select("*").eq("active", true).order("created_at", { ascending: false });
+      if (r.error) return;
+      pDiscs = r.data || [];
+    } catch (e) { return; }
+    reapplyDisc(); render();
+  }
+  // العد التنازلي لنهاية الخصم (نهاية يوم الانتهاء بتوقيت البحرين)
+  function endsInText(ends) {
+    const ms = new Date(ends + "T23:59:59+03:00") - Date.now();
+    if (!(ms > 0)) return "";
+    const d = Math.floor(ms / 864e5), h = Math.floor(ms % 864e5 / 36e5);
+    return d > 0 ? t("endsInD").replace("{d}", d).replace("{h}", h) : t("endsInH").replace("{h}", Math.max(1, h));
+  }
   // سعر قبل الخصم (إذا المنتج فيه compareAt أعلى من السعر الحالي)
   function cmpUSD(p) {
     const min = minUSD(p);
+    // خصم اللوحة: السعر قبله = أرخص خيار قبل الخصم (عشان المقارنة تكون لنفس الخيار)
+    if (p.disc) { const b = Math.min(...p.variants.map(v => Number(v.basePrice) || 0)); return b > min ? b : 0; }
     const c = Math.max(0, ...p.variants.map(v => Number(v.compareAt ?? p.compareAt) || 0));
     return c > min ? c : 0;
   }
@@ -1532,16 +1579,18 @@
       ? `<div class="dots">${p.images.map((_, i) => `<span class="dot ${i === idx ? "on" : ""}" data-cd="${esc(p.pid)}"></span>`).join("")}</div>`
       : "";
     const min = minUSD(p), cmp = cmpUSD(p);
-    const pct = cmp ? Math.round((1 - min / cmp) * 100) : 0;
-    const badges = (!sale && pct ? `<span class="badge">-${pct}%</span>` : "")
+    const pct = cmp ? (p.disc && p.disc.pct ? p.disc.pct : Math.round((1 - min / cmp) * 100)) : 0;
+    const showBadge = !p.disc || p.disc.badge, showOld = !p.disc || p.disc.old;
+    const badges = (!sale && pct && showBadge ? `<span class="badge" dir="ltr">-${pct}%</span>` : "")
       + (p.isNew ? `<span class="badge alt">${t("isNew")}</span>` : "")
       + (p.bestseller ? `<span class="badge alt">${t("isBest")}</span>` : "");
     const catName = sale ? (catOf(p) ? catLabel(catOf(p)) : "") : "";
     const catBadge = catName ? `<span class="cat-badge">${esc(catName)}</span>` : "";
     const nowHTML = p.choose ? `<span class="from">${t("fromPrice")}</span><span class="now">${fmt(localPrice(cheapOf(p)))}</span>` : `<span class="now">${priceRange(p)}</span>`;
     const priceHTML = sale
-      ? `<div class="price sale">${nowHTML}${cmp ? `<s class="old">${fmt(localPrice(cmp))}</s>` : ""}${pct ? `<span class="pct">-${pct}%</span>` : ""}</div>`
-      : `<div class="price">${cmp ? `<s class="old">${fmt(localPrice(cmp))}</s>` : ""}${nowHTML}</div>`;
+      ? `<div class="price sale">${nowHTML}${cmp && showOld ? `<s class="old">${fmt(localPrice(cmp))}</s>` : ""}${pct && showBadge ? `<span class="pct" dir="ltr">-${pct}%</span>` : ""}</div>`
+      : `<div class="price">${cmp && showOld ? `<s class="old">${fmt(localPrice(cmp))}</s>` : ""}${nowHTML}</div>`;
+    const ends = p.disc && p.disc.cd && p.disc.ends ? endsInText(p.disc.ends) : "";
     return `
       <div class="card">
         <div class="pimg">${img ? `<img id="c-${esc(p.pid)}" src="${esc(img)}" alt="" loading="lazy">` : ""}${badges}${catBadge}
@@ -1551,6 +1600,7 @@
         <div class="pbody">
           <div class="pname">${esc(pName(p))}</div>
           ${priceHTML}
+          ${ends ? `<div class="cdown">${esc(ends)}</div>` : ""}
           <div class="row2">
             <button data-action="quickAdd" data-pid="${esc(p.pid)}">${t("add")}</button>
             <button class="ghost" data-action="open" data-pid="${esc(p.pid)}">${t("details")}</button>
@@ -1814,7 +1864,7 @@
           cjProducts = list.map((raw) => {
             const p = { ...normalizeProduct(raw), test: true, cj: true };
             p.variants = p.variants.map(v => ({ ...v, cost: v.price, price: +(v.price * (1 + CJ_MARGIN)).toFixed(2) }));
-            return p;
+            return applyDisc(p);
           }).filter((p) => p.variants.length);
           products = cjProducts;
           cjLoading = false; cjPaint();
@@ -2083,7 +2133,8 @@
       const fresh = cartLines().map(l => ({
         vid: l.vid,
         p: { pid: l.p.pid, nameEn: l.p.nameEn, nameAr: l.p.nameAr || "", image: l.p.image, weightG: l.p.weightG, dimsCm: l.p.dimsCm, choose: !!l.p.choose },
-        v: { vid: l.vid, key: l.v.key, keyAr: l.v.keyAr || "", sku: l.v.sku, price: l.v.price, image: l.v.image, weightG: l.v.weightG, dimsCm: l.v.dimsCm, unavailable: !!l.v.unavailable }
+        v: { vid: l.vid, key: l.v.key, keyAr: l.v.keyAr || "", sku: l.v.sku, price: l.v.price, image: l.v.image, weightG: l.v.weightG, dimsCm: l.v.dimsCm, unavailable: !!l.v.unavailable,
+          dname: l.p.disc ? l.p.disc.name : "", dcmp: l.p.disc ? l.v.compareAt : 0, dold: l.p.disc ? l.p.disc.old : false }
       }));
       const have = new Set(fresh.map(x => x.vid));
       const kept = old.filter(x => !have.has(x.vid) && state.cart.some(c => c.vid === x.vid));
@@ -2587,6 +2638,7 @@
   if (themeBtn) themeBtn.addEventListener("click", () => ShowbizCore.setTheme(curTheme() === "light" ? "dark" : "light", themeBtn));
 
   loadProducts();
+  loadDiscounts();
   recheckCoupon();
 </script>
 </body>

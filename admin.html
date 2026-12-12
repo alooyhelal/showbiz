@@ -147,6 +147,13 @@
   .cp-seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
   .cp-seg button{min-height:40px;padding:0 6px;border-radius:12px;border:1px solid var(--line);background:var(--card2);cursor:pointer;font-size:13px;min-width:0}
   .cp-seg button[aria-pressed="true"]{background:var(--acc);border-color:var(--acc);color:var(--sb-on-acc);font-weight:700}
+.cp-seg.two{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .pd-prev{display:flex;gap:10px;align-items:center;border:1px dashed var(--line);border-radius:12px;padding:10px;min-width:0}
+  .pd-prev img,.pd-prev .pk-ph{width:56px;height:56px;flex:none;border-radius:10px;object-fit:cover;background:var(--card2)}
+  .pd-txt{min-width:0;font-size:13px}.pd-txt b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .pd-txt s{color:var(--mut)}.pd-now{color:var(--err);font-weight:800}
+  .pd-badge{background:#e5484d;color:#fff;border-radius:999px;padding:1px 8px;font-size:12px;font-weight:800}
+  .pd-cd{color:#f2c46d;font-size:12px;margin-top:2px}
   .cp-two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
   .cp-pick{margin-top:8px;max-height:240px;overflow:auto;border:1px solid var(--line);border-radius:12px;padding:6px 10px}
   .cp-pick .input{margin-bottom:6px}
@@ -845,7 +852,10 @@
         { id: "banners", label: "إعلانات الموقع", icon: "banners" },
         { id: "home-images", label: "الإعلانات المتحركة", icon: "homeimg" }
       ] },
-      { id: "coupons", label: "كوبونات الخصم", icon: "coupons" }
+      { id: "coupons-group", label: "الكوبونات", icon: "coupons", children: [
+        { id: "coupons", label: "أكواد الخصم", icon: "coupons" },
+        { id: "product-discounts", label: "خصم على المنتجات", icon: "coupons" }
+      ] }
     ] },
     { id: "sales", label: "المبيعات", icon: "sales", children: [
       { id: "orders", label: "الطلبات", icon: "orders" },
@@ -1295,7 +1305,7 @@
     const catById = Object.fromEntries((cache.cats || []).map((c) => [String(c.id), c]));
     const opts = [["all", "الكل"], ["on", "فعّالة"], ["exp", "منتهية"], ["off", "موقوفة"]];
     $("view").innerHTML =
-      '<div class="pk-head cp-head"><h2>كوبونات الخصم</h2><button class="btn primary" type="button" data-cpnew>' + I.plus2 + "كوبون جديد</button></div>" +
+      '<div class="pk-head cp-head"><h2>أكواد الخصم</h2><button class="btn primary" type="button" data-cpnew>' + I.plus2 + "كوبون جديد</button></div>" +
       '<div class="pk-bar pr-bar"><input class="input" id="cSearch" type="search" placeholder="ابحث بالكود" value="' + esc(cpnSearch) + '" dir="ltr">' +
       '<select class="input" id="cFlt" aria-label="تصفية">' + opts.map(([k, l]) => '<option value="' + k + '"' + (cpnFilter === k ? " selected" : "") + ">" + l + "</option>").join("") + "</select></div>" +
       '<div class="pk-list" id="cList"></div>';
@@ -1312,7 +1322,7 @@
           '<div class="cp-top"><b class="cp-code" dir="ltr">' + esc(c.code) + '</b><span class="pill ' + CPN_ST[s][1] + '">' + CPN_ST[s][0] + "</span></div>" +
           '<div class="cp-meta"><span>' + discTxt(c) + (num(c.min_order_bhd) > 0 ? ' · <span>فوق</span> <span dir="ltr">' + bhd(c.min_order_bhd) + "</span> <span>د.ب</span>" : "") + "</span>" +
           (c.ends_at ? '<span><span>لين</span> <span dir="ltr">' + esc(c.ends_at) + "</span></span>" : "") + "</div>" +
-          '<div class="cp-scope">' + scopeTxt(c) + "</div>" +
+          '<div class="cp-scope">' + scopeTxt(c) + (c.include_sale ? " · <span>يشمل المخفّضة</span>" : "") + "</div>" +
           '<div class="cp-foot"><span><span>انستخدم</span> <span dir="ltr">' + c.used_count + (c.max_uses ? " / " + c.max_uses : "") + "</span></span>" +
           '<span class="cp-acts"><button class="btn sm ic-btn" type="button" data-cpcopy aria-label="نسخ">' + I.copy2 + "</button>" +
           '<label class="cp-on"><input type="checkbox" data-cpon' + (c.active ? " checked" : "") + "><span>فعّال</span></label></span></div>" +
@@ -1350,6 +1360,7 @@
       '<label class="field"><span>مرة لكل عميل</span><select class="input" id="nOnce"><option value="1">نعم</option><option value="0">لا</option></select></label></div>' +
       '<label class="field"><span>حد أدنى للطلب (د.ب)</span><input class="input" id="nMin" type="number" inputmode="decimal" min="0" step="any" placeholder="0" dir="ltr"></label>' +
       '<div class="field"><span>يشتغل على</span>' + seg("scope", [["all", "كل المنتجات"], ["cat", "فئات"], ["prod", "منتجات"]], "all") + '<div id="nPick" class="cp-pick" hidden></div></div>' +
+      '<label class="pe-cat"><input type="checkbox" id="nSale"><span>يشمل المنتجات المخفّضة</span></label>' +
       '<p class="cp-err" id="nErr" role="alert" hidden></p>' +
       '<div class="acts"><button class="btn ghost" type="button" data-x>إلغاء</button><button class="btn primary" type="button" id="nSave">' + I.save + "حفظ</button></div>";
     modal("كوبون جديد", body, (m, close) => {
@@ -1398,13 +1409,148 @@
         if (bad) return err(bad);
         const btn = q("#nSave"); btn.disabled = true;
         const row = { code, kind: d.kind, value: d.kind === "ship" ? 0 : val, starts_at: from, ends_at: to, max_uses: max,
-          once_per_customer: q("#nOnce").value === "1", min_order_bhd: min, scope: d.scope, scope_ids: d.scope === "all" ? [] : [...d.ids], active: true };
+          once_per_customer: q("#nOnce").value === "1", min_order_bhd: min, scope: d.scope, scope_ids: d.scope === "all" ? [] : [...d.ids], active: true, include_sale: q("#nSale").checked };
         const { data, error } = await sb.from("coupons").insert(row).select().single();
         btn.disabled = false;
         if (error) return err(error.code === "23505" ? "الكود مستخدم" : "تعذر الحفظ: " + error.message);
         close(); toast("تم الحفظ"); onSaved(data);
       };
       q("#nCode").focus();
+    });
+  }
+
+  // ===== خصم على المنتجات: السعر ينزل على المنتج مباشرة في المتجر =====
+  let pdSearch = "", pdFilter = "all";
+  const pdState = (d) => !d.active ? "off" : (d.ends_at && d.ends_at < bhToday()) ? "ex" : (d.starts_at && d.starts_at > bhToday()) ? "sc" : "on";
+  const PD_ST = { on: ["شغّال", "ok"], sc: ["مجدول", "teal"], ex: ["منتهي", ""], off: ["موقوف", "bad"] };
+  async function viewProductDiscounts() {
+    $("view").innerHTML = '<div class="loading">جاري التحميل...</div>';
+    let rows = [];
+    try {
+      const r = await withTimeout(sb.from("product_discounts").select("*").order("created_at", { ascending: false }), 15000);
+      if (r.error) throw new Error(r.error.message);
+      rows = r.data || [];
+    } catch (e) {
+      $("view").innerHTML = '<div class="panel-card pill bad">' + esc("تعذر تحميل الخصومات: " + e.message) + "</div>";
+      return;
+    }
+    await loadDb();
+    const catById = Object.fromEntries((cache.cats || []).map((c) => [String(c.id), c]));
+    const opts = [["all", "الكل"], ["on", "شغّال"], ["sc", "مجدول"], ["ex", "منتهي"], ["off", "موقوف"]];
+    $("view").innerHTML =
+      '<div class="pk-head cp-head"><h2>خصم على المنتجات</h2><button class="btn primary" type="button" data-pdnew>' + I.plus2 + "خصم جديد</button></div>" +
+      '<div class="pk-bar pr-bar"><input class="input" id="dSearch" type="search" placeholder="ابحث باسم الخصم" value="' + esc(pdSearch) + '">' +
+      '<select class="input" id="dFlt" aria-label="تصفية">' + opts.map(([k, l]) => '<option value="' + k + '"' + (pdFilter === k ? " selected" : "") + ">" + l + "</option>").join("") + "</select></div>" +
+      '<div class="pk-list" id="dList"></div>';
+    const valTxt = (d) => d.kind === "pct" ? '<span dir="ltr">' + num(d.value) + "%</span>" : '<span dir="ltr">' + bhd(d.value) + "</span> <span>د.ب</span>";
+    const scopeTxt = (d) => d.scope === "cat" ? (d.scope_ids || []).map((id) => catById[id]).filter(Boolean).map((x) => "<em>" + esc(catLabel(x)) + "</em>").join(" · ")
+      : d.scope === "prod" ? '<span dir="ltr">' + (d.scope_ids || []).length + "</span> <span>منتجات</span>" : "<span>كل المنتجات</span>";
+    const shows = (d) => [d.show_badge ? "شارة" : "", d.show_old ? "سعر مشطوب" : "", d.show_countdown ? "عد تنازلي" : ""].filter(Boolean).map((x) => "<span>" + x + "</span>").join(" · ");
+    const draw = () => {
+      const q = pdSearch.trim().toLowerCase();
+      const list = rows.filter((d) => (!q || String(d.name).toLowerCase().includes(q)) && (pdFilter === "all" || pdState(d) === pdFilter));
+      if (!list.length) { $("dList").innerHTML = '<div class="empty">ما فيه خصومات</div>'; return; }
+      $("dList").innerHTML = list.map((d) => {
+        const s = pdState(d);
+        return '<div class="cp-row' + (s === "off" ? " off" : "") + '" data-did="' + esc(d.id) + '">' +
+          '<div class="cp-top"><b>' + esc(d.name) + '</b><span class="pill ' + PD_ST[s][1] + '">' + PD_ST[s][0] + "</span></div>" +
+          '<div class="cp-meta"><span>' + valTxt(d) + "</span>" + (d.ends_at ? '<span><span>لين</span> <span dir="ltr">' + esc(d.ends_at) + "</span></span>" : "") + "</div>" +
+          '<div class="cp-scope">' + scopeTxt(d) + "</div>" +
+          '<div class="cp-foot"><span class="cp-scope" style="margin:0">' + shows(d) + "</span>" +
+          '<label class="cp-on"><input type="checkbox" data-pdon' + (d.active ? " checked" : "") + "><span>فعّال</span></label></div></div>";
+      }).join("");
+    };
+    draw();
+    $("dSearch").oninput = (e) => { pdSearch = e.target.value; draw(); };
+    $("dFlt").onchange = (e) => { pdFilter = e.target.value; draw(); };
+    $("dList").onchange = async (e) => {
+      const box = e.target.closest("[data-pdon]"); if (!box) return;
+      const d = rows.find((x) => x.id === box.closest("[data-did]").dataset.did);
+      if (!box.checked && !(await ask("متأكد من إيقاف هذا الخصم؟", "إيقاف"))) { box.checked = true; return; }
+      box.disabled = true;
+      const { error } = await sb.from("product_discounts").update({ active: box.checked }).eq("id", d.id);
+      if (error) { box.checked = !box.checked; box.disabled = false; return toast("تعذر الحفظ: " + error.message, "err"); }
+      d.active = box.checked; draw();
+    };
+    $("view").querySelector("[data-pdnew]").onclick = () => openDiscountNew((row) => { rows.unshift(row); pdFilter = "all"; $("dFlt").value = "all"; draw(); });
+  }
+  function openDiscountNew(onSaved) {
+    const d = { kind: "pct", scope: "prod", ids: new Set() };
+    let cj = [];
+    const seg = (name, items, cur) => '<div class="cp-seg' + (items.length === 2 ? " two" : "") + '" data-seg="' + name + '">' + items.map(([k, l]) => '<button type="button" data-v="' + k + '" aria-pressed="' + (cur === k) + '">' + l + "</button>").join("") + "</div>";
+    const body =
+      '<label class="field"><span>اسم الخصم (يطلع لك بس)</span><input class="input" id="dName" maxlength="80" placeholder="تخفيضات الشتاء"></label>' +
+      '<div class="field"><span>نوع الخصم</span>' + seg("kind", [["pct", "نسبة %"], ["fix", "مبلغ (د.ب)"]], "pct") + "</div>" +
+      '<label class="field"><span id="dValL">النسبة %</span><input class="input" id="dVal" type="number" inputmode="decimal" min="0" step="any" dir="ltr"></label>' +
+      '<div class="field"><span>يشمل</span>' + seg("scope", [["prod", "منتجات"], ["cat", "فئات"], ["all", "كل المنتجات"]], "prod") + '<div id="dPick" class="cp-pick"></div></div>' +
+      '<div class="cp-two"><label class="field"><span>يبدأ</span><input class="input" id="dFrom" type="date" value="' + bhToday() + '"></label><label class="field"><span>ينتهي</span><input class="input" id="dTo" type="date"></label></div>' +
+      '<div class="field"><span>على المنتج يطلع</span>' +
+      '<label class="pe-cat"><input type="checkbox" id="dBadge" checked><span>شارة الخصم</span></label>' +
+      '<label class="pe-cat"><input type="checkbox" id="dOld" checked><span>السعر القديم مشطوب</span></label>' +
+      '<label class="pe-cat"><input type="checkbox" id="dCd"><span>العد التنازلي لنهاية الخصم</span></label></div>' +
+      '<div class="field"><span>معاينة</span><div class="pd-prev" id="dPrev"></div></div>' +
+      '<p class="cp-err" id="dErr" role="alert" hidden></p>' +
+      '<div class="acts"><button class="btn ghost" type="button" data-x>إلغاء</button><button class="btn primary" type="button" id="dSave">' + I.save + "حفظ</button></div>";
+    modal("خصم جديد", body, (m, close) => {
+      const q = (s) => m.querySelector(s);
+      const err = (t) => { q("#dErr").textContent = t; q("#dErr").hidden = !t; };
+      const prevProduct = () => cj.find((p) => d.ids.has(String(p.pid))) || cj[0];
+      const drawPrev = () => {
+        const p = prevProduct(), v = Number(q("#dVal").value) || 0;
+        if (!p || !p.variants || !p.variants.length) { q("#dPrev").innerHTML = '<div class="empty">ما فيه منتجات</div>'; return; }
+        const base = Number(p.variants[0].price) || 0;
+        const now = Math.max(0, d.kind === "pct" ? base * (1 - Math.min(100, v) / 100) : base - v / 0.377);
+        const pct = base > 0 ? Math.round((1 - now / base) * 100) : 0;
+        const ov = cache.ov[String(p.pid)] || {};
+        const img = safeUrl(ov.media && ov.media[0] && ov.media[0].url) || safeUrl(p.image);
+        q("#dPrev").innerHTML = (img ? '<img src="' + esc(img) + '" alt="" referrerpolicy="no-referrer">' : '<span class="pk-ph"></span>') +
+          '<div class="pd-txt"><b>' + esc(prodName(p)) + "</b><div>" +
+          (v > 0 ? '<span class="pd-now" dir="ltr">$' + now.toFixed(2) + "</span>" + (q("#dOld").checked ? ' <s dir="ltr">$' + base.toFixed(2) + "</s>" : "") + (q("#dBadge").checked && pct ? ' <span class="pd-badge" dir="ltr">-' + pct + "%</span>" : "") : '<span dir="ltr">$' + base.toFixed(2) + "</span>") +
+          "</div>" + (q("#dCd").checked && q("#dTo").value ? '<div class="pd-cd"><span>لين</span> <span dir="ltr">' + esc(q("#dTo").value) + "</span></div>" : "") + "</div>";
+      };
+      const drawPick = async () => {
+        const box = q("#dPick");
+        if (d.scope === "all") { box.hidden = true; box.innerHTML = ""; return; }
+        box.hidden = false;
+        if (d.scope === "cat") {
+          box.innerHTML = catTreeFlat().map(({ c, depth }) => '<label class="pe-cat" style="padding-inline-start:' + (depth * 18) + 'px"><input type="checkbox" data-pk="' + esc(c.id) + '"' + (d.ids.has(String(c.id)) ? " checked" : "") + "><span>" + esc(catLabel(c)) + "</span>" + (c.hidden ? '<span class="pill">مخفية</span>' : "") + "</label>").join("") || '<div class="empty">ما فيه فئات</div>';
+          return;
+        }
+        box.innerHTML = '<input class="input" id="dPq" type="search" placeholder="ابحث بالاسم أو رقم المنتج"><div id="dPl"></div>';
+        const drawP = () => {
+          const s = q("#dPq").value.trim().toLowerCase();
+          q("#dPl").innerHTML = cj.filter((p) => !s || String(p.pid).toLowerCase().includes(s) || prodName(p).toLowerCase().includes(s)).map((p) =>
+            '<label class="pe-cat"><input type="checkbox" data-pk="' + esc(p.pid) + '"' + (d.ids.has(String(p.pid)) ? " checked" : "") + "><span>" + esc(prodName(p)) + "</span></label>").join("") || '<div class="empty">ما فيه منتجات</div>';
+        };
+        q("#dPq").oninput = drawP; drawP();
+      };
+      q("#dPick").addEventListener("change", (e) => { const id = e.target.dataset.pk; if (id == null) return; e.target.checked ? d.ids.add(id) : d.ids.delete(id); err(""); drawPrev(); });
+      m.querySelectorAll("[data-seg]").forEach((g) => g.addEventListener("click", (e) => {
+        const b = e.target.closest("button[data-v]"); if (!b) return;
+        g.querySelectorAll("button").forEach((x) => x.setAttribute("aria-pressed", String(x === b)));
+        err("");
+        if (g.dataset.seg === "kind") { d.kind = b.dataset.v; q("#dValL").textContent = d.kind === "pct" ? "النسبة %" : "المبلغ (د.ب)"; drawPrev(); }
+        else { d.scope = b.dataset.v; d.ids = new Set(); drawPick(); drawPrev(); }
+      }));
+      m.addEventListener("input", () => { err(""); drawPrev(); });
+      m.addEventListener("change", (e) => { if (e.target.matches("#dBadge,#dOld,#dCd,#dTo")) drawPrev(); });
+      q("#dSave").onclick = async () => {
+        const name = q("#dName").value.trim(), val = Number(q("#dVal").value);
+        const from = q("#dFrom").value || null, to = q("#dTo").value || null;
+        const bad = !name ? "اكتب اسم الخصم" : !(val > 0) ? "اكتب قيمة الخصم" : d.kind === "pct" && val > 100 ? "النسبة لازم تكون 100 أو أقل" :
+          from && to && to < from ? "تاريخ النهاية قبل البداية" : d.scope !== "all" && !d.ids.size ? (d.scope === "cat" ? "اختر فئة" : "اختر منتج") : "";
+        if (bad) return err(bad);
+        const btn = q("#dSave"); btn.disabled = true;
+        const row = { name, kind: d.kind, value: val, scope: d.scope, scope_ids: d.scope === "all" ? [] : [...d.ids], starts_at: from, ends_at: to, active: true,
+          show_badge: q("#dBadge").checked, show_old: q("#dOld").checked, show_countdown: q("#dCd").checked };
+        const { data, error } = await sb.from("product_discounts").insert(row).select().single();
+        btn.disabled = false;
+        if (error) return err("تعذر الحفظ: " + error.message);
+        close(); toast("تم الحفظ"); onSaved(data);
+      };
+      drawPick();
+      loadCJ().then((list) => { cj = list || []; if (d.scope === "prod") drawPick(); drawPrev(); });
+      q("#dName").focus();
     });
   }
 
@@ -2877,7 +3023,8 @@
     "categories": { label: "الفئات", view: viewCategories },
     "banners": { label: "إعلانات الموقع", view: viewBanners },
     "home-images": { label: "الإعلانات المتحركة", view: viewStrips },
-    "coupons": { label: "كوبونات الخصم", view: viewCoupons },
+    "coupons": { label: "أكواد الخصم", view: viewCoupons },
+    "product-discounts": { label: "خصم على المنتجات", view: viewProductDiscounts },
     "orders": { label: "الطلبات", view: viewOrders },
     "customers": { label: "الزبائن", view: viewCustomers },
     "settings-store": { label: "اعدادات المتجر", view: viewSettings },
