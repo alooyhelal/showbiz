@@ -1,6 +1,7 @@
 /* ui.js (v41): واجهة مشتركة للصفحة الرئيسية وصفحة السلة.
    يعتمد على متغيرات الصفحة نفسها: state, save, cartLines, selLines, subtotalUSD, discountUSD,
-   shippingCalc, shipLocal, localPrice, fmt, COUNTRIES, COUPONS, selectedAddr, variantLabel. */
+   shippingCalc, shipLocal, localPrice, fmt, COUNTRIES, selectedAddr, variantLabel,
+   وللكوبون: applyCouponCode, cpnFreeShip, cpnNote (من الصفحة، والحساب في coupon.js). */
 (function () {
   "use strict";
 
@@ -19,7 +20,7 @@
       remaining: "باقي {x} للتوصيل المجاني", freeDone: "وصلت للتوصيل المجاني",
       freeMsg: "مبروك، شحنك مجاني لهذا الطلب", freeIn: "التوصيل المجاني",
       tierLeft: "باقي {x} لمستوى الخصم", tierDone: "وصلت لمستوى الخصم",
-      wish: "حفظ في المفضلة", remove: "حذف", addCart: "إضافة للسلة", details: "التفاصيل", coupon: "عندي كود خصم", apply: "تطبيق", couponBad: "الكود غير صحيح",
+      wish: "حفظ في المفضلة", remove: "حذف", addCart: "إضافة للسلة", details: "التفاصيل", coupon: "عندي كود خصم", apply: "تطبيق", couponBad: "الكود غير صحيح", couponExpired: "كود الخصم منتهي", couponUsed: "كود الخصم مستخدم", couponErr: "تعذر التحقق من الكود، جرّب مرة ثانية",
       productsVal: "قيمة المنتجات", discount: "الخصم", shipping: "الشحن",
       shipLater: "يُحسب بعد اختيار العنوان", grand: "الإجمالي",
       shipInfo: "رسوم التوصيل تُحسب حسب الوزن والدولة",
@@ -33,7 +34,7 @@
       remaining: "{x} more for free delivery", freeDone: "You reached free delivery",
       freeMsg: "Congrats, your shipping is free on this order", freeIn: "Free delivery",
       tierLeft: "{x} more to reach the next tier", tierDone: "You reached the next tier",
-      wish: "Save to wishlist", remove: "Remove", addCart: "Add to cart", details: "Details", coupon: "Have a discount code?", apply: "Apply", couponBad: "Invalid code",
+      wish: "Save to wishlist", remove: "Remove", addCart: "Add to cart", details: "Details", coupon: "Have a discount code?", apply: "Apply", couponBad: "Invalid code", couponExpired: "This discount code has expired", couponUsed: "This discount code has already been used", couponErr: "Could not check the code. Try again.",
       productsVal: "Products", discount: "Discount", shipping: "Shipping",
       shipLater: "Calculated after choosing an address", grand: "Total",
       shipInfo: "Delivery fee depends on weight and country",
@@ -58,7 +59,8 @@
   // ===== التوصيل المجاني: حد لكل دولة بالعملة المحلية =====
   function country() { return COUNTRIES[st().country] || COUNTRIES.BH; }
   function localSub() { return localPrice(subtotalUSD() - discountUSD()); }
-  function isFree() { return selLines().length > 0 && localSub() >= country().free; }
+  // التوصيل مجاني فوق حد الدولة، أو بكوبون شحن مجاني
+  function isFree() { return selLines().length > 0 && (localSub() >= country().free || (typeof cpnFreeShip === "function" && cpnFreeShip())); }
   function freeLeft() { return Math.max(0, country().free - localSub()); }
 
   // ===== لقطة السلة (نفس شكل showbiz_cart_snap) =====
@@ -208,7 +210,9 @@
   // ===== شريط التوصيل المجاني والإعلان المتحرك =====
   function progressHTML() {
     var c = country(), have = localSub(), need = c.free, left = need - have;
-    var pct = Math.min(100, Math.max(0, (have / need) * 100));
+    // كوبون الشحن المجاني: الشريط ممتلي
+    if (typeof cpnFreeShip === "function" && cpnFreeShip()) left = 0;
+    var pct = left <= 0 ? 100 : Math.min(100, Math.max(0, (have / need) * 100));
     var html = '<div class="ui-bar"><div class="ui-msg">' + (left > 0 ? fill(tr("remaining"), { x: fmt(left) }) : tr("freeMsg")) +
       '</div><div class="ui-track"><span style="width:' + pct.toFixed(1) + '%"></span></div></div>';
     if (CFG.tier) {
@@ -389,7 +393,11 @@
   // كود الخصم: صندوق مرتب قابل للطي
   function couponHTML() {
     var s = st();
-    if (s.coupon) return '<div class="sd-coupon sd-coupon-on"><span>' + esc(s.coupon) + '</span><button class="sd-ic" data-ui="removeCoupon" aria-label="' + tr("remove") + '">' + trashSVG() + '</button></div>';
+    if (s.coupon) {
+      var note = typeof cpnNote === "function" ? cpnNote() : "";
+      return '<div class="sd-coupon sd-coupon-on"><span dir="ltr">' + esc(s.coupon) + '</span><button class="sd-ic" data-ui="removeCoupon" aria-label="' + tr("remove") + '">' + trashSVG() + '</button></div>' +
+        (note ? '<p class="sd-hint">' + esc(note) + '</p>' : '');
+    }
     var isOpen = !!folded.coupon;
     return '<div class="sd-coupon">' +
       '<button class="sd-fold" data-ui="fold" data-k="coupon"><span>% ' + tr("coupon") + '</span><span>' + (isOpen ? "▴" : "▾") + '</span></button>' +
@@ -480,9 +488,12 @@
   function applyCoupon() {
     var inp = document.getElementById("sdCpn");
     var code = ((inp && inp.value) || "").trim().toUpperCase();
-    if (typeof COUPONS !== "undefined" && COUPONS[code]) { st().coupon = code; save(); emit(); return; }
-    var m = document.getElementById("sdCpnMsg");
-    if (m) m.textContent = tr("couponBad");
+    if (!code || typeof applyCouponCode !== "function") return;
+    applyCouponCode(code).then(function (k) {
+      if (!k) { emit(); return; }
+      var m = document.getElementById("sdCpnMsg");
+      if (m) m.textContent = tr(k);
+    });
   }
 
   // ===== الأحداث المشتركة =====
@@ -502,7 +513,7 @@
     }
     if (a === "fold") { folded[el.dataset.k] = !folded[el.dataset.k]; drawRender(); return; }
     if (a === "apply") { applyCoupon(); return; }
-    if (a === "removeCoupon") { st().coupon = null; save(); emit(); return; }
+    if (a === "removeCoupon") { st().coupon = null; st().cpn = null; save(); emit(); return; }
     if (a === "details") { openDetails(el.dataset.pid); return; }
     if (a === "addSug") {
       var en = findEntry(vid);

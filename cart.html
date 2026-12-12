@@ -11,6 +11,7 @@
 <script src="flags.js"></script>
 <script src="currency-logos.js"></script>
 <script src="shipping.js"></script>
+<script src="coupon.js"></script>
 <script src="ui.js"></script>
 <style>
   :root { --bg:var(--sb-bg); --fg:var(--sb-fg); --card:var(--sb-card); --card2:var(--sb-card2); --line:var(--sb-line); --muted:var(--sb-muted); --blue:var(--sb-acc); --orange:var(--sb-acc); --orange-d:var(--sb-acc-d); --dot:var(--sb-line-2); --ok:#7ee2a8; --err:#ffb4bf; color-scheme:dark; }
@@ -202,7 +203,6 @@
   setTimeout(() => { if (window.ShowbizAuth) ShowbizAuth.resume({ sb, lang: state.lang, onDone: () => { location.hash = "#address"; location.reload(); } }); }, 0);
   const WORKER_URL = "https://shrill-math-8abeshowbiz-api.alooyhelal.workers.dev/";
   const RATE_BHD = 0.377;
-  const COUPONS = { "10": 0.10 };
   const COUNTRIES = {
     BH: { iso:"BHD", flag:"🇧🇭", dial:"+973", name:{ar:"البحرين", en:"Bahrain"}, sym:{ar:"د.ب", en:"BHD"}, dec:3, rate:0.377, base:2.2, free:20 },
     SA: { iso:"SAR", flag:"🇸🇦", dial:"+966", name:{ar:"السعودية", en:"Saudi Arabia"}, sym:{ar:"ر.س", en:"SAR"}, dec:2, rate:3.75, base:3.3, free:300 },
@@ -218,7 +218,7 @@
       s1:"السلة", s2:"العنوان", s3:"الدفع والتأكيد",
       productsVal:"قيمة المنتجات", outOfStock:"غير متوفر", someOut:"بعض المنتجات في سلتك غير متوفرة، أزلها للمتابعة إلى الدفع", discount:"الخصم", shipping:"الشحن", shipLater:"يُحسب بعد اختيار العنوان",
       freeMsg:"مبروك، شحنك مجاني لهذا الطلب", needShip:"اختر طريقة الشحن أولاً", unavail:"بعض المنتجات في سلتك غير متاحة للتوصيل إلى بلدك، احذفها أو غيّر البلد", availErr:"تعذر التحقق من توفر التوصيل، حاول مرة ثانية", grand:"الإجمالي", coupon:"عندي كود خصم", apply:"تطبيق", removeCoupon:"إزالة",
-      badCoupon:"الكود غير صحيح", toAddr:"متابعة للعنوان", toPay:"متابعة للدفع", keep:"متابعة التسوق", back2:"رجوع",
+      badCoupon:"الكود غير صحيح", couponExpired:"كود الخصم منتهي", couponUsed:"كود الخصم مستخدم", couponErr:"تعذر التحقق من الكود، جرّب مرة ثانية", couponMin:"الكود يشتغل لما تكون قيمة المنتجات {x} أو أكثر", couponNoItems:"الكود ما يشمل المنتجات اللي في سلتك", toAddr:"متابعة للعنوان", toPay:"متابعة للدفع", keep:"متابعة التسوق", back2:"رجوع",
       addrTitle:"عنوان التوصيل", addrSelected:"دولة الطلب", addrOther:"عناوين دول أخرى",
       noAddr:"ما عندك عناوين محفوظة بعد", addAddr:"إضافة عنوان جديد", manageAddr:"إدارة العناوين",
       payTitle:"طريقة الدفع", pay_apple:"Apple Pay", pay_cash:"الكاش عند الاستلام", pay_benefit:"Benefit", pay_card:"بطاقة ائتمان",
@@ -240,7 +240,7 @@
       s1:"Cart", s2:"Address", s3:"Payment & confirm",
       productsVal:"Products", outOfStock:"Out of stock", someOut:"Some items in your cart are out of stock. Remove them to continue to checkout", discount:"Discount", shipping:"Shipping", shipLater:"Calculated after choosing an address",
       freeMsg:"Congrats, your shipping is free on this order", needShip:"Choose a shipping method first", unavail:"Some items in your cart do not ship to your country. Remove them or change the country", availErr:"Could not verify delivery availability, please try again", grand:"Total", coupon:"Have a discount code?", apply:"Apply", removeCoupon:"Remove",
-      badCoupon:"Invalid code", toAddr:"Continue to address", toPay:"Continue to payment", keep:"Keep shopping", back2:"Back",
+      badCoupon:"Invalid code", couponExpired:"This discount code has expired", couponUsed:"This discount code has already been used", couponErr:"Could not check the code. Try again.", couponMin:"This code works on orders of {x} or more", couponNoItems:"This code does not cover the items in your cart", toAddr:"Continue to address", toPay:"Continue to payment", keep:"Keep shopping", back2:"Back",
       addrTitle:"Delivery address", addrSelected:"Order country", addrOther:"Other countries",
       noAddr:"You have no saved addresses yet", addAddr:"Add new address", manageAddr:"Manage addresses",
       payTitle:"Payment method", pay_apple:"Apple Pay", pay_cash:"Cash on delivery", pay_benefit:"Benefit", pay_card:"Credit card",
@@ -260,11 +260,13 @@
   };
 
   // ===== الحالة =====
-  let state = { country:"BH", lang:"ar", cart:[], addrId:null, coupon:null, unsel:[], note:"" };
+  let state = { country:"BH", lang:"ar", cart:[], addrId:null, coupon:null, cpn:null, unsel:[], note:"" };
   try { Object.assign(state, JSON.parse(localStorage.getItem("showbiz_state") || "{}")); } catch (e) {}
   if (!Array.isArray(state.cart)) state.cart = [];
   if (!Array.isArray(state.unsel)) state.unsel = [];
   if (typeof state.note !== "string") state.note = "";
+  // الكود القديم المكتوب في الكود (10) أو كود بدون بياناته ينشال
+  if (!state.cpn || state.cpn.code !== state.coupon) { state.coupon = null; state.cpn = null; }
   if (!COUNTRIES[state.country]) state.country = "BH";
   function save() { try { localStorage.setItem("showbiz_state", JSON.stringify(state)); } catch (e) {} }
 
@@ -313,7 +315,15 @@
   const selLines = () => cartLines().filter(l => isSelected(l) && !l.v.unavailable);
   const hasOut = () => cartLines().some(l => l.v.unavailable);
   const subtotalUSD = () => selLines().reduce((s, l) => s + l.v.price * l.qty, 0);
-  const discountUSD = () => subtotalUSD() * (COUPONS[state.coupon] || 0);
+  // كوبون الخصم: الحساب في coupon.js (نفسه في المتجر والسلة الجانبية)
+  const discountUSD = () => ShowbizCoupon.discountUSD(state.cpn, selLines(), RATE_BHD);
+  const cpnFreeShip = () => ShowbizCoupon.freeShip(state.cpn, selLines(), RATE_BHD);
+  function cpnNote() {
+    if (!state.cpn) return "";
+    if (!ShowbizCoupon.minOk(state.cpn, selLines(), RATE_BHD)) return t("couponMin").replace("{x}", fmt(localPrice((Number(state.cpn.min_order_bhd) || 0) / RATE_BHD)));
+    if (!ShowbizCoupon.hasItems(state.cpn, selLines())) return t("couponNoItems");
+    return "";
+  }
 
   function shippingCalc() {
     let actualKg = 0, volKg = 0;
@@ -361,10 +371,27 @@
     save(); render();
   }
   function removeLine(vid) { state.cart = state.cart.filter(x => x.vid !== vid); save(); render(); }
-  function applyCoupon() {
-    const code = (($("cpn") || {}).value || "").trim().toUpperCase();
-    if (COUPONS[code]) { state.coupon = code; save(); render(); }
-    else if ($("cpnMsg")) $("cpnMsg").textContent = t("badCoupon");
+  // يفحص الكود ويحفظه، ويرجع مفتاح رسالة الخطأ إذا ما انقبل (تستخدمها السلة الجانبية بعد)
+  let cpnBusy = false;
+  async function applyCouponCode(code) {
+    if (!code || cpnBusy) return null;
+    cpnBusy = true;
+    const r = await ShowbizCoupon.check(sb, code);
+    cpnBusy = false;
+    if (r.ok) { state.coupon = r.code; state.cpn = r; save(); render(); return null; }
+    return ShowbizCoupon.msgKey(r);
+  }
+  async function applyCoupon() {
+    const k = await applyCouponCode((($("cpn") || {}).value || "").trim().toUpperCase());
+    if (k && $("cpnMsg")) $("cpnMsg").textContent = t(k === "couponBad" ? "badCoupon" : k);
+  }
+  // الكود المحفوظ ينفحص من جديد عند فتح الصفحة (يمكن انتهى أو انوقف)
+  async function recheckCoupon() {
+    if (!state.coupon) return;
+    const r = await ShowbizCoupon.check(sb, state.coupon);
+    if (r.failed) return;
+    if (r.ok) state.cpn = r; else { state.coupon = null; state.cpn = null; }
+    save(); render();
   }
 
   // الدخول مطلوب قبل خطوة العنوان. بعد الدخول يرجعنا هنا مباشرة على خطوة العنوان
@@ -598,7 +625,7 @@
         note: state.note || "",
         shipping_method: free || !shipPick ? null : { carrier: shipPick.carrier, aging: shipPick.aging, price: shipPick.price, currency: shipPick.currency }
       },
-      coupon: state.coupon, subtotal, discount, shipping: ship,
+      coupon: (discount > 0 || cpnFreeShip()) ? state.coupon : null, subtotal, discount, shipping: ship,
       total: subtotal - discount + ship
     };
     let saved = false;
@@ -613,7 +640,7 @@
     // الطلب تم بنجاح: نحذف المنتجات اللي انطلبت بس، وغير المحددة تبقى في السلة
     const doneVids = lines.map(l => l.vid);
     state.cart = state.cart.filter(i => !doneVids.includes(i.vid));
-    state.addrId = null; state.coupon = null; state.note = ""; save();
+    state.addrId = null; state.coupon = null; state.cpn = null; state.note = ""; save();
     doneLocal = false;
     busy = false; payMethod = null; termsOk = false; termsErr = false;
     setStep("done");
@@ -722,7 +749,7 @@
     const outN = lines.filter(l => l.v.unavailable).length;
     const allOn = lines.filter(l => !l.v.unavailable).every(isSelected);
     const cpnBox = state.coupon
-      ? `<div class="cbox on"><span>${esc(state.coupon)}</span><button class="linkbtn" data-a="removeCoupon">${t("removeCoupon")}</button></div>`
+      ? `<div class="cbox on"><span dir="ltr">${esc(state.coupon)}</span><button class="linkbtn" data-a="removeCoupon">${t("removeCoupon")}</button></div>${cpnNote() ? `<p class="errmsg">${esc(cpnNote())}</p>` : ""}`
       : `<div class="cbox"><button class="cfold" data-a="foldCpn"><span>% ${t("coupon")}</span><span>${folds.cpn ? "▴" : "▾"}</span></button>` +
         (folds.cpn ? `<div class="couponrow"><input id="cpn" placeholder="${esc(t("coupon"))}"><button class="ghostbtn" data-a="applyCoupon">${t("apply")}</button></div><p id="cpnMsg" class="errmsg"></p>` : "") + `</div>`;
     const noteBox = `<div class="cbox"><button class="cfold" data-a="foldNote"><span>${t("note")}</span><span>${folds.note ? "▴" : "▾"}</span></button>` +
@@ -870,7 +897,7 @@
     if (a === "dec") { changeQty(el.dataset.vid, -1); return; }
     if (a === "rm") { const vidRm = el.dataset.vid; ShowbizCore.confirmDel("product", function () { removeLine(vidRm); }); return; }
     if (a === "applyCoupon") { applyCoupon(); return; }
-    if (a === "removeCoupon") { state.coupon = null; save(); render(); return; }
+    if (a === "removeCoupon") { state.coupon = null; state.cpn = null; save(); render(); return; }
     if (a === "toAddr") { setStep("address"); return; }
     if (a === "login") { goLogin(); return; }
     if (a === "addAddr") { openAddrModal(); return; }
@@ -953,6 +980,7 @@
     if (!me && step === "address") { goLogin(); return; }
     ready = true;
     render();
+    recheckCoupon();
     // منتجات قد تعجبك من المنتجات التجريبية
     ShowbizUI.catalogDemo().then(list => { catalogList = list; render(); });
   })();

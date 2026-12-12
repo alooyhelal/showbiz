@@ -356,6 +356,7 @@
 <script src="flags.js"></script>
 <script src="currency-logos.js"></script>
 <script src="shipping.js"></script>
+<script src="coupon.js"></script>
 <script src="ui.js"></script>
 <script src="strips.js"></script>
 </head>
@@ -450,7 +451,6 @@
   const SUPABASE_URL = "https://fgfteqzwmtxiluqvtrak.supabase.co";
   const SUPABASE_KEY = "sb_publishable_yjE5H3v--wTK29FCi57xSA_TS3NOc5V";
   const RATE_BHD = 0.377;
-  const COUPONS = { "10": 0.10 };
   const SLIDE_MS = 5000;
   const TOAST_MS = 1500;
 
@@ -477,7 +477,7 @@
       qty:"الكمية", cart:"السلة", cartTitle:"سلة المشتريات", empty:"السلة فارغة", grand:"الإجمالي",
       productsVal:"قيمة المنتجات", discount:"الخصم", shipping:"رسوم التوصيل", shipLater:"تُحدد بعد اختيار العنوان",
       shippingNote:"رسوم التوصيل تُضاف عند تحديد العنوان", coupon:"هل لديك كود خصم؟", apply:"تطبيق",
-      couponBad:"كود الخصم غير صحيح", couponOk:"تم تطبيق كود الخصم", removeCoupon:"إزالة الكود",
+      couponBad:"كود الخصم غير صحيح", couponOk:"تم تطبيق كود الخصم", removeCoupon:"إزالة الكود", couponExpired:"كود الخصم منتهي", couponUsed:"كود الخصم مستخدم", couponErr:"تعذر التحقق من الكود، جرّب مرة ثانية", couponMin:"الكود يشتغل لما تكون قيمة المنتجات {x} أو أكثر", couponNoItems:"الكود ما يشمل المنتجات اللي في سلتك",
       keepShopping:"متابعة التسوق", checkout:"إتمام الطلب",
       pickAddr:"عنوان التوصيل", addAddrBtn:"إضافة عنوان جديد", noAddrCountry:"ما عندك عنوان محفوظ لهذي الدولة. أضف عنوان أولًا", noAddrAny:"ما عندك عناوين محفوظة بعد. أضف عنوان أولًا",
       pickAddrErr:"اختر عنوان التوصيل أولًا",
@@ -505,7 +505,7 @@
       qty:"Quantity", cart:"Cart", cartTitle:"Shopping cart", empty:"Your cart is empty", grand:"Total",
       productsVal:"Products", discount:"Discount", shipping:"Delivery fee", shipLater:"Set after choosing address",
       shippingNote:"Delivery fee is added once you choose an address", coupon:"Have a discount code?", apply:"Apply",
-      couponBad:"Invalid discount code", couponOk:"Discount code applied", removeCoupon:"Remove code",
+      couponBad:"Invalid discount code", couponOk:"Discount code applied", removeCoupon:"Remove code", couponExpired:"This discount code has expired", couponUsed:"This discount code has already been used", couponErr:"Couldn't check the code. Try again.", couponMin:"This code works on orders of {x} or more", couponNoItems:"This code doesn't cover the items in your cart",
       keepShopping:"Keep shopping", checkout:"Checkout",
       pickAddr:"Delivery address", addAddrBtn:"Add new address", noAddrCountry:"You have no saved address for this country. Add one first", noAddrAny:"You have no saved addresses yet. Add one first",
       pickAddrErr:"Choose a delivery address first",
@@ -530,12 +530,14 @@
   };
 
   // ===== الحالة =====
-  let state = { country:"BH", lang:"ar", cart:[], addrId:null, seen:false, coupon:null, unsel:[] };
+  let state = { country:"BH", lang:"ar", cart:[], addrId:null, seen:false, coupon:null, cpn:null, unsel:[] };
   try { Object.assign(state, JSON.parse(localStorage.getItem("showbiz_state") || "{}")); } catch (e) {}
   // بوابة اللغة والعملة تظهر كل ما يفتح الموقع من جديد (تبويب جديد). داخل نفس التبويب ما تتكرر.
   try { state.seen = sessionStorage.getItem("showbiz_gate_ok") === "1"; } catch (e) { state.seen = false; }
   if (!Array.isArray(state.cart)) state.cart = [];
   if (!Array.isArray(state.unsel)) state.unsel = [];
+  // الكود القديم المكتوب في الكود (10) أو كود بدون بياناته ينشال
+  if (!state.cpn || state.cpn.code !== state.coupon) { state.coupon = null; state.cpn = null; }
   function save() { try { localStorage.setItem("showbiz_state", JSON.stringify(state)); } catch (e) {} }
 
   let products = [], loaded = false, loadError = false, rawCount = 0, loadMsg = "";
@@ -666,7 +668,18 @@
   const selLines = () => cartLines().filter(l => isSelected(l) && !l.v.unavailable);
   const hasOutLines = () => cartLines().some(l => l.v.unavailable);
   const subtotalUSD = () => selLines().reduce((s, l) => s + l.v.price * l.qty, 0);
-  const discountUSD = () => subtotalUSD() * (COUPONS[state.coupon] || 0);
+  // كوبون الخصم: الحساب في coupon.js (نفسه في السلة الجانبية وصفحة الدفع)
+  const discountUSD = () => ShowbizCoupon.discountUSD(state.cpn, selLines(), RATE_BHD);
+  const cpnFreeShip = () => ShowbizCoupon.freeShip(state.cpn, selLines(), RATE_BHD);
+  const cpnMinOk = () => ShowbizCoupon.minOk(state.cpn, selLines(), RATE_BHD);
+  const cpnHasItems = () => ShowbizCoupon.hasItems(state.cpn, selLines());
+  // ملاحظة تحت الكود إذا ما انطبق
+  function cpnNote() {
+    if (!state.cpn) return "";
+    if (!cpnMinOk()) return t("couponMin").replace("{x}", fmt(localPrice((Number(state.cpn.min_order_bhd) || 0) / RATE_BHD)));
+    if (!cpnHasItems()) return t("couponNoItems");
+    return "";
+  }
 
   // ===== العناوين المحفوظة (من صفحة عناويني) =====
   // تقرأ نفس المفتاح اللي تكتب فيه صفحة addresses.html، وتعرض عناوين الدولة المختارة بس
@@ -708,7 +721,7 @@
     const chargeable = Math.max(actualKg, volKg);
     const orderBHD = (subtotalUSD() - discountUSD()) * RATE_BHD;
     // التوصيل مجاني فوق الحد المحدد في ui.js
-    const shipBHD = ShowbizUI.isFree() ? 0
+    const shipBHD = ShowbizUI.isFree() || cpnFreeShip() ? 0
       : COUNTRIES[state.country].base + Math.max(0, chargeable - 1) * 0.5;
     const riskBHD = Math.max(orderBHD * 0.15, 0.3);
     return { actualKg, volKg, chargeable, shipBHD, riskBHD };
@@ -932,7 +945,7 @@
         phone: addr.phone, recipient: addr.recipient || "", path: addr.path || []
       },
       contact: { name: `${profile?.first_name || ""} ${profile?.last_name || ""}`.trim(), phone: profile?.phone || null },
-      coupon: state.coupon, subtotal, discount, shipping: ship,
+      coupon: (discount > 0 || cpnFreeShip()) ? state.coupon : null, subtotal, discount, shipping: ship,
       total: subtotal - discount + ship, internal_risk_bhd: s.riskBHD
     };
 
@@ -948,7 +961,7 @@
         localStorage.setItem("showbiz_orders", JSON.stringify(arr));
       } catch (e) {}
     }
-    state.cart = []; state.addrId = null; state.coupon = null;
+    state.cart = []; state.addrId = null; state.coupon = null; state.cpn = null;
     save();
     go("done", "");
   }
@@ -1296,14 +1309,29 @@
     if (i) i.qty += qty; else state.cart.push({ vid, qty });
     save();
   }
-  function applyCoupon() {
+  // يفحص الكود ويحفظه، ويرجع مفتاح رسالة الخطأ إذا ما انقبل (تستخدمها السلة الجانبية بعد)
+  let cpnBusy = false;
+  async function applyCouponCode(code) {
+    if (!code || cpnBusy) return null;
+    cpnBusy = true;
+    const r = await ShowbizCoupon.check(sb, code);
+    cpnBusy = false;
+    if (r.ok) { state.coupon = r.code; state.cpn = r; save(); render(); return null; }
+    return ShowbizCoupon.msgKey(r);
+  }
+  async function applyCoupon() {
     const code = (document.getElementById("cpn")?.value || "").trim().toUpperCase();
-    if (COUPONS[code]) {
-      state.coupon = code; save(); render();
-      document.getElementById("cpnMsg").textContent = t("couponOk");
-    } else {
-      document.getElementById("cpnMsg").textContent = t("couponBad");
-    }
+    const k = await applyCouponCode(code);
+    const m = document.getElementById("cpnMsg");
+    if (k && m) m.textContent = t(k);
+  }
+  // الكود المحفوظ في الجهاز ينفحص من جديد عند فتح المتجر (يمكن انتهى أو انوقف)
+  async function recheckCoupon() {
+    if (!state.coupon) return;
+    const r = await ShowbizCoupon.check(sb, state.coupon);
+    if (r.failed) return;
+    if (r.ok) state.cpn = r; else { state.coupon = null; state.cpn = null; }
+    save(); render();
   }
 
   // ===== العرض =====
@@ -1964,7 +1992,7 @@
     const disc = discountUSD();
     const outN = lines.filter(l => l.v.unavailable).length;
     const couponLine = state.coupon
-      ? `<div class="row"><span class="muted">${esc(state.coupon)}</span><button class="linkbtn" data-action="removeCoupon">${t("removeCoupon")}</button></div>`
+      ? `<div class="row"><span class="muted" dir="ltr">${esc(state.coupon)}</span><button class="linkbtn" data-action="removeCoupon">${t("removeCoupon")}</button></div>${cpnNote() ? `<p class="muted">${esc(cpnNote())}</p>` : ""}`
       : `<div class="couponrow"><input id="cpn" placeholder="${t("coupon")}"><button class="ghost" data-action="applyCoupon">${t("apply")}</button></div>
          <p id="cpnMsg" class="muted"></p>`;
     return `
@@ -2255,7 +2283,7 @@
       save(); render(); return;
     }
     if (a === "applyCoupon") { applyCoupon(); return; }
-    if (a === "removeCoupon") { state.coupon = null; save(); render(); return; }
+    if (a === "removeCoupon") { state.coupon = null; state.cpn = null; save(); render(); return; }
     if (a === "cart") { location.href = "cart.html"; return; }
     if (a === "shop") { go("shop", ""); return; }
     if (a === "login") { goLogin(); return; }
@@ -2565,6 +2593,7 @@
   if (themeBtn) themeBtn.addEventListener("click", () => ShowbizCore.setTheme(curTheme() === "light" ? "dark" : "light", themeBtn));
 
   loadProducts();
+  recheckCoupon();
 </script>
 </body>
 </html>
