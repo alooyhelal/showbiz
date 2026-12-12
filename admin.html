@@ -5,9 +5,9 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
 <meta charset="utf-8">
-<!--sb-build--><script>window.SB_BUILD="v191";(function(){try{var u=new URL(location.href);if(u.searchParams.has("_v")){u.searchParams.delete("_v");history.replaceState(null,"",u.pathname+u.search+u.hash);}fetch("build.json?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.json():null}).then(function(j){var k="sb_build_reload";if(!j||!j.v||j.v===window.SB_BUILD||sessionStorage.getItem(k)===j.v)return;sessionStorage.setItem(k,j.v);var n=new URL(location.href);n.searchParams.set("_v",j.v);location.replace(n.href);}).catch(function(){});}catch(e){}})();</script><!--/sb-build-->
+<!--sb-build--><script>window.SB_BUILD="v192";(function(){try{var u=new URL(location.href);if(u.searchParams.has("_v")){u.searchParams.delete("_v");history.replaceState(null,"",u.pathname+u.search+u.hash);}fetch("build.json?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.json():null}).then(function(j){var k="sb_build_reload";if(!j||!j.v||j.v===window.SB_BUILD||sessionStorage.getItem(k)===j.v)return;sessionStorage.setItem(k,j.v);var n=new URL(location.href);n.searchParams.set("_v",j.v);location.replace(n.href);}).catch(function(){});}catch(e){}})();</script><!--/sb-build-->
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://unpkg.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; media-src 'self' blob: https:; connect-src 'self' https://fgfteqzwmtxiluqvtrak.supabase.co wss://fgfteqzwmtxiluqvtrak.supabase.co https://shrill-math-8abeshowbiz-api.alooyhelal.workers.dev; object-src 'none'; base-uri 'self'; form-action 'self'">
-<link rel="stylesheet" href="theme.css?v=v191">
+<link rel="stylesheet" href="theme.css?v=v192">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
 <title>لوحة التحكم | Showbiz</title>
@@ -488,6 +488,9 @@
   .adg-swap{width:100%}
   .save-bar{position:sticky;bottom:0;z-index:5;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 0;margin-top:8px;background:var(--bg);border-top:1px solid var(--line)}
   .save-bar .muted{font-size:13px}
+  /* الصفحة الرئيسية: المتجر داخل إطار بحجم تلفون */
+  .hl-phone{width:min(375px,100%);margin:0 auto;border:8px solid var(--card2);border-radius:30px;overflow:hidden;background:var(--bg)}
+  .hl-phone iframe{display:block;width:100%;height:min(720px,72vh);border:0;background:var(--bg)}
   .s-layout{display:grid;gap:8px;margin-bottom:8px}
   .s-blk{display:grid;gap:8px;padding:12px;border:1px dashed var(--line);border-radius:12px;color:var(--mut);font-size:13px;text-align:center}
   .s-hero{position:relative;padding:0;overflow:hidden}
@@ -610,10 +613,10 @@
 <div class="toasts" id="toasts" aria-live="polite"></div>
 
 <!-- السكربتات بعد محتوى الصفحة: الصفحة تطلع قبل ما تخلص تنزل -->
-<script src="admin-i18n.js?v=v191"></script>
+<script src="admin-i18n.js?v=v192"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.50.0/dist/umd/supabase.js" integrity="sha384-K0oxqktRvaThvYgGL4G+OK2Ih6VS6Uyu7j3+7WJgp/uWM0Yv6Xi4YEiw0BB+mPfi" crossorigin="anonymous"></script>
-<script src="strips.js?v=v191"></script>
-<script src="cj-fetch.js?v=v191"></script>
+<script src="strips.js?v=v192"></script>
+<script src="cj-fetch.js?v=v192"></script>
 <script>
 (function () {
   "use strict";
@@ -868,6 +871,7 @@
   I.copy2 = svgIc('<rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h8"/>');
   I.chev = svgIc('<path d="M6 9l6 6 6-6"/>');
   I.megaphone = svgIc('<path d="M3 11v2a1 1 0 0 0 1 1h2l5 4V6L6 10H4a1 1 0 0 0-1 1z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/>');
+  I.phone = svgIc('<rect x="6" y="2" width="12" height="20" rx="2.5"/><path d="M11 18h2"/>');
   I.grid = svgIc('<rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/>');
   I.sliders = svgIc('<path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6"/>');
   I.wrench = svgIc('<path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.8-3.8a6 6 0 0 1-7.9 7.9l-6.6 6.6a2.1 2.1 0 0 1-3-3l6.6-6.6a6 6 0 0 1 7.9-7.9z"/>');
@@ -875,12 +879,13 @@
   I.message = svgIc('<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>');
   I.tag = svgIc('<path d="M20.6 13.4l-7.2 7.2a2 2 0 0 1-2.8 0L3 12V3h9l8.6 8.6a2 2 0 0 1 0 2.8z"/><circle cx="7.5" cy="7.5" r="1.5"/>');
   const ICONS = { home: I.home, store: I.products, ads: I.megaphone, sales: I.orders, system: I.settings,
-    products: I.products, categories: I.categories, banners: I.banners, homeimg: I.grid, coupons: I.ticket, orders: I.orders, customers: I.customers,
+    products: I.products, homepage: I.phone, categories: I.categories, banners: I.banners, homeimg: I.grid, coupons: I.ticket, orders: I.orders, customers: I.customers,
     "settings-store": I.sliders, maintenance: I.wrench, footer: I.footer, contact: I.message, account: I.shield };
   // شجرة القائمة: الأيقونة للعناصر الرئيسية فقط، والباقي بخط متقطع مثل القائمة المرجعية
   const NAV = [
     { id: "home", label: "الرئيسية", icon: "home" },
     { id: "store", label: "المتجر", icon: "store", children: [
+      { id: "home-layout", label: "الصفحة الرئيسية", icon: "homepage" },
       { id: "products", label: "المنتجات", icon: "products" },
       { id: "categories", label: "الفئات", icon: "categories" },
       { id: "ads", label: "الإعلانات", icon: "ads", children: [
@@ -2226,10 +2231,13 @@
   const AD_GRIP = '<svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><circle cx="9" cy="6" r="1.6"/><circle cx="15" cy="6" r="1.6"/><circle cx="9" cy="12" r="1.6"/><circle cx="15" cy="12" r="1.6"/><circle cx="9" cy="18" r="1.6"/><circle cx="15" cy="18" r="1.6"/></svg>';
   function normalizeGroups(list) {
     return list.map((g, gi) => ({
+      id: String(g.id || "") || newGid(),
       title: String(g.title || "تصنيف رقم " + (gi + 1)),
       images: (g.images || []).slice(0, AD_MAX).map(normalizeImg)
     }));
   }
+  // رقم ثابت لكل تصنيف صور، عشان ترتيب «الصفحة الرئيسية» يبقى مربوط بنفس التصنيف لو تغيّر ترتيبه
+  function newGid() { return "g" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6); }
   async function loadAdDraft() {
     const { data, error } = await sb.from("settings").select("key,value").in("key", ["home_ad_groups", "home_hero_ads"]);
     if (error) throw new Error(error.message);
@@ -2256,6 +2264,7 @@
     const val = (sel, fallback) => { const el = v.querySelector(sel); return el ? el.value.trim() : fallback; };
     heroDraft = heroDraft.map((im, i) => ({ ...im, link: val('[data-glink="h-' + i + '"]', im.link) }));
     adDraft = adDraft.map((g, gi) => ({
+      id: g.id,
       title: val('[data-gtitle="' + gi + '"]', g.title),
       images: g.images.map((im, ii) => ({ ...im, link: val('[data-glink="' + gi + "-" + ii + '"]', im.link) }))
     }));
@@ -2343,10 +2352,10 @@
       if (heroDraft.length === 1) return toast("لازم تبقى شريحة وحدة على الأقل", "err");
       return askConfirm("متأكد إنك تبي تحذف الشريحة رقم " + (gi + 1) + "؟", () => { heroDraft.splice(gi, 1); adOpen.clear(); adDirty = true; drawAdGroups(); });
     }
-    if (act === "add") G.push({ title: "تصنيف رقم " + (G.length + 1), images: Array.from({ length: 4 }, () => normalizeImg(null)) });
+    if (act === "add") G.push({ id: newGid(), title: "تصنيف رقم " + (G.length + 1), images: Array.from({ length: 4 }, () => normalizeImg(null)) });
     if (act === "up" && gi > 0) [G[gi - 1], G[gi]] = [G[gi], G[gi - 1]];
     if (act === "down" && gi < G.length - 1) [G[gi + 1], G[gi]] = [G[gi], G[gi + 1]];
-    if (act === "copy") G.splice(gi + 1, 0, JSON.parse(JSON.stringify(G[gi])));
+    if (act === "copy") G.splice(gi + 1, 0, { ...JSON.parse(JSON.stringify(G[gi])), id: newGid() });
     if (act === "del") {
       if (G.length === 1) return toast("لازم يبقى تصنيف واحد على الأقل", "err");
       return askConfirm("متأكد إنك تبي تحذف «" + G[gi].title + "»؟", () => { G.splice(gi, 1); adOpen.clear(); adDirty = true; drawAdGroups(); });
@@ -2362,7 +2371,7 @@
     for (const im of heroDraft.concat(...adDraft.map((g) => g.images))) {
       if (im.link && !safeUrl(im.link)) return toast("رابط الضغط لازم يبدأ بـ https://", "err");
     }
-    const value = adDraft.map((g, gi) => ({ title: g.title || "تصنيف رقم " + (gi + 1), images: g.images.map(normalizeImg) }));
+    const value = adDraft.map((g, gi) => ({ id: g.id || newGid(), title: g.title || "تصنيف رقم " + (gi + 1), images: g.images.map(normalizeImg) }));
     const hero = heroDraft.map(normalizeImg);
     const now = new Date().toISOString();
     const { error } = await sb.from("settings").upsert([
@@ -2372,6 +2381,193 @@
     if (error) return toast("تعذر الحفظ: " + error.message, "err");
     toast("تم حفظ التعديلات");
     adDraft = value; heroDraft = hero; adDirty = false; drawAdGroups();
+  }
+
+  // ===== الصفحة الرئيسية: ترتيب الأقسام والصور تحت الفئات وعروض اليوم =====
+  // المعاينة هي المتجر نفسه داخل إطار تلفون (index.html?preview=1)، والضغط على قسم فيها يفتح خياراته.
+  // كل تعديل يطلع في المعاينة فوراً، وما ينحفظ شي إلا بزر «حفظ التعديلات» (settings: home_layout و home_ad_groups)
+  const HL_SALE = "__sale__", HL_ALL = "__all__";
+  let hlDraft = null, hlDirty = false, hlSel = "";
+  const newBid = () => "b" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+  function cleanHL(v) {
+    const bl = v && Array.isArray(v.blocks) ? v.blocks : null;
+    if (!bl) return null;
+    return bl.slice(0, 60).map((b) => ({
+      id: String((b && b.id) || "").slice(0, 30), t: b && b.t === "a" ? "a" : "p",
+      cat: String((b && b.cat) || ""), g: String((b && b.g) || ""), rows: b && Number(b.rows) === 2 ? 2 : 1, hidden: !!(b && b.hidden)
+    })).filter((b) => b.id && (b.t === "a" ? b.g : b.cat));
+  }
+  // الفئات اللي يشوفها المتجر (النسخة المنشورة)، بترتيب الشجرة: المفتاح مسار الأرقام والاسم مسار الأسماء
+  function hlCats() {
+    const rows = ((cache.published && Array.isArray(cache.published.categories)) ? cache.published.categories : cache.cats || []).filter((r) => !r.hidden);
+    const kids = (pid) => rows.filter((r) => String(r.parent_id || "") === pid).sort((a, b) => (a.position || 0) - (b.position || 0));
+    const out = [];
+    (function walk(pid, ids, names, depth) {
+      if (depth > 10) return;
+      kids(pid).forEach((r) => {
+        const i2 = ids.concat(String(r.id)), n2 = names.concat(r.name_ar || r.name_en || "");
+        const inCat = r.in_categories === undefined || r.in_categories === null ? r.kind !== "section" : r.in_categories === true;
+        out.push({ key: i2.join("/"), label: n2.join(" › "), top: !pid, inCat });
+        walk(String(r.id), i2, n2, depth + 1);
+      });
+    })("", [], [], 0);
+    return out;
+  }
+  // بدون ترتيب محفوظ: نفس المتجر (الخصومات، ثم الفئات بالترتيب، وتحت كل قسم تصنيف صوره)
+  function defaultHL() {
+    const tops = hlCats().filter((c) => c.top && c.inCat);
+    const out = [];
+    adDraft.forEach((g, i) => {
+      out.push({ id: "p" + i, t: "p", cat: i === 0 ? HL_SALE : (tops[i - 1] ? tops[i - 1].key : HL_ALL), g: "", rows: 1, hidden: false });
+      out.push({ id: "a" + i, t: "a", cat: "", g: g.id, rows: 1, hidden: false });
+    });
+    return out;
+  }
+  function hlCatLabel(key) {
+    if (key === HL_SALE) return "الخصومات";
+    if (key === HL_ALL) return "كل المنتجات";
+    const c = hlCats().find((x) => x.key === key);
+    return c ? c.label : "—";
+  }
+  const hlGroup = (ref) => adDraft.find((g) => g.id === ref) || (/^#\d+$/.test(ref) ? adDraft[Number(ref.slice(1))] : null);
+  function hlLabel(b) {
+    if (b.t === "p") return hlCatLabel(b.cat);
+    const g = hlGroup(b.g);
+    return "صور: " + (g ? g.title : "—");
+  }
+  async function viewHomeLayout() {
+    const [r] = await Promise.all([sb.from("settings").select("value").eq("key", "home_layout").maybeSingle(), loadAdDraft(), loadDb()]);
+    if (r.error) throw new Error(r.error.message);
+    hlDraft = cleanHL(r.data && r.data.value) || defaultHL();
+    hlDirty = false;
+    hlSel = "";
+    $("view").innerHTML =
+      '<div class="head"><div class="grow"><h2>الصفحة الرئيسية</h2></div></div>' +
+      '<div class="hl-phone"><iframe id="hlFrame" src="index.html?preview=1" title="معاينة الصفحة الرئيسية"></iframe></div>' +
+      '<button class="btn full" type="button" data-hact="add" style="margin:14px 0 4px">+ إضافة</button>' +
+      '<div class="save-bar"><span class="muted" id="hlState"></span><button class="btn primary" type="button" data-hact="save">' + I.save + "حفظ التعديلات</button></div>";
+    $("hlFrame").addEventListener("load", () => hlSend(false));
+    $("view").onclick = (e) => {
+      const b = e.target.closest("[data-hact]");
+      if (!b) return;
+      if (b.dataset.hact === "add") hlAddModal();
+      if (b.dataset.hact === "save") saveHomeLayout();
+    };
+    $("view").oninput = null; $("view").onchange = null; $("view").onpointerdown = null;
+  }
+  function hlSend(scroll) {
+    const f = document.getElementById("hlFrame");
+    if (!f || !f.contentWindow) return;
+    f.contentWindow.postMessage({ type: "sb-home", layout: { blocks: hlDraft }, groups: adDraft, sel: hlSel, scroll: !!scroll }, location.origin);
+  }
+  function hlChanged(scroll) {
+    hlDirty = true;
+    const s = document.getElementById("hlState");
+    if (s) s.textContent = "فيه تعديلات ما انحفظت";
+    hlSend(scroll);
+  }
+  window.addEventListener("message", (e) => {
+    const f = document.getElementById("hlFrame");
+    if (e.origin !== location.origin || !f || e.source !== f.contentWindow) return;
+    const d = e.data || {};
+    if (d.type === "sb-ready") hlSend(false);
+    if (d.type === "sb-pick") hlPick(String(d.id || ""));
+  });
+  // خيارات القسم: طريقة العرض والاستبدال والتحريك والإخفاء والحذف
+  function hlPick(id) {
+    const i = hlDraft.findIndex((b) => b.id === id);
+    if (i < 0) return;
+    hlSel = id;
+    hlSend(false);
+    const b = hlDraft[i];
+    const opt = (v, l, cur) => '<option value="' + esc(v) + '"' + (v === cur ? " selected" : "") + ">" + esc(l) + "</option>";
+    const body = (b.t === "p"
+      ? '<label class="field"><span>طريقة العرض</span></label><div class="cp-seg two" data-hseg="rows" style="margin:-6px 0 14px">' +
+          [[1, "سطر واحد"], [2, "سطرين"]].map(([v, l]) => '<button type="button" data-v="' + v + '" aria-pressed="' + (b.rows === v) + '">' + l + "</button>").join("") + "</div>" +
+        '<label class="field"><span>استبدال</span><select class="input" id="hlCat">' +
+          opt(HL_SALE, "الخصومات", b.cat) + opt(HL_ALL, "كل المنتجات", b.cat) + hlCats().map((c) => opt(c.key, c.label, b.cat)).join("") + "</select></label>"
+      : '<label class="field"><span>استبدال</span><select class="input" id="hlGrp">' + adDraft.map((g) => opt(g.id, g.title + " (" + g.images.length + ")", (hlGroup(b.g) || {}).id)).join("") + "</select></label>" +
+        '<a class="btn full" href="#banners" style="margin-bottom:12px">تعديل الصور</a>') +
+      '<div class="acts" style="justify-content:stretch">' +
+        '<button class="btn" type="button" data-h="up"' + (i === 0 ? " disabled" : "") + ">تحريك للأعلى</button>" +
+        '<button class="btn" type="button" data-h="down"' + (i === hlDraft.length - 1 ? " disabled" : "") + ">تحريك للأسفل</button>" +
+        '<button class="btn" type="button" data-h="hide">' + (b.hidden ? "إظهار" : "إخفاء") + "</button>" +
+        '<button class="btn danger" type="button" data-h="del">حذف</button></div>';
+    modal(hlLabel(b), body, (m, close) => {
+      m.addEventListener("click", (e) => {
+        const sg = e.target.closest('[data-hseg="rows"] button[data-v]');
+        if (sg) { b.rows = Number(sg.dataset.v) === 2 ? 2 : 1; m.querySelectorAll('[data-hseg="rows"] button').forEach((x) => x.setAttribute("aria-pressed", String(x === sg))); hlChanged(false); return; }
+        const a = e.target.closest("[data-h]");
+        if (!a || a.disabled) return;
+        const act = a.dataset.h;
+        if (act === "del") { close(); return askConfirm("متأكد إنك تبي تحذف «" + hlLabel(b) + "»؟", () => { hlDraft.splice(hlDraft.indexOf(b), 1); hlSel = ""; hlChanged(false); }); }
+        const j = hlDraft.indexOf(b);
+        if (act === "up" && j > 0) [hlDraft[j - 1], hlDraft[j]] = [hlDraft[j], hlDraft[j - 1]];
+        if (act === "down" && j < hlDraft.length - 1) [hlDraft[j + 1], hlDraft[j]] = [hlDraft[j], hlDraft[j + 1]];
+        if (act === "hide") b.hidden = !b.hidden;
+        close();
+        hlChanged(true);
+      });
+      const cs = m.querySelector("#hlCat"), gs = m.querySelector("#hlGrp");
+      if (cs) cs.onchange = () => { b.cat = cs.value; m.querySelector("h3").textContent = hlLabel(b); hlChanged(false); };
+      if (gs) gs.onchange = () => { b.g = gs.value; m.querySelector("h3").textContent = hlLabel(b); hlChanged(false); };
+    });
+  }
+  // إضافة تحت آخر عنصر: صور (تصنيف صور جديد ينضاف في «إعلانات الموقع») أو فئة
+  function hlAddModal() {
+    let kind = "a", n = 2;
+    const body = '<div class="cp-seg two" data-hseg="kind" style="margin-bottom:14px"><button type="button" data-v="a" aria-pressed="true">صور</button><button type="button" data-v="p" aria-pressed="false">فئة</button></div>' +
+      '<div id="hlAddA"><div class="adg-count"><span class="muted">عدد الصور</span><div class="adg-step">' +
+        '<button class="btn sm" type="button" data-n="-1" aria-label="صورة أقل">−</button><b id="hlN">' + n + "</b>" +
+        '<button class="btn sm" type="button" data-n="1" aria-label="صورة أكثر">+</button></div></div></div>' +
+      '<div id="hlAddP" hidden><label class="field"><span>الفئة</span><select class="input" id="hlNewCat"><option value="">اختر الفئة</option>' +
+        '<option value="' + HL_SALE + '">الخصومات</option><option value="' + HL_ALL + '">كل المنتجات</option>' +
+        hlCats().map((c) => '<option value="' + esc(c.key) + '">' + esc(c.label) + "</option>").join("") + "</select></label></div>" +
+      '<div class="acts"><button class="btn" type="button" data-x>إلغاء</button><button class="btn primary" type="button" data-hadd>إضافة</button></div>';
+    modal("إضافة", body, (m, close) => {
+      m.addEventListener("click", (e) => {
+        const sg = e.target.closest('[data-hseg="kind"] button[data-v]');
+        if (sg) {
+          kind = sg.dataset.v;
+          m.querySelectorAll('[data-hseg="kind"] button').forEach((x) => x.setAttribute("aria-pressed", String(x === sg)));
+          m.querySelector("#hlAddA").hidden = kind !== "a";
+          m.querySelector("#hlAddP").hidden = kind !== "p";
+          return;
+        }
+        const st = e.target.closest("[data-n]");
+        if (st) { n = Math.max(1, Math.min(AD_MAX, n + Number(st.dataset.n))); m.querySelector("#hlN").textContent = n; return; }
+        if (!e.target.closest("[data-hadd]")) return;
+        let blk;
+        if (kind === "a") {
+          const g = { id: newGid(), title: "صور الصفحة الرئيسية " + (adDraft.length + 1), images: Array.from({ length: n }, () => normalizeImg(null)) };
+          adDraft.push(g);
+          blk = { id: newBid(), t: "a", cat: "", g: g.id, rows: 1, hidden: false };
+        } else {
+          const cat = m.querySelector("#hlNewCat").value;
+          if (!cat) return toast("اختر الفئة", "err");
+          blk = { id: newBid(), t: "p", cat, g: "", rows: 1, hidden: false };
+        }
+        hlDraft.push(blk);
+        hlSel = blk.id;
+        close();
+        hlChanged(true);
+      });
+    });
+  }
+  async function saveHomeLayout() {
+    const now = new Date().toISOString();
+    const groups = adDraft.map((g, gi) => ({ id: g.id || newGid(), title: g.title || "تصنيف رقم " + (gi + 1), images: g.images.map(normalizeImg) }));
+    const blocks = hlDraft.map((b) => (b.t === "a" ? { id: b.id, t: "a", g: b.g, hidden: b.hidden } : { id: b.id, t: "p", cat: b.cat, rows: b.rows, hidden: b.hidden }));
+    const { error } = await sb.from("settings").upsert([
+      { key: "home_layout", value: { blocks }, updated_at: now },
+      { key: "home_ad_groups", value: groups, updated_at: now }
+    ], { onConflict: "key" });
+    if (error) return toast("تعذر الحفظ: " + error.message, "err");
+    adDraft = groups;
+    hlDirty = false;
+    const s = document.getElementById("hlState");
+    if (s) s.textContent = "";
+    toast("تم حفظ التعديلات");
   }
 
   // ===== الإعلانات المتحركة: شرائط نصية تنحط بين أقسام الرئيسية =====
@@ -3349,6 +3545,7 @@
   }
   const ROUTES = {
     "home": { label: "الرئيسية", view: viewHome },
+    "home-layout": { label: "الصفحة الرئيسية", view: viewHomeLayout },
     "products": { label: "المنتجات", view: viewProducts },
     "categories": { label: "الفئات", view: viewCategories },
     "banners": { label: "إعلانات الموقع", view: viewBanners },

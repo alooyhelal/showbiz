@@ -593,7 +593,19 @@
     "تفتح لوحة هذا الحساب كما يراها، بدون كلمة مروره. ترجع للحساب الأساسي بزر واحد.": "Opens this account's dashboard as they see it, without their password. One tap takes you back.",
     "فتح المعاينة": "Open preview",
     "حفظ التغييرات": "Save changes",
-    "حذف الحساب": "Delete account"
+    "حذف الحساب": "Delete account",
+    // الصفحة الرئيسية
+    "الصفحة الرئيسية": "Home page",
+    "معاينة الصفحة الرئيسية": "Home page preview",
+    "سطر واحد": "One row",
+    "سطرين": "Two rows",
+    "استبدال": "Replace with",
+    "تعديل الصور": "Edit images",
+    "صور": "Images",
+    "فئة": "Category",
+    "الفئة": "Category",
+    "اختر الفئة": "Choose category",
+    "صور الصفحة الرئيسية 1": "Home page images 1"
   };
 
   // نطابق النص بعد ما نحط مكان كل رقم علامة، فيصير «الشريحة رقم 3» مثل «الشريحة رقم 1»
@@ -615,6 +627,8 @@
   // نصوص فيها اسم (فئة أو دولة أو حساب) داخل جملة ثابتة
   var PATTERNS = [
     [/^فقط (.+)$/, function (m) { return "Only " + tr(m[1]); }],
+    [/^صور: (.+)$/, function (m) { return "Images: " + tr(m[1]); }],
+    [/^(.+) \((\d+)\)$/, function (m) { var x = tr(m[1]); return x !== m[1] ? x + " (" + m[2] + ")" : null; }],
     [/^حسب الدولة: (.+)$/, function (m) { return "By country: " + m[1].split("، ").map(tr).join(", "); }],
     [/^تعديل نسخة (.+)$/, function (m) { return "Edit " + tr(m[1]) + " version"; }],
     [/^متأكد إنك تبي تحذف نسخة (.+)؟$/, function (m) { return "Delete the " + tr(m[1]) + " version?"; }],
