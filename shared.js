@@ -364,6 +364,13 @@ window.ShowbizSbLock = (function () {
   };
   // الصفحة الرئيسية (index.html) تحدد التبويب الفعّال حسب الشي المفتوح فيها: الرئيسية أو العروض أو السلة أو حسابي
   var dockOn = null;
+  // زر «العروض» يختفي إذا ما فيه ولا منتج عليه خصم (المتجر يحفظ آخر حالة عشان باقي الصفحات)
+  var SALE_KEY = "showbiz_has_sale";
+  function setDockOffers(has) {
+    try { localStorage.setItem(SALE_KEY, has ? "1" : "0"); } catch (e) {}
+    var a = document.querySelector('#sbDock a[data-k="offers"]');
+    if (a) a.hidden = !has;
+  }
   function setDockOn(key) {
     dockOn = key;
     var nav = document.getElementById("sbDock");
@@ -378,12 +385,12 @@ window.ShowbizSbLock = (function () {
     var page = (location.pathname.split("/").pop() || "index.html").toLowerCase();
     var items = [
       { href: "index.html", ic: "home", label: T.home, key: "home" },
-      { href: "index.html#discounts", ic: "tag", label: T.offers, key: "offers" },
+      { href: "index.html#discounts", ic: "tag", label: T.offers, key: "offers", hide: (function () { try { return localStorage.getItem(SALE_KEY) === "0"; } catch (e) { return false; } })() },
       { href: "cart.html", ic: "cart", label: T.cart, key: "cart" },
       { href: "account.html", ic: "user", label: T.acct, key: "acct" }
     ];
     var onKey = page === "index.html" ? (dockOn || "home")
-      : (/^(account|addresses|orders|delete-account)\.html$/.test(page) ? "acct" : (page === "cart.html" ? "cart" : ""));
+      : (/^(account|addresses|orders|delete-account|login|signup|forgot)\.html$/.test(page) ? "acct" : (page === "cart.html" ? "cart" : ""));
     var st = readJSON("showbiz_state", {});
     var n = Array.isArray(st.cart) ? st.cart.reduce(function (a, l) { return a + (Number(l.qty) || 0); }, 0) : 0;
     var nav = document.createElement("nav");
@@ -391,7 +398,7 @@ window.ShowbizSbLock = (function () {
     nav.innerHTML = items.map(function (it) {
       var cls = it.key === onKey ? " on" : "";
       var badge = it.key === "cart" && n > 0 ? '<span class="bd">' + n + "</span>" : "";
-      return '<a href="' + it.href + '" data-k="' + it.key + '" class="tab' + cls + '">' +
+      return '<a href="' + it.href + '" data-k="' + it.key + '" class="tab' + cls + '"' + (it.hide ? " hidden" : "") + ">" +
         '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + DOCK_SVG[it.ic] + "</svg>" +
         badge + '<span class="tl">' + it.label + "</span></a>";
     }).join("");
@@ -413,6 +420,7 @@ window.ShowbizSbLock = (function () {
     var css = ".sbdock{position:fixed;left:50%;bottom:calc(12px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:40;width:min(calc(100% - 28px),440px);display:flex;align-items:center;gap:4px;padding:6px;border-radius:999px;background:color-mix(in srgb, var(--sb-bg) 94%, transparent);border:1px solid rgba(255,255,255,.08);box-shadow:0 12px 32px rgba(0,0,0,.4);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);transition:transform .35s ease,opacity .35s ease}" +
       ".sbdock.off{transform:translate(-50%,160%);opacity:0;pointer-events:none}" +
       ".sbdock a.tab{position:relative;flex:1 1 0;min-width:0;height:44px;display:flex;flex-direction:row;align-items:center;justify-content:center;gap:0;padding:0 8px;border-radius:999px;color:var(--sb-muted);text-decoration:none;font-size:11px;font-weight:700;overflow:hidden;white-space:nowrap;transition:flex-grow .35s cubic-bezier(.34,1.56,.64,1),background .3s ease,color .3s ease,padding .35s cubic-bezier(.34,1.56,.64,1),gap .35s cubic-bezier(.34,1.56,.64,1);}" +
+      ".sbdock a.tab[hidden]{display:none}" +
       ".sbdock a.tab.on{flex:2.2 1 0;background:var(--sb-acc);color:var(--sb-on-acc);gap:6px;padding:0 14px;}" +
       ".sbdock a svg{width:20px;height:20px;flex-shrink:0;}" +
       ".sbdock a.tab.on svg{animation:sbTabBump .4s ease;}" +
@@ -662,6 +670,7 @@ window.ShowbizSbLock = (function () {
 
   window.ShowbizCore = {
     setDockOn: setDockOn,
+    setDockOffers: setDockOffers,
     setFooter: function (full) { buildFooter(!!full); },
     theme: themeNow,
     setTheme: setTheme,
