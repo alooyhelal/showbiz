@@ -244,11 +244,10 @@ window.ShowbizSbLock = (function () {
     lastTouchEnd = now;
   }, { passive: false });
 
-  // ===== الشريط العلوي للصفحات الخارجية: رجوع + شعار في النص + زر اللغة =====
-  // العربي: الرجوع يمين، واللغة يسار. الإنجليزي: معكوس. الهيدر القديم لكل صفحة يُخفى بـ data-xhide
+  // ===== نصوص الهيدر للصفحات الثانية. الهيدر القديم لكل صفحة يُخفى بـ data-xhide
   var BAR_T = {
-    ar: { back: "رجوع", lang: "English", menu: "القائمة", mStore: "المتجر", mAcct: "معلومات الحساب", mOrders: "طلباتي", mAddr: "عناويني", mDel: "حذف الحساب", mLogout: "تسجيل الخروج", mLogin: "تسجيل دخول" },
-    en: { back: "Back", lang: "العربية", menu: "Menu", mStore: "Store", mAcct: "Account details", mOrders: "My orders", mAddr: "My addresses", mDel: "Delete account", mLogout: "Log out", mLogin: "Log in" }
+    ar: { back: "رجوع", lang: "English", menu: "القائمة", fav: "المفضلة", theme: "الوضع", pref: "اللغة والعملة", langLbl: "اللغة", cart: "السلة", cats: "الأقسام", close: "إغلاق", mStore: "المتجر", mAcct: "معلومات الحساب", mOrders: "طلباتي", mAddr: "عناويني", mDel: "حذف الحساب", mLogout: "تسجيل الخروج", mLogin: "تسجيل دخول" },
+    en: { back: "Back", lang: "العربية", menu: "Menu", fav: "Wishlist", theme: "Theme", pref: "Language and currency", langLbl: "Language", cart: "Cart", cats: "Categories", close: "Close", mStore: "Store", mAcct: "Account details", mOrders: "My orders", mAddr: "My addresses", mDel: "Delete account", mLogout: "Log out", mLogin: "Log in" }
   };
   function uiLang() { return readJSON("showbiz_state", {}).lang === "en" ? "en" : "ar"; }
   // حالة الدخول: الجلسة محفوظة في التخزين المحلي بمفتاح sb-...-auth-token
@@ -277,6 +276,27 @@ window.ShowbizSbLock = (function () {
     var out = panel.querySelector(".xb-out");
     if (out) out.addEventListener("click", function () { signOutLocal(); location.replace("index.html"); });
   }
+  // ===== الهيدر الكامل في الصفحات الثانية: نفس هيدر الرئيسية =====
+  // القائمة: القائمة الجانبية بالأقسام والفئات، المفضلة، الوضع، الشعار، اللغة والعملة، الحساب، السلة
+  // صفحة السلة بدون زر السلة، وصفحات الحساب بدون زر الحساب
+  var XI = {
+    menu: '<path d="M4 7h16M4 12h16M4 17h16"/>',
+    heart: '<path d="M12 20s-7.5-4.6-7.5-10.2A4.2 4.2 0 0 1 12 7.4a4.2 4.2 0 0 1 7.5 2.4C19.5 15.4 12 20 12 20z"/>',
+    user: '<circle cx="12" cy="8" r="4"/><path d="M4.5 20.5c1.4-3.6 4.2-5.5 7.5-5.5s6.1 1.9 7.5 5.5"/>',
+    cart: '<path d="M3 4.5h2.2l2.3 11.2h10.4l2.1-7.6H6.6"/><circle cx="9.3" cy="19.5" r="1.4"/><circle cx="17" cy="19.5" r="1.4"/>'
+  };
+  function xIco(n) { return '<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + XI[n] + "</svg>"; }
+  var X_PREF = '<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 8h6M7 12h10M7 16h10M15 8h2"/></svg>';
+  var X_MOON = '<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>';
+  var X_SUN = '<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>';
+  function xCartCount() {
+    var c = readJSON("showbiz_state", {}).cart;
+    return Array.isArray(c) ? c.reduce(function (s, i) { return s + (Number(i && i.qty) || 0); }, 0) : 0;
+  }
+  function xCache(name, lang) {
+    var v = readJSON(name + lang, null);
+    return v || readJSON(name + (lang === "en" ? "ar" : "en"), null);
+  }
   function mountBar() {
     var b = document.body;
     if (!b || !b.hasAttribute("data-xbar") || document.getElementById("xbar")) return;
@@ -288,65 +308,168 @@ window.ShowbizSbLock = (function () {
         .map(function (x) { return "body[data-xbar] " + x + "{display:none !important}"; }).join("");
       document.head.appendChild(hs);
     }
-    // الشريط يغطي عرض الشاشة كامل: الهامش السالب يساوي الحشوة الجانبية للصفحة نفسها
+    var here = (location.pathname.split("/").pop() || "index.html").toLowerCase();
+    var noCart = here === "cart.html";
+    var noAcct = /^(account|addresses|orders|delete-account|login|signup|forgot)\.html$/.test(here);
+    // الهيدر يغطي عرض الشاشة كامل: الهامش السالب يساوي الحشوة الجانبية للصفحة نفسها
     var cs = getComputedStyle(b);
     var bar = document.createElement("header");
-    bar.id = "xbar"; bar.className = "xbar"; bar.dir = en ? "ltr" : "rtl";
+    bar.id = "xbar"; bar.className = "xhd"; bar.dir = en ? "ltr" : "rtl";
     bar.style.marginLeft = "-" + (parseFloat(cs.paddingLeft) || 0) + "px";
     bar.style.marginRight = "-" + (parseFloat(cs.paddingRight) || 0) + "px";
-    var arrow = en ? "M15 6l-6 6 6 6" : "M9 6l6 6-6 6";
+    bar.style.marginTop = "-" + (parseFloat(cs.paddingTop) || 0) + "px";
+    var n = xCartCount();
     bar.innerHTML =
-      '<button type="button" class="xb-back" aria-label="' + T.back + '"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="' + arrow + '"/></svg></button>' +
-      '<a class="xb-logo" href="index.html" aria-label="Showbiz"><span class="xb-a">Show</span><span class="xb-b">biz</span></a>' +
-      '<div class="xb-end"><button type="button" class="xb-lang">' + T.lang + '</button>' +
-      '<button type="button" class="xb-menu" aria-label="' + T.menu + '" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button></div>';
+      '<div class="xh-row">' +
+        '<div class="xh-side xh-start">' +
+          '<button class="xh-btn" type="button" data-xh="menu" aria-label="' + T.menu + '">' + xIco("menu") + "</button>" +
+          '<button class="xh-btn" type="button" data-xh="fav" aria-label="' + T.fav + '">' + xIco("heart") + "</button>" +
+          '<button class="xh-btn" type="button" data-xh="theme" aria-label="' + T.theme + '"></button>' +
+        "</div>" +
+        '<a class="xh-logo" href="index.html" aria-label="Showbiz"><img src="assets/showbiz-logo.jpg" alt="Showbiz" width="44" height="44"></a>' +
+        '<div class="xh-side xh-end">' +
+          '<button class="xh-btn" type="button" data-xh="pref" aria-label="' + T.pref + '">' + X_PREF + "</button>" +
+          (noAcct ? "" : '<div class="xh-acct"><button class="xh-btn" type="button" data-xh="acct" aria-label="' + (isLoggedIn() ? T.mAcct : T.mLogin) + '">' + xIco("user") + '</button><div class="xh-menu hidden" id="xbMenu"></div></div>') +
+          (noCart ? "" : '<button class="xh-btn" type="button" data-xh="cart" aria-label="' + T.cart + '">' + xIco("cart") + '<span class="xh-n"' + (n ? "" : " hidden") + ">" + n + "</span></button>") +
+        "</div>" +
+      "</div>";
     b.insertBefore(bar, b.firstChild);
 
-    // القائمة تُبنى حسب حالة الدخول كل ما تنفتح
-    var panel = document.createElement("div");
-    panel.id = "xbMenu";
-    panel.className = "hidden";
-    b.appendChild(panel);
-    var here = (location.pathname.split("/").pop() || "index.html").toLowerCase();
-    var mBtn = bar.querySelector(".xb-menu");
-    mBtn.addEventListener("click", function (e) {
-      e.stopPropagation();
-      if (panel.classList.contains("hidden")) renderMenu(panel, T, here, isLoggedIn());
-      var open = panel.classList.toggle("hidden") === false;
-      mBtn.setAttribute("aria-expanded", open ? "true" : "false");
+    var themeB = bar.querySelector('[data-xh="theme"]');
+    var paint = function () { themeB.innerHTML = themeNow() === "light" ? X_MOON : X_SUN; };
+    paint();
+    document.addEventListener("sbthemechange", paint);
+    themeB.addEventListener("click", function () { setTheme(themeNow() === "light" ? "dark" : "light", themeB); });
+
+    // عدد السلة يتحدث لو تغيّرت السلة
+    var nEl = bar.querySelector(".xh-n");
+    var syncN = function () { if (!nEl) return; var k = xCartCount(); nEl.textContent = k; nEl.hidden = !k; };
+    document.addEventListener("cartchange", syncN);
+    window.addEventListener("storage", syncN);
+
+    bar.querySelector('[data-xh="fav"]').addEventListener("click", function () {
+      if (window.ShowbizUI && ShowbizUI.open) ShowbizUI.open("wish"); else location.href = "index.html?wish=1";
     });
-    document.addEventListener("click", function (e) {
-      if (!panel.classList.contains("hidden") && !panel.contains(e.target)) {
-        panel.classList.add("hidden"); mBtn.setAttribute("aria-expanded", "false");
-      }
+    var cartB = bar.querySelector('[data-xh="cart"]');
+    if (cartB) cartB.addEventListener("click", function () {
+      if (window.ShowbizUI && ShowbizUI.open) ShowbizUI.open(); else location.href = "cart.html";
     });
 
-    bar.querySelector(".xb-back").addEventListener("click", function () {
-      if (history.length > 1) history.back(); else location.href = "index.html";
+    // الحساب: مسجل = قائمة منسدلة، زائر = صفحة الدخول
+    var acctB = bar.querySelector('[data-xh="acct"]');
+    var panel = document.getElementById("xbMenu");
+    if (acctB) {
+      acctB.addEventListener("click", function (e) {
+        e.stopPropagation();
+        if (!isLoggedIn()) { location.href = "login.html"; return; }
+        if (panel.classList.contains("hidden")) renderMenu(panel, T, here, true);
+        panel.classList.toggle("hidden");
+      });
+      document.addEventListener("click", function (e) {
+        if (!panel.classList.contains("hidden") && !e.target.closest(".xh-acct")) panel.classList.add("hidden");
+      });
+    }
+
+    // القائمة الجانبية: نفس أقسام الرئيسية (محفوظة من آخر فتحة للمتجر)
+    var ov = document.createElement("div"); ov.className = "xside-ov hidden";
+    var side = document.createElement("nav"); side.className = "xside hidden"; side.dir = en ? "ltr" : "rtl";
+    var sc = xCache("showbiz_side_", lang) || {};
+    side.innerHTML = '<div class="xside-head"><strong>' + (sc.t || T.cats) + '</strong><button type="button" class="xside-x" aria-label="' + T.close + '">✕</button></div>' +
+      '<div class="xside-cats">' + (sc.h || '<a class="ct-name" href="index.html">' + T.mStore + "</a>") + "</div>" +
+      (sc.b ? '<div class="xside-build"></div>' : "") + '<div class="xside-foot"></div>';
+    if (sc.b) side.querySelector(".xside-build").textContent = sc.b;
+    side.querySelector(".xside-foot").textContent = copyright(lang);
+    b.appendChild(ov); b.appendChild(side);
+    var sideOn = function (on) { side.classList.toggle("hidden", !on); ov.classList.toggle("hidden", !on); };
+    bar.querySelector('[data-xh="menu"]').addEventListener("click", function () { sideOn(true); });
+    ov.addEventListener("click", function () { sideOn(false); });
+    side.querySelector(".xside-x").addEventListener("click", function () { sideOn(false); });
+    side.addEventListener("click", function (e) {
+      var tg = e.target.closest("[data-xtog]");
+      if (tg) tg.closest(".ct-grp").classList.toggle("open");
     });
-    bar.querySelector(".xb-lang").addEventListener("click", function () {
-      var st = readJSON("showbiz_state", {}); st.lang = en ? "ar" : "en"; writeJSON("showbiz_state", st);
+
+    // اللغة والعملة: نفس نافذة الرئيسية
+    var pm = document.createElement("div"); pm.className = "xpref hidden";
+    b.appendChild(pm);
+    var openPref = function (on) {
+      if (on) {
+        var st = readJSON("showbiz_state", {}), pc = xCache("showbiz_pref_", lang) || {};
+        pm.innerHTML = '<div class="xpref-box"><button class="xpref-x" type="button" aria-label="' + T.close + '">✕</button><h3></h3>' +
+          '<div class="xpref-lbl xl1"></div><div class="xpref-langs"><button type="button" data-xlang="en">English</button><button type="button" data-xlang="ar">العربية</button></div>' +
+          (pc.h ? '<div class="xpref-lbl xl2"></div><div class="xpref-list">' + pc.h + "</div>" : "") + "</div>";
+        pm.querySelector("h3").textContent = pc.t || T.pref;
+        pm.querySelector(".xl1").textContent = pc.l || T.langLbl;
+        if (pc.h) pm.querySelector(".xl2").textContent = pc.c || "";
+        pm.querySelectorAll("[data-xlang]").forEach(function (x) { x.classList.toggle("on", x.getAttribute("data-xlang") === lang); });
+        pm.querySelectorAll("[data-cur]").forEach(function (x) {
+          var c = x.getAttribute("data-cur");
+          x.classList.toggle("on", st.cur === "USD" ? c === "USD" : c === (st.country || "BH"));
+        });
+      }
+      pm.classList.toggle("hidden", !on);
+    };
+    bar.querySelector('[data-xh="pref"]').addEventListener("click", function () { openPref(true); });
+    pm.addEventListener("click", function (e) {
+      if (e.target === pm || e.target.closest(".xpref-x")) { openPref(false); return; }
+      var st = readJSON("showbiz_state", {});
+      var lb = e.target.closest("[data-xlang]");
+      if (lb) { st.lang = lb.getAttribute("data-xlang"); writeJSON("showbiz_state", st); location.reload(); return; }
+      var cb = e.target.closest("[data-cur]");
+      if (!cb) return;
+      var code = cb.getAttribute("data-cur");
+      if (code === "USD") st.cur = "USD";
+      else {
+        st.cur = null; st.country = code; st.addrId = null;
+        // يتحفظ في الحساب أول ما تنفتح الرئيسية
+        try { localStorage.setItem("showbiz_country_sync", code); } catch (e2) {}
+      }
+      writeJSON("showbiz_state", st);
       location.reload();
     });
   }
   (function injectBarCss() {
-    var css = ".xbar{position:sticky;top:0;z-index:20;height:58px;display:flex;align-items:center;justify-content:space-between;padding:0 14px;background:var(--sb-bg-2);border-bottom:1px solid var(--sb-line);margin-bottom:14px}" +
-      ".xb-back,.xb-lang,.xb-menu{position:relative;z-index:1;border:0;background:transparent;color:var(--sb-fg);cursor:pointer;font-family:inherit;-webkit-tap-highlight-color:transparent}" +
-      ".xb-back,.xb-menu{width:40px;height:40px;border-radius:12px;display:inline-flex;align-items:center;justify-content:center;padding:0}" +
-      ".xb-back:hover,.xb-menu:hover{background:rgba(255,255,255,.06)}" +
-      ".xb-back svg,.xb-menu svg{width:24px;height:24px}" +
-      ".xb-end{position:relative;z-index:1;display:flex;align-items:center;gap:6px;white-space:nowrap}" +
-      ".xb-lang{padding:7px 12px;border:1px solid var(--sb-line-2);border-radius:999px;font-size:13px;font-weight:700}" +
-      ".xb-logo{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font-family:'IBM Plex Sans Arabic','IBM Plex Sans',system-ui,sans-serif;font-weight:800;font-size:22px;text-decoration:none;white-space:nowrap;direction:ltr;letter-spacing:.2px}" +
-      ".xb-a{color:var(--sb-acc)}.xb-b{color:var(--sb-acc)}" +
-      "#navMenu,#xbMenu{position:fixed !important;top:66px !important;left:12px !important;right:auto !important;inset-inline-start:auto !important;min-width:0 !important;width:min(240px,calc(100vw - 24px));background:var(--sb-card);border:1px solid var(--sb-line-2);border-radius:12px;padding:6px;z-index:40;box-shadow:0 12px 30px rgba(0,0,0,.5)}" +
-      "#navMenu.hidden,#xbMenu.hidden{display:none !important}" +
-      "#navMenu a,#xbMenu a{display:block;padding:10px 12px;border-radius:8px;color:var(--sb-fg-2);text-decoration:none;font-size:14px;text-align:start}" +
-      "#navMenu a:hover,#xbMenu a:hover{background:var(--sb-card2)}" +
-      "#navMenu a.cur,#xbMenu a.cur{color:var(--sb-acc);font-weight:700}" +
-      "#navMenu .btn{width:100%;margin-top:4px}" +
+    var css = ".xhd{position:sticky;top:0;z-index:20;display:block;padding:10px 16px;background:var(--sb-bg);border-bottom:1px solid var(--sb-line);margin-bottom:14px;box-sizing:border-box}" +
+      ".xh-row{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:6px;max-width:1200px;margin:0 auto}" +
+      ".xh-side{display:flex;align-items:center;gap:2px;min-width:0}.xh-start{justify-self:start}.xh-end{justify-self:end}" +
+      ".xh-logo{justify-self:center;line-height:0}.xh-logo img{display:block;height:44px;width:auto}" +
+      ".xh-btn{position:relative;width:38px;height:38px;display:inline-flex;align-items:center;justify-content:center;background:transparent;color:var(--sb-fg);border:0;border-radius:12px;padding:0;flex-shrink:0;cursor:pointer;-webkit-tap-highlight-color:transparent}" +
+      ".xh-btn:hover{background:var(--sb-card2)}.xh-btn .ico,.xh-btn svg{width:21px;height:21px}" +
+      "@media (pointer:coarse){.xh-btn{min-width:44px;min-height:44px}}" +
+      ".xh-n{position:absolute;top:3px;inset-inline-end:-6px;min-width:18px;height:18px;border-radius:999px;background:var(--sb-acc);color:var(--sb-on-acc);font-size:11px;font-weight:800;display:flex;align-items:center;justify-content:center;padding:0 4px;box-sizing:border-box}" +
+      ".xh-n[hidden]{display:none !important}" +
+      ".xh-acct{position:relative;display:inline-block}" +
+      "#xbMenu{position:absolute;top:calc(100% + 6px);inset-inline-end:0;min-width:210px;background:var(--sb-card);border:1px solid var(--sb-line-2);border-radius:12px;padding:6px;z-index:40;box-shadow:0 12px 30px rgba(0,0,0,.5)}" +
+      "#xbMenu.hidden,.xside.hidden,.xside-ov.hidden,.xpref.hidden{display:none !important}" +
+      "#xbMenu a{display:block;padding:10px 12px;border-radius:8px;color:var(--sb-fg-2);text-decoration:none;font-size:14px;text-align:start}" +
+      "#xbMenu a:hover{background:var(--sb-card2)}#xbMenu a.cur{color:var(--sb-acc);font-weight:700}" +
       "#xbMenu .xb-out{display:block;width:100%;margin-top:4px;padding:10px 12px;border:0;border-top:1px solid var(--sb-line-2);border-radius:8px;background:transparent;color:var(--sb-fg-2);font:inherit;font-size:14px;text-align:start;cursor:pointer}" +
-      "#xbMenu .xb-out:hover{background:var(--sb-card2)}";
+      "#xbMenu .xb-out:hover{background:var(--sb-card2)}" +
+      ".xside-ov{position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:44}" +
+      ".xside{position:fixed;top:0;bottom:0;inset-inline-start:0;width:min(300px,86vw);background:var(--sb-bg);color:var(--sb-fg);z-index:45;padding:14px;overflow:auto;box-shadow:0 12px 40px rgba(0,0,0,.6);box-sizing:border-box;text-align:start}" +
+      ".xside-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}" +
+      ".xside-x{background:transparent;color:var(--sb-fg);border:1px solid var(--sb-line);border-radius:10px;padding:10px 14px;font:inherit;cursor:pointer}" +
+      ".xside .ct-row{display:flex;align-items:center;gap:4px}" +
+      ".xside .ct-name{flex:1;display:flex;align-items:center;gap:8px;text-align:start;background:transparent;color:var(--sb-fg);border:0;padding:8px 4px;font:inherit;font-size:14px;font-weight:600;border-radius:8px;text-decoration:none;cursor:pointer}" +
+      ".xside .ct-name.sub{font-weight:400;font-size:13px}" +
+      ".xside .ct-arrow{margin-inline-start:auto;color:var(--sb-muted)}.xside .ct-arrow::after{content:'▸'}.xside .ct-grp.open>.ct-row .ct-arrow::after{content:'▾'}" +
+      ".xside .ct-kids{display:none}.xside .ct-grp.open>.ct-kids{display:block}" +
+      ".xside .ct-sep{height:1px;background:var(--sb-line);margin:10px 6px}" +
+      ".xside .cico{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0}" +
+      ".xside-build{margin-top:14px;font:12px monospace;color:var(--sb-muted);text-align:center;line-height:1.7;direction:ltr;background:var(--sb-bg-2);padding:6px}" +
+      ".xside-foot{margin-top:18px;text-align:center;color:var(--sb-muted);font-size:12px}" +
+      ".xpref{position:fixed;inset:0;background:rgba(0,0,0,.7);display:flex;align-items:center;justify-content:center;padding:12px;overflow:auto;z-index:50}" +
+      ".xpref-box{background:var(--sb-card);color:var(--sb-fg);padding:18px;border-radius:18px;width:100%;max-width:440px;box-sizing:border-box;position:relative;text-align:start}" +
+      ".xpref-box h3{margin:0 0 4px}" +
+      ".xpref-x{position:absolute;top:10px;inset-inline-end:10px;background:rgba(0,0,0,.55);color:#fff;border:0;border-radius:10px;padding:4px 10px;cursor:pointer;font:inherit}" +
+      ".xpref-lbl{font-size:13px;color:var(--sb-muted);margin:14px 0 8px}" +
+      ".xpref-langs{display:flex;gap:8px}.xpref-langs button{flex:1;padding:10px 14px;border-radius:10px;background:var(--sb-card2);color:var(--sb-fg);border:1px solid var(--sb-line);font:inherit;cursor:pointer}" +
+      ".xpref-langs button.on{border-color:var(--sb-acc);color:var(--sb-acc)}" +
+      ".xpref-list{display:flex;flex-direction:column;gap:6px;max-height:52vh;overflow-y:auto}" +
+      ".xpref .pref-item{display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;text-align:start;background:transparent;color:var(--sb-fg);border:1px solid var(--sb-line);border-radius:12px;padding:11px 12px;font:inherit;font-weight:400;cursor:pointer}" +
+      ".xpref .pref-item strong{font-weight:700;color:var(--sb-muted);font-size:13px;white-space:nowrap}" +
+      ".xpref .pref-item.on{border-color:var(--sb-acc)}" +
+      ".xpref .cflag,.xpref img{width:24px;height:18px;border-radius:2px;object-fit:cover;vertical-align:middle}";
     try { var st = document.createElement("style"); st.textContent = css; document.head.appendChild(st); } catch (e) {}
   })();
 
