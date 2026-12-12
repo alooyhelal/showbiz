@@ -5,9 +5,9 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
 <meta charset="utf-8">
-<!--sb-build--><script>window.SB_BUILD="v199";(function(){var h=document.documentElement,s=function(){h.style.visibility=""};try{h.style.visibility="hidden";setTimeout(s,1500);var u=new URL(location.href);if(u.searchParams.has("_v")){u.searchParams.delete("_v");history.replaceState(null,"",u.pathname+u.search+u.hash);}fetch("build.json?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.json():null}).then(function(j){var k="sb_build_reload";if(!j||!j.v||j.v===window.SB_BUILD||sessionStorage.getItem(k)===j.v)return s();sessionStorage.setItem(k,j.v);var n=new URL(location.href);n.searchParams.set("_v",j.v);location.replace(n.href);}).catch(s);}catch(e){s()}})();</script><!--/sb-build-->
+<!--sb-build--><script>window.SB_BUILD="v200";(function(){var h=document.documentElement,s=function(){h.style.visibility=""};try{h.style.visibility="hidden";setTimeout(s,1500);var u=new URL(location.href);if(u.searchParams.has("_v")){u.searchParams.delete("_v");history.replaceState(null,"",u.pathname+u.search+u.hash);}fetch("build.json?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.json():null}).then(function(j){var k="sb_build_reload";if(!j||!j.v||j.v===window.SB_BUILD||sessionStorage.getItem(k)===j.v)return s();sessionStorage.setItem(k,j.v);var n=new URL(location.href);n.searchParams.set("_v",j.v);location.replace(n.href);}).catch(s);}catch(e){s()}})();</script><!--/sb-build-->
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://unpkg.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; media-src 'self' blob: https:; connect-src 'self' https://fgfteqzwmtxiluqvtrak.supabase.co wss://fgfteqzwmtxiluqvtrak.supabase.co https://shrill-math-8abeshowbiz-api.alooyhelal.workers.dev; object-src 'none'; base-uri 'self'; form-action 'self'">
-<link rel="stylesheet" href="theme.css?v=v199">
+<link rel="stylesheet" href="theme.css?v=v200">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
 <title>لوحة التحكم | Showbiz</title>
@@ -515,6 +515,27 @@
   .save-bar{position:sticky;bottom:0;z-index:5;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 0;margin-top:8px;background:var(--bg);border-top:1px solid var(--line)}
   .save-bar .muted{font-size:13px}
   /* الصفحة الرئيسية: المتجر داخل إطار بحجم تلفون */
+  .hcp{display:grid;gap:2px;max-height:46vh;overflow:auto;border:1px solid var(--line);border-radius:12px;padding:6px;background:var(--card2)}
+  .hcp-r{display:flex;align-items:center;gap:4px}
+  .hcp-pick{flex:1;text-align:start;background:transparent;border:0;color:var(--fg);font:inherit;font-size:14px;padding:9px 12px;border-radius:9px;cursor:pointer}
+  .hcp-pick.on{background:var(--acc);color:var(--sb-on-acc);font-weight:700}
+  .hcp-chev{background:transparent;border:0;color:var(--muted);width:36px;height:36px;display:flex;align-items:center;justify-content:center;border-radius:9px;cursor:pointer;transition:transform .2s}
+  .hcp-g.open .hcp-chev{transform:rotate(180deg)}
+  .hcp-kids{display:none}.hcp-g.open .hcp-kids{display:grid;gap:2px}
+  .hcp-kids .hcp-pick{font-size:13px}
+  .hl-list{margin:14px 0 0}
+  .hl-blocks,.hl-imgs{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+  .hl-b{border:1px solid var(--line);border-radius:12px;background:var(--card)}
+  .hl-b.off .hl-name{opacity:.55}
+  .hl-row{display:flex;align-items:center;gap:6px;padding:2px 6px}
+  .hl-name{flex:1;text-align:start;background:transparent;border:0;color:var(--fg);font:inherit;font-weight:700;font-size:14px;padding:10px 4px;cursor:pointer}
+  .hl-chev{background:transparent;border:0;color:var(--muted);width:32px;height:32px;display:flex;align-items:center;justify-content:center;cursor:pointer;transition:transform .2s}
+  .hl-b.open .hl-chev{transform:rotate(180deg)}
+  .hl-imgs{padding:0 10px 10px;min-height:36px}
+  .hl-img{display:flex;align-items:center;gap:8px;border:1px solid var(--line);border-radius:10px;padding:4px 6px;background:var(--card2)}
+  .hl-img img,.hl-noimg{width:44px;height:44px;border-radius:8px;object-fit:cover;background:var(--line);flex-shrink:0}
+  .hl-img .muted{flex:1;font-size:13px}
+  .hl-b.dragging,.hl-img.dragging{opacity:.6;outline:2px dashed var(--line)}
   .hl-phone{width:min(375px,100%);margin:0 auto;border:8px solid var(--card2);border-radius:30px;overflow:hidden;background:var(--bg)}
   .hl-phone iframe{display:block;width:100%;height:min(720px,72vh);border:0;background:var(--bg)}
   .s-layout{display:grid;gap:8px;margin-bottom:8px}
@@ -639,10 +660,10 @@
 <div class="toasts" id="toasts" aria-live="polite"></div>
 
 <!-- السكربتات بعد محتوى الصفحة: الصفحة تطلع قبل ما تخلص تنزل -->
-<script src="admin-i18n.js?v=v199"></script>
+<script src="admin-i18n.js?v=v200"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.50.0/dist/umd/supabase.js" integrity="sha384-K0oxqktRvaThvYgGL4G+OK2Ih6VS6Uyu7j3+7WJgp/uWM0Yv6Xi4YEiw0BB+mPfi" crossorigin="anonymous"></script>
-<script src="strips.js?v=v199"></script>
-<script src="cj-fetch.js?v=v199"></script>
+<script src="strips.js?v=v200"></script>
+<script src="cj-fetch.js?v=v200"></script>
 <script>
 (function () {
   "use strict";
@@ -2469,6 +2490,41 @@
     const c = hlCats().find((x) => x.key === key);
     return c ? c.label : "—";
   }
+  // اختيار الفئة: الفئات الأساسية بس، وسهم جنب كل وحدة يفتح فرعياتها. ما تنفتح إلا وحدة بكل مرة
+  function hlCatPickerHTML(cur) {
+    const all = hlCats();
+    const tops = all.filter((c) => c.top);
+    const openTop = cur && cur.includes("/") ? cur.split("/")[0] : "";
+    const pick = (key, label, depth) => '<button type="button" class="hcp-pick' + (key === cur ? " on" : "") + '" data-hcp="' + esc(key) + '"' +
+      (depth ? ' style="padding-inline-start:' + (12 + depth * 16) + 'px"' : "") + ">" + esc(label) + "</button>";
+    let h = pick(HL_SALE, "الخصومات", 0) + pick(HL_ALL, "كل المنتجات", 0);
+    tops.forEach((t) => {
+      const kids = all.filter((c) => c.key.startsWith(t.key + "/"));
+      const name = t.label;
+      if (!kids.length) { h += pick(t.key, name, 0); return; }
+      const open = openTop === t.key;
+      h += '<div class="hcp-g' + (open ? " open" : "") + '"><div class="hcp-r">' + pick(t.key, name, 0) +
+        '<button type="button" class="hcp-chev" data-hcpo="' + esc(t.key) + '" aria-expanded="' + open + '" aria-label="الفروع">' + I.chev + "</button></div>" +
+        '<div class="hcp-kids">' + kids.map((k) => pick(k.key, k.label.split(" › ").slice(1).join(" › "), k.key.split("/").length - 1)).join("") + "</div></div>";
+    });
+    return '<div class="hcp">' + h + "</div>";
+  }
+  function bindCatPicker(box, onPick) {
+    box.addEventListener("click", (e) => {
+      const o = e.target.closest("[data-hcpo]");
+      if (o) {
+        const g = o.closest(".hcp-g"), was = g.classList.contains("open");
+        box.querySelectorAll(".hcp-g.open").forEach((x) => { x.classList.remove("open"); x.querySelector("[data-hcpo]").setAttribute("aria-expanded", "false"); });
+        if (!was) { g.classList.add("open"); o.setAttribute("aria-expanded", "true"); }
+        return;
+      }
+      const p = e.target.closest("[data-hcp]");
+      if (!p) return;
+      box.querySelectorAll(".hcp-pick.on").forEach((x) => x.classList.remove("on"));
+      p.classList.add("on");
+      onPick(p.dataset.hcp);
+    });
+  }
   const hlGroup = (ref) => adDraft.find((g) => g.id === ref) || (/^#\d+$/.test(ref) ? adDraft[Number(ref.slice(1))] : null);
   function hlLabel(b) {
     if (b.t === "p") return hlCatLabel(b.cat);
@@ -2484,10 +2540,13 @@
     $("view").innerHTML =
       '<div class="head"><div class="grow"><h2>الصفحة الرئيسية</h2></div></div>' +
       '<div class="hl-phone"><iframe id="hlFrame" src="index.html?preview=1" title="معاينة الصفحة الرئيسية"></iframe></div>' +
+      '<div id="hlList" class="hl-list"></div>' +
       '<button class="btn full" type="button" data-hact="add" style="margin:14px 0 4px">+ إضافة</button>' +
       '<div class="save-bar"><span class="muted" id="hlState"></span><button class="btn primary" type="button" data-hact="save">' + I.save + "حفظ التعديلات</button></div>";
     $("hlFrame").addEventListener("load", () => hlSend(false));
+    hlRenderList();
     $("view").onclick = (e) => {
+      if (hlListClick(e)) return;
       const b = e.target.closest("[data-hact]");
       if (!b) return;
       if (b.dataset.hact === "add") hlAddModal();
@@ -2500,8 +2559,97 @@
     if (!f || !f.contentWindow) return;
     f.contentWindow.postMessage({ type: "sb-home", layout: { blocks: hlDraft }, groups: adDraft, sel: hlSel, scroll: !!scroll }, location.origin);
   }
+  // ===== قائمة الأقسام تحت المعاينة: سحب بالست نقاط، وحذف بتأكيد، وصور كل قسم تنسحب داخل مجموعتها أو لمجموعة ثانية =====
+  const hlOpen = new Set();
+  const HL_TRASH = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M5 7l1 13h12l1-13M9 7V4h6v3"/></svg>';
+  function hlRenderList() {
+    const box = document.getElementById("hlList");
+    if (!box || !hlDraft) return;
+    box.innerHTML = '<ul class="hl-blocks">' + hlDraft.map((b) => {
+      const g = b.t === "a" ? hlGroup(b.g) : null;
+      const open = g && hlOpen.has(b.id);
+      const imgs = g ? '<ul class="hl-imgs" data-g="' + esc(g.id) + '">' + g.images.map((im, i) =>
+        '<li class="hl-img" data-img data-gi="' + esc(g.id) + '" data-ii="' + i + '"><span class="grip" data-idrag title="اسحب الصورة">' + GRIP.replace(/^<span[^>]*>|<\/span>$/g, "") + "</span>" +
+          (im && im.src ? '<img src="' + esc(im.src) + '" alt="" referrerpolicy="no-referrer">' : '<span class="hl-noimg"></span>') +
+          '<span class="muted">صورة ' + (i + 1) + "</span>" +
+          '<button class="btn sm ic-btn danger" type="button" data-idel="' + i + '" aria-label="حذف الصورة">' + HL_TRASH + "</button></li>").join("") + "</ul>" : "";
+      return '<li data-sortrow data-bid="' + esc(b.id) + '" class="hl-b' + (b.hidden ? " off" : "") + (open ? " open" : "") + '"><div class="hl-row">' + GRIP +
+        (g ? '<button class="hl-chev" type="button" data-hopen="' + esc(b.id) + '" aria-expanded="' + !!open + '" aria-label="الصور">' + I.chev + "</button>" : "") +
+        '<button class="hl-name" type="button" data-hedit="' + esc(b.id) + '">' + esc(hlLabel(b)) + (b.hidden ? ' <span class="pill bad">مخفي</span>' : "") + "</button>" +
+        '<button class="btn sm ic-btn danger" type="button" data-hdel="' + esc(b.id) + '" aria-label="حذف">' + HL_TRASH + "</button></div>" +
+        (open ? imgs : "") + "</li>";
+    }).join("") + "</ul>";
+    enableDrag(box, (list) => {
+      const order = [...list.querySelectorAll(":scope > [data-sortrow]")].map((li) => li.dataset.bid);
+      hlDraft.sort((a, b) => order.indexOf(a.id) - order.indexOf(b.id));
+      hlChanged(false);
+    });
+    hlImgDrag(box);
+  }
+  // سحب الصور: داخل مجموعتها أو لمجموعة صور ثانية مفتوحة
+  function hlImgDrag(box) {
+    box.querySelectorAll("[data-idrag]").forEach((h) => {
+      h.addEventListener("pointerdown", (e) => {
+        e.preventDefault();
+        const row = h.closest("[data-img]");
+        row.classList.add("dragging");
+        const move = (ev) => {
+          const el = document.elementFromPoint(ev.clientX, ev.clientY);
+          const list = (el && el.closest(".hl-imgs")) || row.parentElement;
+          const rows = [...list.querySelectorAll(":scope > [data-img]")].filter((r) => r !== row);
+          const before = rows.find((r) => { const b = r.getBoundingClientRect(); return ev.clientY < b.top + b.height / 2; });
+          if (before) list.insertBefore(row, before); else list.appendChild(row);
+        };
+        const up = () => {
+          window.removeEventListener("pointermove", move);
+          window.removeEventListener("pointerup", up);
+          row.classList.remove("dragging");
+          const old = {};
+          adDraft.forEach((g) => { old[g.id] = g.images.slice(); });
+          box.querySelectorAll(".hl-imgs").forEach((ul) => {
+            const g = adDraft.find((x) => x.id === ul.dataset.g);
+            if (g) g.images = [...ul.querySelectorAll(":scope > [data-img]")].map((li) => old[li.dataset.gi][Number(li.dataset.ii)]).filter(Boolean);
+          });
+          hlChanged(false);
+        };
+        window.addEventListener("pointermove", move);
+        window.addEventListener("pointerup", up);
+      });
+    });
+  }
+  // يحذف قسم الصور، ومجموعته إذا ما فيه قسم ثاني يستخدمها
+  function hlDropBlock(b) {
+    hlDraft.splice(hlDraft.indexOf(b), 1);
+    if (b.t === "a") {
+      const g = hlGroup(b.g);
+      if (g && !hlDraft.some((x) => x.t === "a" && hlGroup(x.g) === g)) adDraft.splice(adDraft.indexOf(g), 1);
+    }
+    if (hlSel === b.id) hlSel = "";
+  }
+  function hlListClick(e) {
+    const t = e.target.closest("[data-hopen],[data-hedit],[data-hdel],[data-idel]");
+    if (!t || !t.closest("#hlList")) return false;
+    const li = t.closest("[data-bid]");
+    const b = li && hlDraft.find((x) => x.id === li.dataset.bid);
+    if (!b) return true;
+    if (t.dataset.hopen) { hlOpen.has(b.id) ? hlOpen.delete(b.id) : hlOpen.add(b.id); hlRenderList(); return true; }
+    if (t.dataset.hedit) { hlPick(b.id); return true; }
+    if (t.dataset.hdel) { askConfirm("متأكد إنك تبي تحذف «" + hlLabel(b) + "»؟", () => { hlDropBlock(b); hlChanged(false); }); return true; }
+    if (t.dataset.idel !== undefined) {
+      const g = hlGroup(b.g), i = Number(t.dataset.idel);
+      choose("تحذف هذي الصورة بس، أو كل الصور اللي هنا؟", [["one", "هذي الصورة بس", "danger"], ["all", "كل الصور اللي هنا", "danger"]]).then((v) => {
+        if (!v || !g) return;
+        if (v === "all") hlDropBlock(b);
+        else { g.images.splice(i, 1); if (!g.images.length) hlDropBlock(b); }
+        hlChanged(false);
+      });
+      return true;
+    }
+    return true;
+  }
   function hlChanged(scroll) {
     hlDirty = true;
+    hlRenderList();
     const s = document.getElementById("hlState");
     if (s) s.textContent = "فيه تعديلات ما انحفظت";
     hlSend(scroll);
@@ -2524,8 +2672,7 @@
     const body = (b.t === "p"
       ? '<label class="field"><span>طريقة العرض</span></label><div class="cp-seg two" data-hseg="rows" style="margin:-6px 0 14px">' +
           [[1, "سطر واحد"], [2, "سطرين"]].map(([v, l]) => '<button type="button" data-v="' + v + '" aria-pressed="' + (b.rows === v) + '">' + l + "</button>").join("") + "</div>" +
-        '<label class="field"><span>استبدال</span><select class="input" id="hlCat">' +
-          opt(HL_SALE, "الخصومات", b.cat) + opt(HL_ALL, "كل المنتجات", b.cat) + hlCats().map((c) => opt(c.key, c.label, b.cat)).join("") + "</select></label>"
+        '<div class="field"><span>استبدال</span>' + hlCatPickerHTML(b.cat) + "</div>"
       : '<label class="field"><span>استبدال</span><select class="input" id="hlGrp">' + adDraft.map((g) => opt(g.id, g.title + " (" + g.images.length + ")", (hlGroup(b.g) || {}).id)).join("") + "</select></label>" +
         '<a class="btn full" href="#banners" style="margin-bottom:12px">تعديل الصور</a>') +
       '<div class="acts" style="justify-content:stretch">' +
@@ -2548,8 +2695,8 @@
         close();
         hlChanged(true);
       });
-      const cs = m.querySelector("#hlCat"), gs = m.querySelector("#hlGrp");
-      if (cs) cs.onchange = () => { b.cat = cs.value; m.querySelector("h3").textContent = hlLabel(b); hlChanged(false); };
+      const cs = m.querySelector(".hcp"), gs = m.querySelector("#hlGrp");
+      if (cs) bindCatPicker(cs, (key) => { b.cat = key; m.querySelector("h3").textContent = hlLabel(b); hlChanged(false); });
       if (gs) gs.onchange = () => { b.g = gs.value; m.querySelector("h3").textContent = hlLabel(b); hlChanged(false); };
     });
   }
@@ -2560,11 +2707,11 @@
       '<div id="hlAddA"><div class="adg-count"><span class="muted">عدد الصور</span><div class="adg-step">' +
         '<button class="btn sm" type="button" data-n="-1" aria-label="صورة أقل">−</button><b id="hlN">' + n + "</b>" +
         '<button class="btn sm" type="button" data-n="1" aria-label="صورة أكثر">+</button></div></div></div>' +
-      '<div id="hlAddP" hidden><label class="field"><span>الفئة</span><select class="input" id="hlNewCat"><option value="">اختر الفئة</option>' +
-        '<option value="' + HL_SALE + '">الخصومات</option><option value="' + HL_ALL + '">كل المنتجات</option>' +
-        hlCats().map((c) => '<option value="' + esc(c.key) + '">' + esc(c.label) + "</option>").join("") + "</select></label></div>" +
+      '<div id="hlAddP" hidden><div class="field"><span>الفئة</span>' + hlCatPickerHTML("") + "</div></div>" +
       '<div class="acts"><button class="btn" type="button" data-x>إلغاء</button><button class="btn primary" type="button" data-hadd>إضافة</button></div>';
+    let newCat = "";
     modal("إضافة", body, (m, close) => {
+      bindCatPicker(m.querySelector(".hcp"), (key) => { newCat = key; });
       m.addEventListener("click", (e) => {
         const sg = e.target.closest('[data-hseg="kind"] button[data-v]');
         if (sg) {
@@ -2583,7 +2730,7 @@
           adDraft.push(g);
           blk = { id: newBid(), t: "a", cat: "", g: g.id, rows: 1, hidden: false };
         } else {
-          const cat = m.querySelector("#hlNewCat").value;
+          const cat = newCat;
           if (!cat) return toast("اختر الفئة", "err");
           blk = { id: newBid(), t: "p", cat, g: "", rows: 1, hidden: false };
         }

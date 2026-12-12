@@ -449,12 +449,12 @@ window.ShowbizSbLock = (function () {
       ".xside-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}" +
       ".xside-x{background:transparent;color:var(--sb-fg);border:1px solid var(--sb-line);border-radius:10px;padding:10px 14px;font:inherit;cursor:pointer}" +
       ".xside .ct-row{display:flex;align-items:center;gap:4px}" +
-      ".xside .ct-name{flex:1;display:flex;align-items:center;gap:8px;text-align:start;background:transparent;color:var(--sb-fg);border:0;padding:8px 4px;font:inherit;font-size:14px;font-weight:600;border-radius:8px;text-decoration:none;cursor:pointer}" +
+      ".xside .ct-name{flex:1;display:flex;align-items:center;gap:11px;text-align:start;background:transparent;color:var(--sb-fg);border:0;padding:8px 4px;font:inherit;font-size:14px;font-weight:600;border-radius:8px;text-decoration:none;cursor:pointer}" +
       ".xside .ct-name.sub{font-weight:400;font-size:13px}" +
       ".xside .ct-arrow{margin-inline-start:auto;color:var(--sb-muted)}.xside .ct-arrow::after{content:'▸'}.xside .ct-grp.open>.ct-row .ct-arrow::after{content:'▾'}" +
       ".xside .ct-kids{display:none}.xside .ct-grp.open>.ct-kids{display:block}" +
       ".xside .ct-sep{height:1px;background:var(--sb-line);margin:10px 6px}" +
-      ".xside .cico{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0}" +
+      ".xside .cico{display:block;align-self:center;width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0}" +
       ".xside-build{margin-top:14px;font:12px monospace;color:var(--sb-muted);text-align:center;line-height:1.7;direction:ltr;background:var(--sb-bg-2);padding:6px}" +
       ".xside-foot{margin-top:18px;text-align:center;color:var(--sb-muted);font-size:12px}" +
       ".xpref{position:fixed;inset:0;background:rgba(0,0,0,.7);display:flex;align-items:center;justify-content:center;padding:12px;overflow:auto;z-index:50}" +
