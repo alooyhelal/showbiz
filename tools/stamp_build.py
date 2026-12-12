@@ -10,12 +10,14 @@ if not re.fullmatch(r"v\d+", v):
     sys.exit("اكتب رقم النسخة، مثلاً: python tools/stamp_build.py v188")
 root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
-SNIP = ('<!--sb-build--><script>window.SB_BUILD="%s";(function(){try{'
+# الصفحة تبقى مخفية لين يتأكد إنها آخر نسخة (بحد أقصى ثانية ونص)، عشان ما تطلع النسخة القديمة وبعدها تتبدّل
+SNIP = ('<!--sb-build--><script>window.SB_BUILD="%s";(function(){var h=document.documentElement,s=function(){h.style.visibility=""};try{'
+        'h.style.visibility="hidden";setTimeout(s,1500);'
         'var u=new URL(location.href);if(u.searchParams.has("_v")){u.searchParams.delete("_v");history.replaceState(null,"",u.pathname+u.search+u.hash);}'
         'fetch("build.json?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.json():null}).then(function(j){'
-        'var k="sb_build_reload";if(!j||!j.v||j.v===window.SB_BUILD||sessionStorage.getItem(k)===j.v)return;'
+        'var k="sb_build_reload";if(!j||!j.v||j.v===window.SB_BUILD||sessionStorage.getItem(k)===j.v)return s();'
         'sessionStorage.setItem(k,j.v);var n=new URL(location.href);n.searchParams.set("_v",j.v);location.replace(n.href);'
-        '}).catch(function(){});}catch(e){}})();</script><!--/sb-build-->') % v
+        '}).catch(s);}catch(e){s()}})();</script><!--/sb-build-->') % v
 
 asset = re.compile(r'((?:src|href)=")((?![a-z]+:|//|#)[^"?#]+\.(?:js|css))(\?v=[^"]*)?(")')
 for path in sorted(glob.glob(os.path.join(root, "*.html"))):
