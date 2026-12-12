@@ -278,7 +278,7 @@ window.ShowbizSbLock = (function () {
   }
   // ===== الهيدر الكامل في الصفحات الثانية: نفس هيدر الرئيسية =====
   // القائمة: القائمة الجانبية بالأقسام والفئات، المفضلة، الوضع، الشعار، اللغة والعملة، الحساب، السلة
-  // صفحة السلة بدون زر السلة، وصفحات الحساب بدون زر الحساب
+  // صفحة السلة بدون زر السلة
   var XI = {
     menu: '<path d="M4 7h16M4 12h16M4 17h16"/>',
     heart: '<path d="M12 20s-7.5-4.6-7.5-10.2A4.2 4.2 0 0 1 12 7.4a4.2 4.2 0 0 1 7.5 2.4C19.5 15.4 12 20 12 20z"/>',
@@ -310,7 +310,6 @@ window.ShowbizSbLock = (function () {
     }
     var here = (location.pathname.split("/").pop() || "index.html").toLowerCase();
     var noCart = here === "cart.html";
-    var noAcct = /^(account|addresses|orders|delete-account|login|signup|forgot)\.html$/.test(here);
     // الهيدر يغطي عرض الشاشة كامل: الهامش السالب يساوي الحشوة الجانبية للصفحة نفسها
     var cs = getComputedStyle(b);
     var bar = document.createElement("header");
@@ -329,7 +328,7 @@ window.ShowbizSbLock = (function () {
         '<a class="xh-logo" href="index.html" aria-label="Showbiz"><img src="assets/showbiz-logo.jpg" alt="Showbiz" width="44" height="44"></a>' +
         '<div class="xh-side xh-end">' +
           '<button class="xh-btn" type="button" data-xh="pref" aria-label="' + T.pref + '">' + X_PREF + "</button>" +
-          (noAcct ? "" : '<div class="xh-acct"><button class="xh-btn" type="button" data-xh="acct" aria-label="' + (isLoggedIn() ? T.mAcct : T.mLogin) + '">' + xIco("user") + '</button><div class="xh-menu hidden" id="xbMenu"></div></div>') +
+          ('<div class="xh-acct"><button class="xh-btn" type="button" data-xh="acct" aria-label="' + (isLoggedIn() ? T.mAcct : T.mLogin) + '">' + xIco("user") + '</button><div class="xh-menu hidden" id="xbMenu"></div></div>') +
           (noCart ? "" : '<button class="xh-btn" type="button" data-xh="cart" aria-label="' + T.cart + '">' + xIco("cart") + '<span class="xh-n"' + (n ? "" : " hidden") + ">" + n + "</span></button>") +
         "</div>" +
       "</div>";
@@ -491,15 +490,15 @@ window.ShowbizSbLock = (function () {
   var SALE_KEY = "showbiz_has_sale";
   function setDockOffers(has) {
     try { localStorage.setItem(SALE_KEY, has ? "1" : "0"); } catch (e) {}
-    var a = document.querySelector('#sbDock a[data-k="offers"]');
+    var a = document.querySelector('#sbDock a[data-dk="offers"]');
     if (a) a.hidden = !has;
   }
   function setDockOn(key) {
     dockOn = key;
     var nav = document.getElementById("sbDock");
     if (!nav) return;
-    var links = nav.querySelectorAll("a[data-k]");
-    for (var i = 0; i < links.length; i++) links[i].classList.toggle("on", links[i].getAttribute("data-k") === key);
+    var links = nav.querySelectorAll("a[data-dk]");
+    for (var i = 0; i < links.length; i++) links[i].classList.toggle("on", links[i].getAttribute("data-dk") === key);
   }
   function mountDock() {
     var b = document.body;
@@ -521,7 +520,7 @@ window.ShowbizSbLock = (function () {
     nav.innerHTML = items.map(function (it) {
       var cls = it.key === onKey ? " on" : "";
       var badge = it.key === "cart" && n > 0 ? '<span class="bd">' + n + "</span>" : "";
-      return '<a href="' + it.href + '" data-k="' + it.key + '" class="tab' + cls + '"' + (it.hide ? " hidden" : "") + ">" +
+      return '<a href="' + it.href + '" data-dk="' + it.key + '" class="tab' + cls + '"' + (it.hide ? " hidden" : "") + ">" +
         '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + DOCK_SVG[it.ic] + "</svg>" +
         badge + '<span class="tl">' + it.label + "</span></a>";
     }).join("");
