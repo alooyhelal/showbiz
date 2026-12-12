@@ -2,18 +2,18 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
-<!--sb-build--><script>window.SB_BUILD="v188";(function(){try{var u=new URL(location.href);if(u.searchParams.has("_v")){u.searchParams.delete("_v");history.replaceState(null,"",u.pathname+u.search+u.hash);}fetch("build.json?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.json():null}).then(function(j){var k="sb_build_reload";if(!j||!j.v||j.v===window.SB_BUILD||sessionStorage.getItem(k)===j.v)return;sessionStorage.setItem(k,j.v);var n=new URL(location.href);n.searchParams.set("_v",j.v);location.replace(n.href);}).catch(function(){});}catch(e){}})();</script><!--/sb-build-->
-<link rel="stylesheet" href="theme.css?v=v188">
+<!--sb-build--><script>window.SB_BUILD="v189";(function(){try{var u=new URL(location.href);if(u.searchParams.has("_v")){u.searchParams.delete("_v");history.replaceState(null,"",u.pathname+u.search+u.hash);}fetch("build.json?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.json():null}).then(function(j){var k="sb_build_reload";if(!j||!j.v||j.v===window.SB_BUILD||sessionStorage.getItem(k)===j.v)return;sessionStorage.setItem(k,j.v);var n=new URL(location.href);n.searchParams.set("_v",j.v);location.replace(n.href);}).catch(function(){});}catch(e){}})();</script><!--/sb-build-->
+<link rel="stylesheet" href="theme.css?v=v189">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover, maximum-scale=1, user-scalable=no">
 <title>Showbiz — السلة والدفع</title>
-<script src="version.js?v=v188"></script>
-<script src="shared.js?v=v188"></script>
-<script src="auth-modal.js?v=v188"></script>
-<script src="flags.js?v=v188"></script>
-<script src="currency-logos.js?v=v188"></script>
-<script src="shipping.js?v=v188"></script>
-<script src="coupon.js?v=v188"></script>
-<script src="ui.js?v=v188"></script>
+<script src="version.js?v=v189"></script>
+<script src="shared.js?v=v189"></script>
+<script src="auth-modal.js?v=v189"></script>
+<script src="flags.js?v=v189"></script>
+<script src="currency-logos.js?v=v189"></script>
+<script src="shipping.js?v=v189"></script>
+<script src="coupon.js?v=v189"></script>
+<script src="ui.js?v=v189"></script>
 <style>
   :root { --bg:var(--sb-bg); --fg:var(--sb-fg); --card:var(--sb-card); --card2:var(--sb-card2); --line:var(--sb-line); --muted:var(--sb-muted); --blue:var(--sb-acc); --orange:var(--sb-acc); --orange-d:var(--sb-acc-d); --dot:var(--sb-line-2); --ok:#7ee2a8; --err:#ffb4bf; color-scheme:dark; }
   * { box-sizing:border-box; }
@@ -195,8 +195,8 @@
   </div>
 </div>
 
-<script src="locations.js?v=v188"></script>
-<script src="addr-fields.js?v=v188"></script>
+<script src="locations.js?v=v189"></script>
+<script src="addr-fields.js?v=v189"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.50.0/dist/umd/supabase.js" onerror="document.write('<script src=\'https://unpkg.com/@supabase/supabase-js@2.50.0/dist/umd/supabase.js\'><\/script>')"></script>
 <script>
   const SUPABASE_URL = "https://fgfteqzwmtxiluqvtrak.supabase.co";
@@ -613,7 +613,7 @@
     const ship = free ? 0 : shipPick.price;
     const row = {
       customer_id: me.id, country: state.country, status: "test-not-sent-to-cj",
-      items: lines.map(l => ({ pid: l.p.pid, vid: l.vid, sku: l.v.sku, name: l.p.nameEn, variant: l.v.key, qty: l.qty, unitUSD: l.v.price })),
+      items: lines.map(l => ({ pid: l.p.pid, vid: l.vid, sku: l.v.sku, name: l.p.nameEn, variant: l.v.key, qty: l.qty, unitUSD: l.v.price, wasUSD: l.v.dname ? (Number(l.v.dcmp) || null) : null })),
       shipping_address: {
         id: addr.id, label: addr.label, text: addrText(addr), fields: addr.fields || {},
         phone: addr.phone, recipient: addr.recipient || "", path: addr.path || [], country: addr.country
