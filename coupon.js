@@ -4,7 +4,24 @@
 (function () {
   "use strict";
   function pids(c) { return (c && Array.isArray(c.pids) ? c.pids : []).map(String); }
-  function lineOk(c, l) { return !c || c.scope === "all" || pids(c).indexOf(String(l.p && l.p.pid)) >= 0; }
+  // المنتج عليه خصم من «خصم على المنتجات» (في الذاكرة p.disc، وفي لقطة السلة v.dname)
+  function onSale(l) { return !!((l.p && l.p.disc) || (l.v && l.v.dname)); }
+  // اسم الخصم، والسعر قبله بالدولار (0 إذا ما ينعرض)، وكم وفّر الزبون في الوحدة
+  function saleInfo(l) {
+    if (!onSale(l)) return { name: "", old: 0, saved: 0 };
+    var name = (l.p && l.p.disc && l.p.disc.name) || l.v.dname || "";
+    var before = l.p && l.p.disc ? Number(l.v.compareAt) || 0 : Number(l.v.dcmp) || 0;
+    var show = l.p && l.p.disc ? l.p.disc.old : !!l.v.dold;
+    var saved = Math.max(0, before - (Number(l.v.price) || 0));
+    return { name: name, old: show && saved > 0 ? before : 0, saved: saved };
+  }
+  function savedUSD(lines) { return lines.reduce(function (s, l) { return s + saleInfo(l).saved * l.qty; }, 0); }
+  // الكوبون ما يشمل المنتج المخفّض إلا إذا انفعّل «يشمل المنتجات المخفّضة»
+  function lineOk(c, l) {
+    if (!c) return true;
+    if (!c.include_sale && onSale(l)) return false;
+    return c.scope === "all" || pids(c).indexOf(String(l.p && l.p.pid)) >= 0;
+  }
   function sum(lines) { return lines.reduce(function (s, l) { return s + l.v.price * l.qty; }, 0); }
   function minOk(c, lines, rate) { return !!c && sum(lines) * rate + 1e-9 >= (Number(c.min_order_bhd) || 0); }
   function hasItems(c, lines) { return lines.some(function (l) { return lineOk(c, l); }); }
@@ -43,5 +60,5 @@
     if (c.kind === "ship") return p("cpn-green", T("cpnShip"));
     return "";
   }
-  window.ShowbizCoupon = { lineOk: lineOk, minOk: minOk, hasItems: hasItems, discountUSD: discountUSD, freeShip: freeShip, check: check, errText: errText, noteHTML: noteHTML };
+  window.ShowbizCoupon = { lineOk: lineOk, minOk: minOk, hasItems: hasItems, discountUSD: discountUSD, freeShip: freeShip, check: check, errText: errText, noteHTML: noteHTML, onSale: onSale, saleInfo: saleInfo, savedUSD: savedUSD };
 })();

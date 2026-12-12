@@ -21,7 +21,7 @@
       freeMsg: "مبروك، شحنك مجاني لهذا الطلب", freeIn: "التوصيل المجاني",
       tierLeft: "باقي {x} لمستوى الخصم", tierDone: "وصلت لمستوى الخصم",
       wish: "حفظ في المفضلة", remove: "حذف", addCart: "إضافة للسلة", details: "التفاصيل", coupon: "عندي كود خصم", apply: "تطبيق", couponBad: "الكود غير صحيح",
-      productsVal: "قيمة المنتجات", discount: "الخصم", shipping: "الشحن",
+      productsVal: "قيمة المنتجات", saved: "وفّرت", discount: "الخصم", shipping: "الشحن",
       shipLater: "يُحسب بعد اختيار العنوان", grand: "الإجمالي",
       shipInfo: "رسوم التوصيل تُحسب حسب الوزن والدولة",
       suggest: "مقترحة لك", recent: "شاهدتها مؤخراً", add: "إضافة", lowStock: "باقي قطعة وحدة",
@@ -35,7 +35,7 @@
       freeMsg: "Congrats, your shipping is free on this order", freeIn: "Free delivery",
       tierLeft: "{x} more to reach the next tier", tierDone: "You reached the next tier",
       wish: "Save to wishlist", remove: "Remove", addCart: "Add to cart", details: "Details", coupon: "Have a discount code?", apply: "Apply", couponBad: "Invalid code",
-      productsVal: "Products", discount: "Discount", shipping: "Shipping",
+      productsVal: "Products", saved: "You saved", discount: "Discount", shipping: "Shipping",
       shipLater: "Calculated after choosing an address", grand: "Total",
       shipInfo: "Delivery fee depends on weight and country",
       suggest: "Suggested for you", recent: "Recently viewed", add: "Add", lowStock: "Only 1 left",
@@ -376,6 +376,7 @@
     var out = !!l.v.unavailable;
     var on = (st().unsel || []).indexOf(l.vid) < 0;
     var wished = wishedPids().indexOf(String(l.p.pid)) >= 0;
+    var si = window.ShowbizCoupon ? ShowbizCoupon.saleInfo(l) : { name: "", old: 0 };
     return '<div class="sd-line' + (out ? ' sd-out' : '') + '">' +
       (out ? '<span class="sd-chk-off" aria-hidden="true"></span>'
            : '<input type="checkbox" class="sd-chk" data-ui="sel" data-vid="' + esc(l.vid) + '" ' + (on ? "checked" : "") + '>') +
@@ -383,7 +384,8 @@
       '<div class="sd-info"><div class="sd-name">' + esc(pName(l.p)) + '</div>' +
       (l.v.key ? '<div class="sd-var">' + esc(variantLabel(l.v)) + '</div>' : '') +
       (out ? '<div class="sd-oos">' + tr("outOfStock") + '</div>'
-           : '<div class="sd-price">' + fmt(localPrice(l.v.price)) + '</div><div class="sd-days">' + CFG.days[lang()] + '</div>') +
+           : '<div class="sd-price">' + fmt(localPrice(l.v.price)) + (si.old ? ' <s class="sd-old">' + fmt(localPrice(si.old)) + '</s>' : '') + '</div>' +
+             (si.name ? '<div class="sd-dname">' + esc(si.name) + '</div>' : '') + '<div class="sd-days">' + CFG.days[lang()] + '</div>') +
       '<div class="sd-ctl">' +
         (out ? '' : '<span class="sd-qty"><button data-ui="dec" data-vid="' + esc(l.vid) + '" aria-label="−">−</button><span>' + l.qty + '</span><button data-ui="inc" data-vid="' + esc(l.vid) + '" aria-label="+">+</button></span>') +
         '<button class="sd-ic sd-heart ' + (wished ? "on" : "") + '" data-ui="wish" data-pid="' + esc(l.p.pid) + '" aria-label="' + tr("wish") + '">' + heartSVG() + '</button>' +
@@ -419,6 +421,8 @@
     var v = totalsValue();
     var rows = '<div class="sd-row"><span>' + tr("productsVal") + '</span><span>' + fmt(v.sub) + '</span></div>';
     if (v.disc > 0) rows += '<div class="sd-row"><span>' + tr("discount") + '</span><span>- ' + fmt(v.disc) + '</span></div>';
+    var savedP = window.ShowbizCoupon ? localPrice(ShowbizCoupon.savedUSD(selLines())) : 0;
+    if (savedP > 0) rows += '<div class="sd-row sd-ok"><span>' + tr("saved") + '</span><span>' + fmt(savedP) + '</span></div>';
     if (v.free) {
       rows += '<div class="sd-row sd-ok"><span>' + tr("shipping") + '</span><span>' + tr("freeMsg") + '</span></div>';
     } else {
@@ -569,6 +573,7 @@
     ".sd-name{font-weight:700;line-height:1.5;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}",
     ".sd-var,.sd-days,.sd-muted{color:var(--sb-muted);font-size:12px}",
     ".sd-price{color:var(--sb-acc);font-weight:700;margin-top:2px}",
+    ".sd-old{color:var(--sb-muted);font-weight:400;font-size:12px}.sd-dname{font-size:12px;color:var(--sb-muted)}",
     ".sd-ctl{display:flex;gap:6px;align-items:center;justify-content:space-between;margin-top:8px;flex-wrap:nowrap}",
     ".sd-qty{display:inline-flex;align-items:center;gap:0;border:1px solid var(--sb-line);border-radius:10px;overflow:hidden;height:34px}",
     ".sd-qty button{width:32px;height:100%;padding:0;border:0;background:transparent;color:var(--sb-fg);cursor:pointer;font-size:16px;display:flex;align-items:center;justify-content:center}",
