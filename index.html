@@ -122,6 +122,7 @@
   .crow { display:flex; gap:12px; align-items:center; padding:10px 0; border-bottom:1px solid var(--line); }
   .crow img { width:72px; height:72px; object-fit:contain; background:#f3f4f6; border-radius:10px; }
   .cinfo { flex:1; }
+  .cpn-msg{font-size:13px;line-height:1.6;margin:6px 0 0}.cpn-red{color:#ff8593}.cpn-green{color:#7ee2a8}
   .couponrow { display:flex; gap:8px; } .couponrow input { margin:0; } .couponrow button { white-space:nowrap; }
   .addrpick { display:block; cursor:pointer; margin-bottom:8px; position:relative; }
   .addrpick .flagc { position:absolute; top:12px; inset-inline-end:14px; line-height:0; }
@@ -477,7 +478,7 @@
       qty:"الكمية", cart:"السلة", cartTitle:"سلة المشتريات", empty:"السلة فارغة", grand:"الإجمالي",
       productsVal:"قيمة المنتجات", discount:"الخصم", shipping:"رسوم التوصيل", shipLater:"تُحدد بعد اختيار العنوان",
       shippingNote:"رسوم التوصيل تُضاف عند تحديد العنوان", coupon:"هل لديك كود خصم؟", apply:"تطبيق",
-      couponBad:"كود الخصم غير صحيح", couponOk:"تم تطبيق كود الخصم", removeCoupon:"إزالة الكود", couponExpired:"كود الخصم منتهي", couponUsed:"كود الخصم مستخدم", couponErr:"تعذر التحقق من الكود، جرّب مرة ثانية", couponMin:"الكود يشتغل لما تكون قيمة المنتجات {x} أو أكثر", couponNoItems:"الكود ما يشمل المنتجات اللي في سلتك",
+      couponBad:"كود الخصم غير صحيح", couponOk:"تم تطبيق كود الخصم", cpnBad:"الكود ( {c} ) غير صحيح", cpnExpired:"الكود ( {c} ) منتهي", cpnUsed:"الكود ( {c} ) مستخدم", cpnErr:"تعذر التحقق من الكود، جرّب مرة ثانية", cpnMin:"الكود ( {c} ) صالح للطلبات بمبلغ : {x} وما فوق", cpnLeft:"المتبقي للاستفادة من كود الخصم : {x}", cpnNoItems:"الكود ( {c} ) ما يشمل المنتجات اللي في سلتك", cpnPct:"الكود ( {c} ) تم تطبيق خصم بنسبة {p}%", cpnShip:"الكود ( {c} ) تم تطبيق الشحن المجاني لك", removeCoupon:"إزالة الكود",
       keepShopping:"متابعة التسوق", checkout:"إتمام الطلب",
       pickAddr:"عنوان التوصيل", addAddrBtn:"إضافة عنوان جديد", noAddrCountry:"ما عندك عنوان محفوظ لهذي الدولة. أضف عنوان أولًا", noAddrAny:"ما عندك عناوين محفوظة بعد. أضف عنوان أولًا",
       pickAddrErr:"اختر عنوان التوصيل أولًا",
@@ -505,7 +506,7 @@
       qty:"Quantity", cart:"Cart", cartTitle:"Shopping cart", empty:"Your cart is empty", grand:"Total",
       productsVal:"Products", discount:"Discount", shipping:"Delivery fee", shipLater:"Set after choosing address",
       shippingNote:"Delivery fee is added once you choose an address", coupon:"Have a discount code?", apply:"Apply",
-      couponBad:"Invalid discount code", couponOk:"Discount code applied", removeCoupon:"Remove code", couponExpired:"This discount code has expired", couponUsed:"This discount code has already been used", couponErr:"Couldn't check the code. Try again.", couponMin:"This code works on orders of {x} or more", couponNoItems:"This code doesn't cover the items in your cart",
+      couponBad:"Invalid discount code", couponOk:"Discount code applied", cpnBad:"Code ( {c} ) is invalid", cpnExpired:"Code ( {c} ) has expired", cpnUsed:"Code ( {c} ) has already been used", cpnErr:"Could not check the code. Try again.", cpnMin:"Code ( {c} ) is valid on orders of {x} or more", cpnLeft:"Add {x} more to use this discount code", cpnNoItems:"Code ( {c} ) does not cover the items in your cart", cpnPct:"Code ( {c} ) applied: {p}% off", cpnShip:"Code ( {c} ) applied: free shipping", removeCoupon:"Remove code",
       keepShopping:"Keep shopping", checkout:"Checkout",
       pickAddr:"Delivery address", addAddrBtn:"Add new address", noAddrCountry:"You have no saved address for this country. Add one first", noAddrAny:"You have no saved addresses yet. Add one first",
       pickAddrErr:"Choose a delivery address first",
@@ -671,15 +672,8 @@
   // كوبون الخصم: الحساب في coupon.js (نفسه في السلة الجانبية وصفحة الدفع)
   const discountUSD = () => ShowbizCoupon.discountUSD(state.cpn, selLines(), RATE_BHD);
   const cpnFreeShip = () => ShowbizCoupon.freeShip(state.cpn, selLines(), RATE_BHD);
-  const cpnMinOk = () => ShowbizCoupon.minOk(state.cpn, selLines(), RATE_BHD);
-  const cpnHasItems = () => ShowbizCoupon.hasItems(state.cpn, selLines());
-  // ملاحظة تحت الكود إذا ما انطبق
-  function cpnNote() {
-    if (!state.cpn) return "";
-    if (!cpnMinOk()) return t("couponMin").replace("{x}", fmt(localPrice((Number(state.cpn.min_order_bhd) || 0) / RATE_BHD)));
-    if (!cpnHasItems()) return t("couponNoItems");
-    return "";
-  }
+  // رسالة الكوبون تحت الكود (حمراء أو خضراء)، تتحدث مع كل تغيير في السلة
+  const cpnNoteHTML = () => ShowbizCoupon.noteHTML(state.cpn, selLines(), RATE_BHD, { t, fmt, local: localPrice, esc });
 
   // ===== العناوين المحفوظة (من صفحة عناويني) =====
   // تقرأ نفس المفتاح اللي تكتب فيه صفحة addresses.html، وتعرض عناوين الدولة المختارة بس
@@ -1317,13 +1311,13 @@
     const r = await ShowbizCoupon.check(sb, code);
     cpnBusy = false;
     if (r.ok) { state.coupon = r.code; state.cpn = r; save(); render(); return null; }
-    return ShowbizCoupon.msgKey(r);
+    return ShowbizCoupon.errText(r, code, t);
   }
   async function applyCoupon() {
     const code = (document.getElementById("cpn")?.value || "").trim().toUpperCase();
-    const k = await applyCouponCode(code);
+    const msg = await applyCouponCode(code);
     const m = document.getElementById("cpnMsg");
-    if (k && m) m.textContent = t(k);
+    if (msg && m) m.textContent = msg;
   }
   // الكود المحفوظ في الجهاز ينفحص من جديد عند فتح المتجر (يمكن انتهى أو انوقف)
   async function recheckCoupon() {
@@ -1992,9 +1986,9 @@
     const disc = discountUSD();
     const outN = lines.filter(l => l.v.unavailable).length;
     const couponLine = state.coupon
-      ? `<div class="row"><span class="muted" dir="ltr">${esc(state.coupon)}</span><button class="linkbtn" data-action="removeCoupon">${t("removeCoupon")}</button></div>${cpnNote() ? `<p class="muted">${esc(cpnNote())}</p>` : ""}`
+      ? `<div class="row"><span class="muted" dir="ltr">${esc(state.coupon)}</span><button class="linkbtn" data-action="removeCoupon">${t("removeCoupon")}</button></div>${cpnNoteHTML()}`
       : `<div class="couponrow"><input id="cpn" placeholder="${t("coupon")}"><button class="ghost" data-action="applyCoupon">${t("apply")}</button></div>
-         <p id="cpnMsg" class="muted"></p>`;
+         <p id="cpnMsg" class="cpn-msg cpn-red"></p>`;
     return `
       <h3>${t("cartTitle")}</h3>
       ${outN ? `<div class="sd-alert">${t("someOut")}</div>` : ""}
