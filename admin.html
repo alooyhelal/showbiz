@@ -5,9 +5,9 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
 <meta charset="utf-8">
-<!--sb-build--><script>window.SB_BUILD="v194";(function(){try{var u=new URL(location.href);if(u.searchParams.has("_v")){u.searchParams.delete("_v");history.replaceState(null,"",u.pathname+u.search+u.hash);}fetch("build.json?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.json():null}).then(function(j){var k="sb_build_reload";if(!j||!j.v||j.v===window.SB_BUILD||sessionStorage.getItem(k)===j.v)return;sessionStorage.setItem(k,j.v);var n=new URL(location.href);n.searchParams.set("_v",j.v);location.replace(n.href);}).catch(function(){});}catch(e){}})();</script><!--/sb-build-->
+<!--sb-build--><script>window.SB_BUILD="v195";(function(){try{var u=new URL(location.href);if(u.searchParams.has("_v")){u.searchParams.delete("_v");history.replaceState(null,"",u.pathname+u.search+u.hash);}fetch("build.json?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.json():null}).then(function(j){var k="sb_build_reload";if(!j||!j.v||j.v===window.SB_BUILD||sessionStorage.getItem(k)===j.v)return;sessionStorage.setItem(k,j.v);var n=new URL(location.href);n.searchParams.set("_v",j.v);location.replace(n.href);}).catch(function(){});}catch(e){}})();</script><!--/sb-build-->
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://unpkg.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; media-src 'self' blob: https:; connect-src 'self' https://fgfteqzwmtxiluqvtrak.supabase.co wss://fgfteqzwmtxiluqvtrak.supabase.co https://shrill-math-8abeshowbiz-api.alooyhelal.workers.dev; object-src 'none'; base-uri 'self'; form-action 'self'">
-<link rel="stylesheet" href="theme.css?v=v194">
+<link rel="stylesheet" href="theme.css?v=v195">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
 <title>لوحة التحكم | Showbiz</title>
@@ -171,6 +171,32 @@
   @media (min-width:640px){.cu-bar{grid-template-columns:2fr 1fr 1fr}}
   .cu-card{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;width:100%;text-align:start;padding:12px 14px;border:1px solid var(--line);border-radius:14px;background:var(--card);color:inherit;font:inherit;cursor:pointer}
   .cu-card:hover{border-color:var(--acc)}
+  .or-st{font-size:12px;font-weight:700;padding:3px 10px;border-radius:999px;border:1px solid var(--line);align-self:center;white-space:nowrap;color:var(--mut)}
+  .or-st.st-processing,.or-st.st-shipped,.or-st.st-in_transit{color:var(--acc);border-color:color-mix(in srgb,var(--acc) 45%,transparent)}
+  .or-st.st-delivered{color:var(--ok);border-color:color-mix(in srgb,var(--ok) 45%,transparent)}
+  .or-st.st-cancelled{color:var(--err);border-color:color-mix(in srgb,var(--err) 45%,transparent)}
+  .or-head{display:flex;justify-content:space-between;align-items:center;font-weight:700;margin-bottom:12px}
+  .or-steps{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;margin:0 0 14px}
+  .or-steps span{font-size:11px;text-align:center;color:var(--mut);padding-top:8px;border-top:3px solid var(--line);line-height:1.3}
+  .or-steps span.on{color:var(--fg);border-top-color:var(--acc)}
+  .or-kv{display:flex;justify-content:space-between;gap:12px;padding:7px 0;border-bottom:1px solid var(--line);font-size:14px}
+  .or-kv:last-child{border-bottom:0}
+  .or-kv>span:last-child{text-align:end}
+  .or-h{margin:16px 0 6px;font-size:14px}
+  .or-item{display:flex;justify-content:space-between;gap:10px;padding:6px 0;font-size:14px}
+  .or-link{margin-top:10px;width:100%}
+  .os-tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:12px 0}
+  @media (min-width:860px){.os-tiles{grid-template-columns:repeat(4,minmax(0,1fr))}}
+  .os-tile{border:1px solid var(--line);border-radius:14px;background:var(--card);padding:12px 14px;display:flex;flex-direction:column;gap:6px;min-width:0}
+  .os-tile small{color:var(--mut)}
+  .os-tile b{font-size:19px;overflow-wrap:anywhere}
+  .os-chart{display:block;width:100%;height:180px}
+  .os-chart rect{fill:var(--acc)}
+  .os-chart line{stroke:var(--line)}
+  .os-chart text{fill:var(--mut);font-size:11px}
+  .os-two{display:grid;gap:12px;margin:12px 0}
+  @media (min-width:860px){.os-two{grid-template-columns:1fr 1fr}}
+  .os-xl{margin-inline-start:auto}
   .cu-name{font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   .cu-ctry{font-size:12px;color:var(--mut);align-self:center}
   .cu-ph,.cu-em{font-size:13px;color:var(--mut);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:start}
@@ -613,10 +639,10 @@
 <div class="toasts" id="toasts" aria-live="polite"></div>
 
 <!-- السكربتات بعد محتوى الصفحة: الصفحة تطلع قبل ما تخلص تنزل -->
-<script src="admin-i18n.js?v=v194"></script>
+<script src="admin-i18n.js?v=v195"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.50.0/dist/umd/supabase.js" integrity="sha384-K0oxqktRvaThvYgGL4G+OK2Ih6VS6Uyu7j3+7WJgp/uWM0Yv6Xi4YEiw0BB+mPfi" crossorigin="anonymous"></script>
-<script src="strips.js?v=v194"></script>
-<script src="cj-fetch.js?v=v194"></script>
+<script src="strips.js?v=v195"></script>
+<script src="cj-fetch.js?v=v195"></script>
 <script>
 (function () {
   "use strict";
@@ -739,6 +765,7 @@
     if (!location.hash) history.replaceState(null, "", "#home");
     startIdle();
     route();
+    setTimeout(monthReportPrompt, 1200);
   }
 
   function setupLink() { return /type=(invite|recovery)/.test(location.hash); }
@@ -848,6 +875,7 @@
     categories: svgIc('<path d="M3 7h7l2 2h9v10H3z"/>'),
     banners: svgIc('<rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="M21 16l-5-5-8 8"/>'),
     orders: svgIc('<path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/>'),
+    chart: svgIc('<path d="M4 20V4M4 20h16"/><path d="M8 16v-4M12 16V8M16 16v-6"/>'),
     customers: svgIc('<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.3 3.5-5 6.5-5s5.7 1.7 6.5 5"/><circle cx="17" cy="9" r="2.5"/><path d="M17 14.5c2.2.3 3.8 1.9 4.5 4.5"/>'),
     settings: svgIc('<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/>'),
     user: svgIc('<circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/>'),
@@ -879,7 +907,7 @@
   I.message = svgIc('<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>');
   I.tag = svgIc('<path d="M20.6 13.4l-7.2 7.2a2 2 0 0 1-2.8 0L3 12V3h9l8.6 8.6a2 2 0 0 1 0 2.8z"/><circle cx="7.5" cy="7.5" r="1.5"/>');
   const ICONS = { home: I.home, store: I.products, ads: I.megaphone, sales: I.orders, system: I.settings,
-    products: I.products, homepage: I.phone, categories: I.categories, banners: I.banners, homeimg: I.grid, coupons: I.ticket, orders: I.orders, customers: I.customers,
+    products: I.products, homepage: I.phone, categories: I.categories, banners: I.banners, homeimg: I.grid, coupons: I.ticket, orders: I.orders, chart: I.chart, customers: I.customers,
     "settings-store": I.sliders, maintenance: I.wrench, footer: I.footer, contact: I.message, account: I.shield };
   // شجرة القائمة: الأيقونة للعناصر الرئيسية فقط، والباقي بخط متقطع مثل القائمة المرجعية
   const NAV = [
@@ -898,6 +926,7 @@
       ] }
     ] },
     { id: "sales", label: "المبيعات", icon: "sales", children: [
+      { id: "orders-summary", label: "ملخص الطلبات", icon: "chart" },
       { id: "orders", label: "الطلبات", icon: "orders" },
       { id: "customers", label: "الزبائن", icon: "customers" }
     ] },
@@ -2901,43 +2930,302 @@
     toast("تم حفظ التعديلات");
   }
 
-  // ===== الطلبات (قراءة مباشرة من Supabase) =====
-  const ORDER_STATUS = ["pending", "paid", "processing", "shipped", "delivered", "cancelled"];
+  // ===== الطلبات (قراءة مباشرة من Supabase، عرض بس) =====
+  // مراحل الطلب نفسها اللي يشوفها الزبون في «طلباتي». الطلب الجديد (أو اللي ما انرسل لـ CJ) = تم الطلب
+  const OST = { placed: "تم الطلب", processing: "قيد التجهيز", shipped: "تم الشحن", in_transit: "في الطريق", delivered: "تم التوصيل", cancelled: "ملغي" };
+  const OST_KEYS = Object.keys(OST);
+  const ostKey = (s) => (OST[s] ? s : "placed");
+  const trI = (t) => (window.ShowbizI18n ? window.ShowbizI18n.tr(t) : t);
+  const RATE_BHD_USD = 0.377;
+  const ORD_COLS = "id,created_at,status,country,items,contact,coupon,subtotal,discount,shipping,total,tracking_number,carrier,tracking_url,tracking_status,tracking_updated_at,eta";
+  // كل الطلبات في الفترة، على دفعات (1000 بكل مرة)
+  async function fetchOrders(from, to) {
+    const out = [];
+    for (let i = 0; i < 50; i++) {
+      let q = sb.from("orders").select(ORD_COLS).order("created_at", { ascending: false }).range(i * 1000, i * 1000 + 999);
+      // created_at محفوظ نص بصيغة «2026-12-01 08:00:00+00»، فالحدود بنفس الصيغة عشان المقارنة تكون صح
+      const pg = (d) => d.toISOString().replace("T", " ").slice(0, 19);
+      if (from) q = q.gte("created_at", pg(from));
+      if (to) q = q.lt("created_at", pg(to));
+      const { data, error } = await withTimeout(q, 20000);
+      if (error) throw new Error(error.message);
+      out.push(...(data || []));
+      if (!data || data.length < 1000) break;
+    }
+    return out;
+  }
+  const fmtLocal = (o) => {
+    const dec = o.country === "BH" || o.country === "KW" || o.country === "OM" ? 3 : 2;
+    const c = CUR_SYM[o.country] || ["", ""];
+    return o.total != null ? (Number(o.total) || 0).toFixed(dec) + " " + c[adminLang() === "en" ? 1 : 0] : "—";
+  };
+  const CUR_SYM = { BH: ["د.ب", "BHD"], SA: ["ر.س", "SAR"], AE: ["د.إ", "AED"], KW: ["د.ك", "KWD"], QA: ["ر.ق", "QAR"], OM: ["ر.ع", "OMR"] };
+  const ordNo = (o) => String(o.id).slice(0, 8);
+  const ordCust = (o) => (o.contact && o.contact.name) || "—";
+
+  let ordQ = "", ordSt = "all";
   async function viewOrders() {
-    const { data, error } = await sb.from("orders").select("*").order("created_at", { ascending: false }).limit(100);
-    if (error) {
-      $("view").innerHTML = '<div class="head"><div class="grow"><h2>الطلبات</h2></div></div><div class="empty">ما انقرأت الطلبات: ' + esc(error.message) + "</div>";
+    let rows;
+    try { rows = await fetchOrders(null, null); }
+    catch (e) {
+      $("view").innerHTML = '<div class="pk-head cp-head"><h2>الطلبات</h2></div><div class="empty">' + esc("ما انقرأت الطلبات: " + e.message) + "</div>";
       return;
     }
     $("view").innerHTML =
-      '<div class="head"><div class="grow"><h2>الطلبات</h2><p>آخر 100 طلب. اضغط على الطلب لتغيير الحالة أو إضافة رقم التتبع.</p></div></div>' +
-      (data.length ? '<div class="tbl-wrap"><table><thead><tr><th>التاريخ</th><th>رقم الطلب</th><th>الحالة</th><th>الإجمالي</th><th>التتبع</th></tr></thead><tbody>' +
-        data.map((o) => '<tr class="click" data-oid="' + esc(o.id) + '"><td data-label="التاريخ">' + esc(fmtDate(o.created_at)) + '</td><td data-label="رقم الطلب">' + esc(String(o.id).slice(0, 8)) + '</td><td data-label="الحالة">' + esc(o.status || "—") + '</td><td data-label="الإجمالي">' + esc(o.total != null ? o.total : "—") + '</td><td data-label="التتبع">' + esc(o.tracking_number || "—") + "</td></tr>").join("") +
-        "</tbody></table></div>" : '<div class="empty">ما فيه طلبات بعد</div>');
-    $("view").onclick = (e) => {
-      const tr = e.target.closest("[data-oid]");
-      if (tr) openOrder(data.find((o) => String(o.id) === tr.dataset.oid));
+      '<div class="pk-head cp-head"><h2>الطلبات</h2><span class="muted" dir="ltr">' + rows.length + "</span></div>" +
+      '<div class="pk-bar cu-bar"><input class="input" id="orQ" type="search" placeholder="ابحث برقم الطلب أو اسم الزبون" value="' + esc(ordQ) + '">' +
+      '<select class="input" id="orSt" aria-label="الحالة"><option value="all">كل الحالات</option>' +
+      OST_KEYS.map((k) => '<option value="' + k + '"' + (ordSt === k ? " selected" : "") + ">" + OST[k] + "</option>").join("") + "</select></div>" +
+      '<div id="orList"></div>';
+    const draw = () => {
+      const q = ordQ.trim().toLowerCase();
+      const list = rows.filter((o) => (ordSt === "all" || ostKey(o.status) === ordSt) &&
+        (!q || ordNo(o).toLowerCase().includes(q) || ordCust(o).toLowerCase().includes(q)));
+      $("orList").innerHTML = list.length
+        ? '<div class="pk-list">' + list.map((o) => '<button type="button" class="cu-card or-card" data-oid="' + esc(o.id) + '">' +
+            '<span class="cu-name"><bdi dir="ltr">#' + esc(ordNo(o)) + '</bdi></span><span class="or-st st-' + ostKey(o.status) + '">' + OST[ostKey(o.status)] + "</span>" +
+            '<span class="cu-ph">' + esc(ordCust(o)) + " · <span>" + esc(ctryName(o.country)) + "</span></span>" + '<span class="cu-em"><bdi>' + esc(fmtLocal(o)) + "</bdi> · " + esc(fmtDate(o.created_at)) + "</span></button>").join("") + "</div>"
+        : '<div class="empty">ما فيه طلبات</div>';
     };
+    draw();
+    $("orQ").oninput = (e) => { ordQ = e.target.value; draw(); };
+    $("orSt").onchange = (e) => { ordSt = e.target.value; draw(); };
+    $("orList").onclick = (e) => { const b = e.target.closest("[data-oid]"); if (b) openOrder(rows.find((o) => String(o.id) === b.dataset.oid)); };
   }
   function openOrder(o) {
     if (!o) return;
-    const m = document.createElement("div");
-    m.className = "modal";
-    m.innerHTML = '<div class="box" role="dialog" aria-modal="true"><h3>الطلب ' + esc(String(o.id).slice(0, 8)) + '</h3>' +
-      '<p class="muted" style="margin:0 0 12px">' + esc(fmtDate(o.created_at)) + " · الإجمالي: " + esc(o.total != null ? o.total : "—") + "</p>" +
-      '<label class="field"><span>الحالة</span><select class="input" id="oStatus">' + ORDER_STATUS.map((s) => '<option value="' + s + '"' + (o.status === s ? " selected" : "") + ">" + s + "</option>").join("") + "</select></label>" +
-      '<label class="field"><span>رقم التتبع</span><input class="input" id="oTrack" value="' + esc(o.tracking_number || "") + '"></label>' +
-      '<div class="acts"><button class="btn ghost" data-close>إغلاق</button><button class="btn primary" data-osave>حفظ</button></div></div>';
-    const close = () => m.remove();
-    m.addEventListener("click", (e) => { if (e.target === m || e.target.closest("[data-close]")) close(); });
-    m.querySelector("[data-osave]").onclick = async () => {
-      const { error } = await sb.from("orders").update({ status: $("oStatus").value, tracking_number: $("oTrack").value.trim() || null }).eq("id", o.id);
-      if (error) return toast("تعذر الحفظ: " + error.message, "err");
-      toast("تم حفظ الطلب"); close(); viewOrders();
-    };
-    document.body.appendChild(m);
+    const k = ostKey(o.status);
+    const steps = OST_KEYS.filter((x) => x !== "cancelled");
+    const at = steps.indexOf(k);
+    const items = (Array.isArray(o.items) ? o.items : []).map((it) =>
+      '<div class="or-item"><span>' + esc(it.name || "") + (it.variant ? ' <span class="muted">' + esc(String(it.variant).replace(/-/g, " · ")) + "</span>" : "") + '</span><span dir="ltr">×' + (Number(it.qty) || 1) + "</span></div>").join("");
+    const row = (l, v) => v ? '<div class="or-kv"><span class="muted">' + l + "</span><span>" + v + "</span></div>" : "";
+    const trk = o.tracking_number
+      ? row("رقم التتبع", '<bdi dir="ltr">' + esc(o.tracking_number) + "</bdi>") + row("شركة الشحن", esc(o.carrier || "")) +
+        row("حالة الشحنة", esc(o.tracking_status || "")) + row("موعد الوصول", esc(o.eta || "")) +
+        row("آخر تحديث", o.tracking_updated_at ? esc(fmtDate(o.tracking_updated_at)) : "") +
+        (/^https:\/\//.test(o.tracking_url || "") ? '<a class="btn ghost or-link" href="' + esc(o.tracking_url) + '" target="_blank" rel="noopener">صفحة التتبع</a>' : "")
+      : '<div class="muted">ما فيه بيانات تتبع بعد</div>';
+    modal("الطلب", '<div class="or-head"><bdi dir="ltr">#' + esc(ordNo(o)) + '</bdi><span class="or-st st-' + k + '">' + OST[k] + "</span></div>" +
+      (k === "cancelled" ? "" : '<div class="or-steps">' + steps.map((s, i) => '<span class="' + (i <= at ? "on" : "") + '">' + OST[s] + "</span>").join("") + "</div>") +
+      row("التاريخ", esc(fmtDate(o.created_at))) + row("الزبون", esc(ordCust(o))) + row("الدولة", esc(ctryName(o.country))) +
+      row("الإجمالي", "<bdi>" + esc(fmtLocal(o)) + "</bdi>") +
+      '<h4 class="or-h">المنتجات</h4>' + (items || '<div class="muted">—</div>') +
+      '<h4 class="or-h">التتبع</h4>' + trk);
   }
-  function fmtDate(v) { if (!v) return "—"; const d = new Date(v); return isNaN(d) ? String(v) : d.toLocaleString("ar"); }
+  function fmtDate(v) { if (!v) return "—"; const d = new Date(v); return isNaN(d) ? String(v) : d.toLocaleString(adminLang() === "en" ? "en-GB" : "ar-u-nu-latn"); }
+
+  // ===== ملخص الطلبات =====
+  const PERIODS = [["today", "اليوم"], ["week", "آخر 7 أيام"], ["month", "هالشهر"], ["lastMonth", "الشهر اللي فات"], ["year", "هالسنة"]];
+  let sumPeriod = "month";
+  function periodRange(k, now) {
+    const d = now || new Date();
+    const y = d.getFullYear(), m = d.getMonth();
+    if (k === "today") return { from: new Date(y, m, d.getDate()), to: new Date(y, m, d.getDate() + 1) };
+    if (k === "week") return { from: new Date(y, m, d.getDate() - 6), to: new Date(y, m, d.getDate() + 1) };
+    if (k === "lastMonth") return { from: new Date(y, m - 1, 1), to: new Date(y, m, 1) };
+    if (k === "year") return { from: new Date(y, 0, 1), to: new Date(y + 1, 0, 1) };
+    return { from: new Date(y, m, 1), to: new Date(y, m + 1, 1) };
+  }
+  const ymd = (t) => { const d = new Date(t); return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); };
+  // الإحصائيات بالدينار البحريني. الطلبات الملغية تنحسب بالعدد بس، ما تدخل في المبالغ
+  function orderStats(rows, range) {
+    const live = rows.filter((o) => ostKey(o.status) !== "cancelled");
+    const sum = (k) => live.reduce((s, o) => s + toBhd(o[k], o.country), 0);
+    const st = { count: rows.length, live: live.length, cancelled: rows.length - live.length,
+      sales: sum("total"), products: sum("subtotal"), shipping: sum("shipping"), discount: sum("discount") };
+    st.avg = live.length ? st.sales / live.length : 0;
+    // الرسم: يوم بيوم، وإذا الفترة أطول من شهرين: شهر بشهر
+    const monthly = range.to - range.from > 62 * 864e5;
+    const key = (t) => { const s = ymd(t); return monthly ? s.slice(0, 7) : s; };
+    st.series = [];
+    for (let t = new Date(range.from); t < range.to; monthly ? t.setMonth(t.getMonth() + 1) : t.setDate(t.getDate() + 1)) st.series.push({ k: key(t), v: 0, n: 0 });
+    const idx = Object.fromEntries(st.series.map((x, i) => [x.k, i]));
+    live.forEach((o) => { const i = idx[key(o.created_at)]; if (i != null) { st.series[i].v += toBhd(o.total, o.country); st.series[i].n++; } });
+    st.byCountry = Object.keys(CUST_CTRY).map((c) => {
+      const l = live.filter((o) => o.country === c);
+      return { c, n: rows.filter((o) => o.country === c).length, amt: l.reduce((s, o) => s + toBhd(o.total, o.country), 0) };
+    });
+    st.byStatus = OST_KEYS.map((k) => ({ k, n: rows.filter((o) => ostKey(o.status) === k).length }));
+    const pm = {};
+    live.forEach((o) => (Array.isArray(o.items) ? o.items : []).forEach((it) => {
+      const id = String(it.pid || it.name || "");
+      const p = pm[id] || (pm[id] = { name: it.name || id, qty: 0, amt: 0 });
+      const q = Number(it.qty) || 1;
+      p.qty += q; p.amt += (Number(it.unitUSD) || 0) * q * RATE_BHD_USD;
+    }));
+    st.products_list = Object.values(pm).sort((a, b) => b.qty - a.qty || b.amt - a.amt);
+    return st;
+  }
+  function chartSVG(series) {
+    const W = 600, H = 180, P = 22, n = series.length || 1, max = Math.max(...series.map((x) => x.v), 0);
+    const bw = (W - P * 2) / n;
+    const bars = series.map((x, i) => {
+      const h = max ? Math.max(x.v ? 3 : 0, (x.v / max) * (H - P * 2)) : 0;
+      return '<rect x="' + (P + i * bw + bw * 0.15).toFixed(1) + '" y="' + (H - P - h).toFixed(1) + '" width="' + Math.max(1, bw * 0.7).toFixed(1) + '" height="' + h.toFixed(1) + '" rx="2"><title>' + esc(x.k) + " · " + bhd3(x.v) + "</title></rect>";
+    }).join("");
+    const lab = (i) => '<text x="' + (P + i * bw + bw / 2).toFixed(1) + '" y="' + (H - 6) + '" text-anchor="middle">' + esc(series[i].k.slice(series[i].k.length > 7 ? 8 : 5)) + "</text>";
+    const labels = n ? [0, Math.floor((n - 1) / 2), n - 1].filter((v, i, a) => a.indexOf(v) === i).map(lab).join("") : "";
+    return '<svg class="os-chart" viewBox="0 0 ' + W + " " + H + '" preserveAspectRatio="none" role="img" aria-label="المبيعات"><line x1="' + P + '" x2="' + (W - P) + '" y1="' + (H - P) + '" y2="' + (H - P) + '"/>' + bars + labels + "</svg>";
+  }
+  async function viewOrdersSummary() {
+    const range = periodRange(sumPeriod);
+    let rows;
+    try { rows = await fetchOrders(range.from, range.to); }
+    catch (e) {
+      $("view").innerHTML = '<div class="pk-head cp-head"><h2>ملخص الطلبات</h2></div><div class="empty">' + esc("ما انقرأت الطلبات: " + e.message) + "</div>";
+      return;
+    }
+    const st = orderStats(rows, range);
+    const tile = (l, v) => '<div class="os-tile"><small>' + l + "</small><b>" + v + "</b></div>";
+    const money = (v) => '<bdi dir="ltr">' + bhd3(v) + "</bdi> د.ب";
+    const top = st.products_list.slice(0, 10);
+    $("view").innerHTML =
+      '<div class="pk-head cp-head"><h2>ملخص الطلبات</h2><button class="btn primary sm os-xl" type="button" id="osXl">تنزيل Excel</button></div>' +
+      '<div class="pk-bar cu-bar"><select class="input" id="osPer" aria-label="الفترة">' + PERIODS.map(([k, l]) => '<option value="' + k + '"' + (sumPeriod === k ? " selected" : "") + ">" + l + "</option>").join("") + "</select></div>" +
+      '<div class="os-tiles">' + tile("عدد الطلبات", '<bdi dir="ltr">' + st.count + "</bdi>") + tile("مجموع المبيعات", money(st.sales)) +
+        tile("متوسط قيمة الطلب", money(st.avg)) + tile("الملغية", '<bdi dir="ltr">' + st.cancelled + "</bdi>") + "</div>" +
+      '<div class="scard"><div class="scard-h"><span>المبيعات</span></div><div class="scard-b">' + (st.live ? chartSVG(st.series) : '<div class="empty">ما فيه مبيعات في هالفترة</div>') + "</div></div>" +
+      '<div class="os-two"><div class="scard"><div class="scard-h"><span>حسب الدولة</span></div><div class="scard-b">' +
+        st.byCountry.map((x) => '<div class="or-kv"><span>' + esc(ctryName(x.c)) + '</span><span><bdi dir="ltr">' + x.n + "</bdi> · " + money(x.amt) + "</span></div>").join("") + "</div></div>" +
+      '<div class="scard"><div class="scard-h"><span>حسب الحالة</span></div><div class="scard-b">' +
+        st.byStatus.map((x) => '<div class="or-kv"><span class="or-st st-' + x.k + '">' + OST[x.k] + '</span><span dir="ltr">' + x.n + "</span></div>").join("") + "</div></div></div>" +
+      '<div class="scard"><div class="scard-h"><span>أكثر المنتجات مبيعاً</span></div><div class="scard-b">' +
+        (top.length ? top.map((p, i) => '<div class="or-kv"><span><bdi dir="ltr">' + (i + 1) + ".</bdi> " + esc(p.name) + '</span><span><bdi dir="ltr">×' + p.qty + "</bdi> · " + money(p.amt) + "</span></div>").join("") : '<div class="empty">ما فيه مبيعات في هالفترة</div>') +
+      "</div></div>";
+    $("osPer").onchange = (e) => { sumPeriod = e.target.value; $("view").innerHTML = '<div class="loading">جاري التحميل...</div>'; viewOrdersSummary(); };
+    $("osXl").onclick = () => downloadOrdersXlsx(rows, range, PERIODS.find((p) => p[0] === sumPeriod)[1]);
+  }
+
+  // ===== ملف Excel (xlsx) مكتوب هنا بدون مكتبة خارجية: ملف zip فيه XML =====
+  const XL = (() => {
+    const crcT = (() => { const t = new Uint32Array(256); for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; } return t; })();
+    const crc = (b) => { let c = 0xffffffff; for (let i = 0; i < b.length; i++) c = crcT[(c ^ b[i]) & 255] ^ (c >>> 8); return (c ^ 0xffffffff) >>> 0; };
+    // zip بدون ضغط (stored)
+    function zip(files) {
+      const enc = new TextEncoder(), parts = [], cen = [];
+      let off = 0;
+      files.forEach(([name, text]) => {
+        const nb = enc.encode(name), data = enc.encode(text), c = crc(data);
+        const h = new DataView(new ArrayBuffer(30));
+        h.setUint32(0, 0x04034b50, true); h.setUint16(4, 20, true); h.setUint16(6, 0x0800, true); h.setUint16(8, 0, true);
+        h.setUint16(10, 0, true); h.setUint16(12, 0x21, true); h.setUint32(14, c, true); h.setUint32(18, data.length, true);
+        h.setUint32(22, data.length, true); h.setUint16(26, nb.length, true); h.setUint16(28, 0, true);
+        parts.push(new Uint8Array(h.buffer), nb, data);
+        const e = new DataView(new ArrayBuffer(46));
+        e.setUint32(0, 0x02014b50, true); e.setUint16(4, 20, true); e.setUint16(6, 20, true); e.setUint16(8, 0x0800, true);
+        e.setUint16(10, 0, true); e.setUint16(12, 0, true); e.setUint16(14, 0x21, true); e.setUint32(16, c, true);
+        e.setUint32(20, data.length, true); e.setUint32(24, data.length, true); e.setUint16(28, nb.length, true);
+        e.setUint32(42, off, true);
+        cen.push(new Uint8Array(e.buffer), nb);
+        off += 30 + nb.length + data.length;
+      });
+      const csize = cen.reduce((s, b) => s + b.length, 0);
+      const end = new DataView(new ArrayBuffer(22));
+      end.setUint32(0, 0x06054b50, true); end.setUint16(8, files.length, true); end.setUint16(10, files.length, true);
+      end.setUint32(12, csize, true); end.setUint32(16, off, true);
+      return new Blob([...parts, ...cen, new Uint8Array(end.buffer)], { type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" });
+    }
+    const x = (s) => String(s == null ? "" : s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c])).replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/g, "");
+    const col = (i) => { let s = ""; i++; while (i) { const m = (i - 1) % 26; s = String.fromCharCode(65 + m) + s; i = Math.floor((i - 1) / 26); } return s; };
+    // الأنماط: 0 عادي، 1 عنوان الجدول، 2 عنوان الصفحة، 3 مبلغ (0.000)، 4 عدد صحيح، 5 نص بإطار، 6 مبلغ بخط عريض
+    const STYLES = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">' +
+      '<numFmts count="1"><numFmt numFmtId="164" formatCode="#,##0.000"/></numFmts>' +
+      '<fonts count="4"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="11"/><color rgb="FFFFFFFF"/><name val="Calibri"/></font><font><b/><sz val="15"/><color rgb="FFD9744F"/><name val="Calibri"/></font><font><b/><sz val="11"/><name val="Calibri"/></font></fonts>' +
+      '<fills count="3"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FF2B2A28"/><bgColor indexed="64"/></patternFill></fill></fills>' +
+      '<borders count="2"><border><left/><right/><top/><bottom/><diagonal/></border><border><left style="thin"><color rgb="FFD9D4CC"/></left><right style="thin"><color rgb="FFD9D4CC"/></right><top style="thin"><color rgb="FFD9D4CC"/></top><bottom style="thin"><color rgb="FFD9D4CC"/></bottom><diagonal/></border></borders>' +
+      '<cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs>' +
+      '<cellXfs count="7"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>' +
+      '<xf numFmtId="0" fontId="1" fillId="2" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center"/></xf>' +
+      '<xf numFmtId="0" fontId="2" fillId="0" borderId="0" xfId="0" applyFont="1"/>' +
+      '<xf numFmtId="164" fontId="0" fillId="0" borderId="1" xfId="0" applyNumberFormat="1" applyBorder="1"/>' +
+      '<xf numFmtId="1" fontId="0" fillId="0" borderId="1" xfId="0" applyNumberFormat="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center"/></xf>' +
+      '<xf numFmtId="0" fontId="0" fillId="0" borderId="1" xfId="0" applyBorder="1"/>' +
+      '<xf numFmtId="164" fontId="3" fillId="0" borderId="1" xfId="0" applyNumberFormat="1" applyFont="1" applyBorder="1"/></cellXfs>' +
+      '<cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>';
+    // ورقة: عنوان، ثم صف رؤوس، ثم البيانات. القيمة رقم = خلية رقم، غيرها نص
+    function sheet(sh, rtl) {
+      let r = 0;
+      const rowXml = (cells, style) => { r++; return '<row r="' + r + '">' + cells.map((v, i) => {
+        const s = Array.isArray(style) ? style[i] : style, ref = col(i) + r;
+        if (typeof v === "number" && isFinite(v)) return '<c r="' + ref + '" s="' + s + '"><v>' + v + "</v></c>";
+        return '<c r="' + ref + '" s="' + (s === 3 || s === 4 || s === 6 ? 5 : s) + '" t="inlineStr"><is><t xml:space="preserve">' + x(v) + "</t></is></c>";
+      }).join("") + "</row>"; };
+      let body = rowXml([sh.title], 2) + rowXml([], 0);
+      const head = r + 1;
+      body += rowXml(sh.head, 1);
+      sh.rows.forEach((row, i) => { body += rowXml(row, (sh.rowStyles && sh.rowStyles[i]) || sh.styles); });
+      if (sh.foot) body += rowXml(sh.foot, sh.styles.map((s) => (s === 3 ? 6 : s)));
+      const cols = '<cols>' + sh.widths.map((w, i) => '<col min="' + (i + 1) + '" max="' + (i + 1) + '" width="' + w + '" customWidth="1"/>').join("") + "</cols>";
+      return '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">' +
+        '<sheetViews><sheetView workbookViewId="0"' + (rtl ? ' rightToLeft="1"' : "") + '><pane ySplit="' + head + '" topLeftCell="A' + (head + 1) + '" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews>' +
+        cols + "<sheetData>" + body + "</sheetData></worksheet>";
+    }
+    function book(sheets, rtl) {
+      const files = [
+        ["[Content_Types].xml", '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>' +
+          sheets.map((_, i) => '<Override PartName="/xl/worksheets/sheet' + (i + 1) + '.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>').join("") + "</Types>"],
+        ["_rels/.rels", '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>'],
+        ["xl/workbook.xml", '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets>' +
+          sheets.map((s, i) => '<sheet name="' + x(s.name.slice(0, 31)) + '" sheetId="' + (i + 1) + '" r:id="rId' + (i + 1) + '"/>').join("") + "</sheets></workbook>"],
+        ["xl/_rels/workbook.xml.rels", '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">' +
+          sheets.map((_, i) => '<Relationship Id="rId' + (i + 1) + '" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet' + (i + 1) + '.xml"/>').join("") +
+          '<Relationship Id="rId' + (sheets.length + 1) + '" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>'],
+        ["xl/styles.xml", STYLES],
+      ].concat(sheets.map((s, i) => ["xl/worksheets/sheet" + (i + 1) + ".xml", sheet(s, rtl)]));
+      return zip(files);
+    }
+    return { book };
+  })();
+  function downloadOrdersXlsx(rows, range, periodLabel) {
+    const en = adminLang() === "en", T = trI;
+    const st = orderStats(rows, range);
+    const r3 = (v) => Math.round(v * 1000) / 1000;
+    const last = new Date(range.to - 1);
+    const span = ymd(range.from) + " → " + ymd(last);
+    const title = (t) => "Showbiz · " + T(t) + " · " + span;
+    const sheets = [
+      { name: T("الملخص"), title: title("ملخص الطلبات"), head: [T("البند"), T("القيمة")], widths: [34, 20], styles: [5, 3],
+        rows: [[T("الفترة"), T(periodLabel)], [T("عدد الطلبات"), st.count], [T("الطلبات المكتملة وقيد التنفيذ"), st.live], [T("الملغية"), st.cancelled],
+          [T("مجموع المبيعات (د.ب)"), r3(st.sales)], [T("قيمة المنتجات (د.ب)"), r3(st.products)], [T("الشحن (د.ب)"), r3(st.shipping)],
+          [T("الخصومات (د.ب)"), r3(st.discount)], [T("متوسط قيمة الطلب (د.ب)"), r3(st.avg)]],
+        rowStyles: [[5, 5], [5, 4], [5, 4], [5, 4]] },
+      { name: T("كل الطلبات"), title: title("كل الطلبات"), widths: [12, 18, 24, 12, 14, 12, 12, 12, 12, 14, 18],
+        head: ["#", T("التاريخ"), T("الزبون"), T("الدولة"), T("الحالة"), T("المنتجات (د.ب)"), T("الشحن (د.ب)"), T("الخصم (د.ب)"), T("الإجمالي (د.ب)"), T("الكوبون"), T("رقم التتبع")],
+        styles: [5, 5, 5, 5, 5, 3, 3, 3, 3, 5, 5],
+        rows: rows.slice().reverse().map((o) => [ordNo(o), fmtDate(o.created_at), ordCust(o), T(ctryName(o.country)), T(OST[ostKey(o.status)]),
+          r3(toBhd(o.subtotal, o.country)), r3(toBhd(o.shipping, o.country)), r3(toBhd(o.discount, o.country)), r3(toBhd(o.total, o.country)), o.coupon || "", o.tracking_number || ""]),
+        foot: [T("المجموع"), "", "", "", "", r3(st.products), r3(st.shipping), r3(st.discount), r3(st.sales), "", ""] },
+      { name: T("حسب الدولة"), title: title("حسب الدولة"), widths: [18, 14, 20, 20], styles: [5, 4, 3, 3],
+        head: [T("الدولة"), T("عدد الطلبات"), T("المبيعات (د.ب)"), T("متوسط الطلب (د.ب)")],
+        rows: st.byCountry.map((c) => { const lv = rows.filter((o) => o.country === c.c && ostKey(o.status) !== "cancelled").length; return [T(ctryName(c.c)), c.n, r3(c.amt), r3(lv ? c.amt / lv : 0)]; }),
+        foot: [T("المجموع"), st.count, r3(st.sales), r3(st.avg)] },
+      { name: T("المنتجات"), title: title("المنتجات"), widths: [6, 50, 12, 18], styles: [4, 5, 4, 3],
+        head: ["#", T("المنتج"), T("الكمية"), T("المبلغ (د.ب)")],
+        rows: st.products_list.map((p, i) => [i + 1, p.name, p.qty, r3(p.amt)]),
+        foot: ["", T("المجموع"), st.products_list.reduce((s, p) => s + p.qty, 0), r3(st.products_list.reduce((s, p) => s + p.amt, 0))] },
+    ];
+    const blob = XL.book(sheets, !en);
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = "showbiz-orders-" + ymd(range.from) + "_" + ymd(last) + ".xlsx";
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+  }
+  // أول ما تنفتح اللوحة في شهر جديد: سؤال لتنزيل تقرير الشهر اللي فات (مرة وحدة بكل شهر)
+  function monthReportPrompt() {
+    const now = new Date(), key = "sbadm_rep_" + now.getFullYear() + "-" + (now.getMonth() + 1);
+    try { if (localStorage.getItem(key)) return; localStorage.setItem(key, "1"); } catch (e) { return; }
+    const range = periodRange("lastMonth", now);
+    const name = range.from.toLocaleDateString(adminLang() === "en" ? "en-GB" : "ar-u-nu-latn", { month: "long", year: "numeric" });
+    modal("تقرير الشهر اللي فات", '<p class="muted" style="margin:0 0 14px" data-noi18n>' + esc(name) + "</p>" +
+      '<div class="acts"><button class="btn ghost" type="button" data-x>لاحقاً</button><button class="btn primary" type="button" data-rep>تنزيل Excel</button></div>', (m, close) => {
+      m.querySelector("[data-rep]").onclick = async () => {
+        try { downloadOrdersXlsx(await fetchOrders(range.from, range.to), range, "الشهر اللي فات"); close(); }
+        catch (e) { toast("ما انقرأت الطلبات: " + e.message, "err"); }
+      };
+    });
+  }
 
   // ===== الزبائن (قراءة مباشرة) =====
   // ===== الزبائن (اللي عندهم حساب) =====
@@ -2949,8 +3237,7 @@
   const ctryName = (c) => (CUST_CTRY[c] || {}).ar || c || "—";
   const toBhd = (amount, ctry) => { const r = (CUST_CTRY[ctry] || CUST_CTRY.BH).rate; return (Number(amount) || 0) / r * 0.377; };
   const bhd3 = (v) => (Math.round((Number(v) || 0) * 1000) / 1000).toFixed(3);
-  const ORDER_AR = { pending: "قيد الانتظار", paid: "مدفوع", processing: "قيد التجهيز", shipped: "تم الشحن", delivered: "تم التوصيل", cancelled: "ملغي" };
-  const orderSt = (s) => ORDER_AR[s] || s || "—";
+  const orderSt = (s) => OST[ostKey(s)];
   const custName = (c) => ((c.first_name || "") + " " + (c.last_name || "")).trim() || c.full_name || "—";
   const bhTime = (ts) => { if (!ts) return "—"; const d = new Date(ts); if (isNaN(d)) return String(ts); const s = new Date(d.getTime() + 3 * 3600e3).toISOString(); return s.slice(0, 10) + " " + s.slice(11, 16); };
   // ملخص الطلبات: الملغية تنحسب بعددها بس، وما تدخل في المبالغ
@@ -2976,7 +3263,8 @@
       $("view").innerHTML = '<div class="head"><div class="grow"><h2>الزبائن</h2></div></div><div class="empty">' + esc("ما انقرأ الزبائن: " + e.message) + "</div>";
       return;
     }
-    const ctrs = [...new Set(rows.map((c) => c.country).filter(Boolean))].sort();
+    // الدول الست دائماً في القائمة، حتى لو ما فيها زبائن
+    const ctrs = Object.keys(CUST_CTRY);
     const sorts = [["new", "الأحدث أولاً"], ["old", "الأقدم أولاً"], ["amtHi", "الأعلى شراءً بالمبلغ"], ["amtLo", "الأقل شراءً بالمبلغ"], ["cntHi", "الأكثر طلبات"], ["cntLo", "الأقل طلبات"]];
     if (custCtry !== "all" && !ctrs.includes(custCtry)) custCtry = "all";
     $("view").innerHTML =
@@ -3552,6 +3840,7 @@
     "home-images": { label: "الإعلانات المتحركة", view: viewStrips },
     "coupons": { label: "أكواد الخصم", view: viewCoupons },
     "product-discounts": { label: "خصم على المنتجات", view: viewProductDiscounts },
+    "orders-summary": { label: "ملخص الطلبات", view: viewOrdersSummary },
     "orders": { label: "الطلبات", view: viewOrders },
     "customers": { label: "الزبائن", view: viewCustomers },
     "settings-store": { label: "اعدادات المتجر", view: viewSettings },
