@@ -5,8 +5,9 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
 <meta charset="utf-8">
-<link rel="stylesheet" href="theme.css">
-<script src="admin-i18n.js"></script>
+<!--sb-build--><script>window.SB_BUILD="v188";(function(){try{var u=new URL(location.href);if(u.searchParams.has("_v")){u.searchParams.delete("_v");history.replaceState(null,"",u.pathname+u.search+u.hash);}fetch("build.json?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.json():null}).then(function(j){var k="sb_build_reload";if(!j||!j.v||j.v===window.SB_BUILD||sessionStorage.getItem(k)===j.v)return;sessionStorage.setItem(k,j.v);var n=new URL(location.href);n.searchParams.set("_v",j.v);location.replace(n.href);}).catch(function(){});}catch(e){}})();</script><!--/sb-build-->
+<link rel="stylesheet" href="theme.css?v=v188">
+<script src="admin-i18n.js?v=v188"></script>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
 <title>لوحة التحكم | Showbiz</title>
@@ -154,6 +155,18 @@
   .pd-txt s{color:var(--mut)}.pd-now{color:var(--err);font-weight:800}
   .pd-badge{background:#e5484d;color:#fff;border-radius:999px;padding:1px 8px;font-size:12px;font-weight:800}
   .pd-cd{color:#f2c46d;font-size:12px;margin-top:2px}
+  .dt-col{display:grid;gap:0;min-width:0}.dt-col .field{min-width:0}
+  .cp-acts .ic-btn{min-width:34px;min-height:34px;padding:0 6px}
+  .pd-steps{display:flex;gap:6px;list-style:none;margin:0 0 14px;padding:0;counter-reset:st}
+  .pd-steps li{flex:1;min-width:0;font-size:12px;text-align:center;display:flex;align-items:center;justify-content:center;line-height:1.3;padding:8px 4px;border-radius:10px;background:var(--card2);color:var(--mut);cursor:pointer;counter-increment:st}
+  .pd-steps li::before{content:counter(st) ". "}
+  .pd-steps li.on{background:var(--acc);color:#fff;font-weight:700}.pd-steps li.done{color:var(--fg,inherit)}
+  .modal .box.pd-wide{max-width:760px!important;min-height:min(80vh,640px)}
+  .pd-pick #dPq{margin-bottom:8px}
+  .pd-prod{border:1px solid var(--line);border-radius:12px;padding:2px 10px;margin-bottom:8px}
+  .pd-prod.on{border-color:var(--acc)}
+  .pd-vars{padding:4px 0 8px}.pd-vars .cp-seg{margin:4px 0 6px}
+  .pd-plus{margin-inline-start:auto;color:var(--mut);font-size:12px}
   .cp-two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
   .cp-pick{margin-top:8px;max-height:240px;overflow:auto;border:1px solid var(--line);border-radius:12px;padding:6px 10px}
   .cp-pick .input{margin-bottom:6px}
@@ -578,8 +591,8 @@
 <div class="toasts" id="toasts" aria-live="polite"></div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.50.0/dist/umd/supabase.js"></script>
-<script src="strips.js"></script>
-<script src="cj-fetch.js"></script>
+<script src="strips.js?v=v188"></script>
+<script src="cj-fetch.js?v=v188"></script>
 <script>
 (function () {
   "use strict";
@@ -824,6 +837,7 @@
     login: svgIc('<path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4M10 17l5-5-5-5M15 12H3"/>'),
     check: svgIc('<path d="M20 6 9 17l-5-5"/>'),
     userPlus: svgIc('<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M19 8v6M22 11h-6"/>'),
+    pen: svgIc('<path d="M4 20h4L19 9l-4-4L4 16v4z"/><path d="M13.5 6.5l4 4"/>'),
     trash: svgIc('<path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14"/>'),
     cart: svgIc('<circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.7 13.4a2 2 0 0 0 2 1.6h9.7a2 2 0 0 0 2-1.6L23 6H6"/>'),
     cog: svgIc('<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/>')
@@ -1284,10 +1298,46 @@
     openProductEdit(d.pid, cj);
   }
 
+  // ===== البدء والانتهاء: تاريخ مع وقت اختياري، بتوقيت البحرين =====
+  // بدون وقت: البدء من 12:00 صباحاً، والانتهاء لين 11:59 مساءً من يوم الانتهاء
+  const bhToday = () => new Date(Date.now() + 3 * 3600e3).toISOString().slice(0, 10);
+  const bhParts = (ts) => { if (!ts) return { d: "", t: "" }; const s = new Date(new Date(ts).getTime() + 3 * 3600e3).toISOString(); return { d: s.slice(0, 10), t: s.slice(11, 16), sec: s.slice(17, 19) }; };
+  const dtFrom = (ts) => { const p = bhParts(ts); return { d: p.d, t: p.t === "00:00" ? "" : p.t }; };
+  const dtTo = (ts) => { const p = bhParts(ts); return { d: p.d, t: p.t === "23:59" && p.sec === "59" ? "" : p.t }; };
+  const dtJoin = (d, t, end) => !d ? null : d + "T" + (t || (end ? "23:59:59" : "00:00")) + (t ? ":00" : end ? "" : ":00") + "+03:00";
+  const dtShow = (ts, end) => { const p = end ? dtTo(ts) : dtFrom(ts); return p.d + (p.t ? " " + p.t : ""); };
+  const tsPast = (ts) => ts && Date.parse(ts) < Date.now();
+  const tsFuture = (ts) => ts && Date.parse(ts) > Date.now();
+  function dtFieldsHTML(px, row) {
+    const f = dtFrom(row && row.starts_at), t = dtTo(row && row.ends_at);
+    const col = (id, lbl, tlbl, v) => '<div class="dt-col"><label class="field"><span>' + lbl + '</span><input class="input" id="' + px + id + '" type="date" value="' + esc(v.d) + '"></label>' +
+      '<label class="field"><span>' + tlbl + '</span><input class="input" id="' + px + id + 'T" type="time" value="' + esc(v.t) + '"></label></div>';
+    return '<div class="cp-two">' + col("From", "يبدأ", "وقت البدء", f) + col("To", "ينتهي", "وقت الانتهاء", t) + "</div>";
+  }
+  // التقويم ما يسمح بانتهاء قبل البدء، وفي نفس اليوم ما يسمح بوقت قبل وقت البدء
+  function dtWire(m, px) {
+    const q = (s) => m.querySelector("#" + px + s);
+    const sync = () => {
+      q("To").min = q("From").value || "";
+      if (q("From").value && q("To").value && q("To").value < q("From").value) q("To").value = q("From").value;
+      q("ToT").min = q("From").value && q("To").value === q("From").value ? q("FromT").value || "" : "";
+    };
+    ["From", "FromT", "To", "ToT"].forEach((k) => q(k).addEventListener("change", sync));
+    sync();
+    return () => {
+      const from = dtJoin(q("From").value, q("FromT").value, false), to = dtJoin(q("To").value, q("ToT").value, true);
+      const bad = !q("From").value && q("FromT").value ? "اختر تاريخ البدء" : !q("To").value && q("ToT").value ? "اختر تاريخ الانتهاء" :
+        from && to && Date.parse(to) < Date.parse(from) ? "الانتهاء قبل البدء" : "";
+      return { from, to, bad };
+    };
+  }
+  const endTxt = (ts) => ts ? '<span><span>لين</span> <span dir="ltr">' + esc(dtShow(ts, true)) + "</span></span>" : "";
+  const rowActs = (kind) => '<button class="btn sm ic-btn" type="button" data-' + kind + 'edit aria-label="تعديل">' + I.pen + "</button>" +
+    '<button class="btn sm ic-btn danger" type="button" data-' + kind + 'del aria-label="حذف">' + I.trash + "</button>";
+
   // ===== كوبونات الخصم =====
   let cpnSearch = "", cpnFilter = "all";
-  const bhToday = () => new Date(Date.now() + 3 * 3600e3).toISOString().slice(0, 10);
-  const cpnState = (c) => !c.active ? "off" : ((c.ends_at && c.ends_at < bhToday()) || (c.max_uses && c.used_count >= c.max_uses)) ? "exp" : "on";
+  const cpnState = (c) => !c.active ? "off" : (tsPast(c.ends_at) || (c.max_uses && c.used_count >= c.max_uses)) ? "exp" : "on";
   const CPN_ST = { on: ["فعّال", "ok"], exp: ["منتهي", ""], off: ["موقوف", "bad"] };
   const bhd = (v) => (Math.round(num(v) * 1000) / 1000).toString();
   async function viewCoupons() {
@@ -1320,11 +1370,10 @@
         const s = cpnState(c), pct = c.max_uses ? Math.min(100, Math.round(c.used_count / c.max_uses * 100)) : 0;
         return '<div class="cp-row' + (s === "off" ? " off" : "") + '" data-cid="' + esc(c.id) + '">' +
           '<div class="cp-top"><b class="cp-code" dir="ltr">' + esc(c.code) + '</b><span class="pill ' + CPN_ST[s][1] + '">' + CPN_ST[s][0] + "</span></div>" +
-          '<div class="cp-meta"><span>' + discTxt(c) + (num(c.min_order_bhd) > 0 ? ' · <span>فوق</span> <span dir="ltr">' + bhd(c.min_order_bhd) + "</span> <span>د.ب</span>" : "") + "</span>" +
-          (c.ends_at ? '<span><span>لين</span> <span dir="ltr">' + esc(c.ends_at) + "</span></span>" : "") + "</div>" +
+          '<div class="cp-meta"><span>' + discTxt(c) + (num(c.min_order_bhd) > 0 ? ' · <span>فوق</span> <span dir="ltr">' + bhd(c.min_order_bhd) + "</span> <span>د.ب</span>" : "") + "</span>" + endTxt(c.ends_at) + "</div>" +
           '<div class="cp-scope">' + scopeTxt(c) + (c.include_sale ? " · <span>يشمل المخفّضة</span>" : "") + "</div>" +
           '<div class="cp-foot"><span><span>انستخدم</span> <span dir="ltr">' + c.used_count + (c.max_uses ? " / " + c.max_uses : "") + "</span></span>" +
-          '<span class="cp-acts"><button class="btn sm ic-btn" type="button" data-cpcopy aria-label="نسخ">' + I.copy2 + "</button>" +
+          '<span class="cp-acts"><button class="btn sm ic-btn" type="button" data-cpcopy aria-label="نسخ">' + I.copy2 + "</button>" + rowActs("cp") +
           '<label class="cp-on"><input type="checkbox" data-cpon' + (c.active ? " checked" : "") + "><span>فعّال</span></label></span></div>" +
           (c.max_uses ? '<div class="cp-bar"><i style="width:' + pct + '%"></i></div>' : "") + "</div>";
       }).join("");
@@ -1332,14 +1381,22 @@
     draw();
     $("cSearch").oninput = (e) => { cpnSearch = e.target.value; draw(); };
     $("cFlt").onchange = (e) => { cpnFilter = e.target.value; draw(); };
-    $("cList").onclick = (e) => {
-      const b = e.target.closest("[data-cpcopy]"); if (!b) return;
-      const c = rows.find((x) => x.id === b.closest("[data-cid]").dataset.cid);
-      if (navigator.clipboard) navigator.clipboard.writeText(c.code).then(() => toast("تم النسخ"), () => {});
+    const rowOf = (el) => rows.find((x) => x.id === el.closest("[data-cid]").dataset.cid);
+    $("cList").onclick = async (e) => {
+      const cp = e.target.closest("[data-cpcopy]"), ed = e.target.closest("[data-cpedit]"), del = e.target.closest("[data-cpdel]");
+      if (cp) { const c = rowOf(cp); if (navigator.clipboard) navigator.clipboard.writeText(c.code).then(() => toast("تم النسخ"), () => {}); }
+      if (ed) { const c = rowOf(ed); openCouponNew((row) => { Object.assign(c, row); draw(); }, c); }
+      if (del) {
+        const c = rowOf(del);
+        if (!(await ask("متأكد إنك تبي تحذف هذا الكود؟", "حذف"))) return;
+        const { error } = await sb.from("coupons").delete().eq("id", c.id);
+        if (error) return toast("تعذر الحذف: " + error.message, "err");
+        rows = rows.filter((x) => x !== c); draw(); toast("تم الحذف");
+      }
     };
     $("cList").onchange = async (e) => {
       const box = e.target.closest("[data-cpon]"); if (!box) return;
-      const c = rows.find((x) => x.id === box.closest("[data-cid]").dataset.cid);
+      const c = rowOf(box);
       if (!box.checked && !(await ask("متأكد من إيقاف هذا الكوبون؟", "إيقاف"))) { box.checked = true; return; }
       box.disabled = true;
       const { error } = await sb.from("coupons").update({ active: box.checked }).eq("id", c.id);
@@ -1348,24 +1405,27 @@
     };
     $("view").querySelector("[data-cpnew]").onclick = () => openCouponNew((row) => { rows.unshift(row); cpnFilter = "all"; $("cFlt").value = "all"; draw(); });
   }
-  function openCouponNew(onSaved) {
-    const d = { kind: "pct", scope: "all", ids: new Set() };
+  // كوبون جديد، أو تعديل كوبون موجود (old)
+  function openCouponNew(onSaved, old) {
+    const d = { kind: old ? old.kind : "pct", scope: old ? old.scope : "all", ids: new Set(old ? (old.scope_ids || []).map(String) : []) };
     const seg = (name, items, cur) => '<div class="cp-seg" data-seg="' + name + '">' + items.map(([k, l]) => '<button type="button" data-v="' + k + '" aria-pressed="' + (cur === k) + '">' + l + "</button>").join("") + "</div>";
+    const v = (x) => x == null ? "" : esc(String(x));
     const body =
-      '<label class="field"><span>الكود</span><div class="cp-coderow"><input class="input" id="nCode" dir="ltr" maxlength="40" autocomplete="off" placeholder="SUMMER10"><button class="btn ic-btn" type="button" id="nGen" aria-label="توليد كود">' + AD_SWAP + "</button></div></label>" +
-      '<div class="field"><span>نوع الخصم</span>' + seg("kind", [["pct", "نسبة %"], ["fix", "مبلغ ثابت"], ["ship", "شحن مجاني"]], "pct") + "</div>" +
-      '<label class="field" id="nValF"><span id="nValL">النسبة %</span><input class="input" id="nVal" type="number" inputmode="decimal" min="0" step="any" dir="ltr"></label>' +
-      '<div class="cp-two"><label class="field"><span>يبدأ</span><input class="input" id="nFrom" type="date"></label><label class="field"><span>ينتهي</span><input class="input" id="nTo" type="date"></label></div>' +
-      '<div class="cp-two"><label class="field"><span>عدد مرات الاستخدام</span><input class="input" id="nMax" type="number" inputmode="numeric" min="1" step="1" placeholder="بلا حد" dir="ltr"></label>' +
-      '<label class="field"><span>مرة لكل عميل</span><select class="input" id="nOnce"><option value="1">نعم</option><option value="0">لا</option></select></label></div>' +
-      '<label class="field"><span>حد أدنى للطلب (د.ب)</span><input class="input" id="nMin" type="number" inputmode="decimal" min="0" step="any" placeholder="0" dir="ltr"></label>' +
-      '<div class="field"><span>يشتغل على</span>' + seg("scope", [["all", "كل المنتجات"], ["cat", "فئات"], ["prod", "منتجات"]], "all") + '<div id="nPick" class="cp-pick" hidden></div></div>' +
-      '<label class="pe-cat"><input type="checkbox" id="nSale"><span>يشمل المنتجات المخفّضة</span></label>' +
+      '<label class="field"><span>الكود</span><div class="cp-coderow"><input class="input" id="nCode" dir="ltr" maxlength="40" autocomplete="off" placeholder="SUMMER10" value="' + v(old && old.code) + '"><button class="btn ic-btn" type="button" id="nGen" aria-label="توليد كود">' + AD_SWAP + "</button></div></label>" +
+      '<div class="field"><span>نوع الخصم</span>' + seg("kind", [["pct", "نسبة %"], ["fix", "مبلغ ثابت"], ["ship", "شحن مجاني"]], d.kind) + "</div>" +
+      '<label class="field" id="nValF"' + (d.kind === "ship" ? " hidden" : "") + '><span id="nValL">' + (d.kind === "fix" ? "المبلغ (د.ب)" : "النسبة %") + '</span><input class="input" id="nVal" type="number" inputmode="decimal" min="0" step="any" dir="ltr" value="' + v(old && old.kind !== "ship" ? old.value : "") + '"></label>' +
+      dtFieldsHTML("n", old) +
+      '<div class="cp-two"><label class="field"><span>عدد مرات الاستخدام</span><input class="input" id="nMax" type="number" inputmode="numeric" min="1" step="1" placeholder="بلا حد" dir="ltr" value="' + v(old && old.max_uses) + '"></label>' +
+      '<label class="field"><span>مرة لكل عميل</span><select class="input" id="nOnce"><option value="1">نعم</option><option value="0"' + (old && !old.once_per_customer ? " selected" : "") + ">لا</option></select></label></div>" +
+      '<label class="field"><span>حد أدنى للطلب (د.ب)</span><input class="input" id="nMin" type="number" inputmode="decimal" min="0" step="any" placeholder="0" dir="ltr" value="' + v(old && num(old.min_order_bhd) > 0 ? old.min_order_bhd : "") + '"></label>' +
+      '<div class="field"><span>يشتغل على</span>' + seg("scope", [["all", "كل المنتجات"], ["cat", "فئات"], ["prod", "منتجات"]], d.scope) + '<div id="nPick" class="cp-pick" hidden></div></div>' +
+      '<label class="pe-cat"><input type="checkbox" id="nSale"' + (old && old.include_sale ? " checked" : "") + "><span>يشمل المنتجات المخفّضة</span></label>" +
       '<p class="cp-err" id="nErr" role="alert" hidden></p>' +
       '<div class="acts"><button class="btn ghost" type="button" data-x>إلغاء</button><button class="btn primary" type="button" id="nSave">' + I.save + "حفظ</button></div>";
-    modal("كوبون جديد", body, (m, close) => {
+    modal(old ? "تعديل الكوبون" : "كوبون جديد", body, (m, close) => {
       const q = (s) => m.querySelector(s);
       const err = (t) => { q("#nErr").textContent = t; q("#nErr").hidden = !t; };
+      const dates = dtWire(m, "n");
       m.addEventListener("input", () => err(""));
       q("#nGen").onclick = () => { const a = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"; let s = "SB"; for (let i = 0; i < 6; i++) s += a[Math.floor(Math.random() * a.length)]; q("#nCode").value = s; err(""); };
       const drawPick = async () => {
@@ -1401,27 +1461,29 @@
       q("#nSave").onclick = async () => {
         const code = q("#nCode").value.trim().toUpperCase().replace(/\s+/g, "");
         const val = Number(q("#nVal").value), max = q("#nMax").value ? Number(q("#nMax").value) : null;
-        const from = q("#nFrom").value || null, to = q("#nTo").value || null, min = q("#nMin").value ? Number(q("#nMin").value) : 0;
+        const dt = dates(), min = q("#nMin").value ? Number(q("#nMin").value) : 0;
         const bad = !code ? "اكتب الكود" : !/^[A-Z0-9_-]{2,40}$/.test(code) ? "الكود حروف إنجليزية وأرقام بس" :
           d.kind !== "ship" && !(val > 0) ? "اكتب قيمة الخصم" : d.kind === "pct" && val > 100 ? "النسبة لازم تكون 100 أو أقل" :
-          from && to && to < from ? "تاريخ النهاية قبل البداية" : max !== null && !(max >= 1 && Number.isInteger(max)) ? "عدد مرات الاستخدام غير صحيح" :
-          !(min >= 0) ? "الحد الأدنى غير صحيح" : d.scope !== "all" && !d.ids.size ? (d.scope === "cat" ? "اختر فئة" : "اختر منتج") : "";
+          dt.bad || (max !== null && !(max >= 1 && Number.isInteger(max)) ? "عدد مرات الاستخدام غير صحيح" :
+          !(min >= 0) ? "الحد الأدنى غير صحيح" : d.scope !== "all" && !d.ids.size ? (d.scope === "cat" ? "اختر فئة" : "اختر منتج") : "");
         if (bad) return err(bad);
         const btn = q("#nSave"); btn.disabled = true;
-        const row = { code, kind: d.kind, value: d.kind === "ship" ? 0 : val, starts_at: from, ends_at: to, max_uses: max,
-          once_per_customer: q("#nOnce").value === "1", min_order_bhd: min, scope: d.scope, scope_ids: d.scope === "all" ? [] : [...d.ids], active: true, include_sale: q("#nSale").checked };
-        const { data, error } = await sb.from("coupons").insert(row).select().single();
+        const row = { code, kind: d.kind, value: d.kind === "ship" ? 0 : val, starts_at: dt.from, ends_at: dt.to, max_uses: max,
+          once_per_customer: q("#nOnce").value === "1", min_order_bhd: min, scope: d.scope, scope_ids: d.scope === "all" ? [] : [...d.ids], include_sale: q("#nSale").checked };
+        if (!old) row.active = true;
+        const r = old ? await sb.from("coupons").update(row).eq("id", old.id).select().single() : await sb.from("coupons").insert(row).select().single();
         btn.disabled = false;
-        if (error) return err(error.code === "23505" ? "الكود مستخدم" : "تعذر الحفظ: " + error.message);
-        close(); toast("تم الحفظ"); onSaved(data);
+        if (r.error) return err(r.error.code === "23505" ? "الكود مستخدم" : "تعذر الحفظ: " + r.error.message);
+        close(); toast("تم الحفظ"); onSaved(r.data);
       };
+      drawPick();
       q("#nCode").focus();
     });
   }
 
   // ===== خصم على المنتجات: السعر ينزل على المنتج مباشرة في المتجر =====
   let pdSearch = "", pdFilter = "all";
-  const pdState = (d) => !d.active ? "off" : (d.ends_at && d.ends_at < bhToday()) ? "ex" : (d.starts_at && d.starts_at > bhToday()) ? "sc" : "on";
+  const pdState = (d) => !d.active ? "off" : tsPast(d.ends_at) ? "ex" : tsFuture(d.starts_at) ? "sc" : "on";
   const PD_ST = { on: ["شغّال", "ok"], sc: ["مجدول", "teal"], ex: ["منتهي", ""], off: ["موقوف", "bad"] };
   async function viewProductDiscounts() {
     $("view").innerHTML = '<div class="loading">جاري التحميل...</div>';
@@ -1454,18 +1516,30 @@
         const s = pdState(d);
         return '<div class="cp-row' + (s === "off" ? " off" : "") + '" data-did="' + esc(d.id) + '">' +
           '<div class="cp-top"><b>' + esc(d.name) + '</b><span class="pill ' + PD_ST[s][1] + '">' + PD_ST[s][0] + "</span></div>" +
-          '<div class="cp-meta"><span>' + valTxt(d) + "</span>" + (d.ends_at ? '<span><span>لين</span> <span dir="ltr">' + esc(d.ends_at) + "</span></span>" : "") + "</div>" +
+          '<div class="cp-meta"><span>' + valTxt(d) + "</span>" + endTxt(d.ends_at) + "</div>" +
           '<div class="cp-scope">' + scopeTxt(d) + "</div>" +
           '<div class="cp-foot"><span class="cp-scope" style="margin:0">' + shows(d) + "</span>" +
-          '<label class="cp-on"><input type="checkbox" data-pdon' + (d.active ? " checked" : "") + "><span>فعّال</span></label></div></div>";
+          '<span class="cp-acts">' + rowActs("pd") + '<label class="cp-on"><input type="checkbox" data-pdon' + (d.active ? " checked" : "") + "><span>فعّال</span></label></span></div></div>";
       }).join("");
     };
     draw();
     $("dSearch").oninput = (e) => { pdSearch = e.target.value; draw(); };
     $("dFlt").onchange = (e) => { pdFilter = e.target.value; draw(); };
+    const rowOf = (el) => rows.find((x) => x.id === el.closest("[data-did]").dataset.did);
+    $("dList").onclick = async (e) => {
+      const ed = e.target.closest("[data-pdedit]"), del = e.target.closest("[data-pddel]");
+      if (ed) { const d = rowOf(ed); openDiscountNew((row) => { Object.assign(d, row); draw(); }, d); }
+      if (del) {
+        const d = rowOf(del);
+        if (!(await ask("متأكد إنك تبي تحذف هذا الخصم؟", "حذف"))) return;
+        const { error } = await sb.from("product_discounts").delete().eq("id", d.id);
+        if (error) return toast("تعذر الحذف: " + error.message, "err");
+        rows = rows.filter((x) => x !== d); draw(); toast("تم الحذف");
+      }
+    };
     $("dList").onchange = async (e) => {
       const box = e.target.closest("[data-pdon]"); if (!box) return;
-      const d = rows.find((x) => x.id === box.closest("[data-did]").dataset.did);
+      const d = rowOf(box);
       if (!box.checked && !(await ask("متأكد من إيقاف هذا الخصم؟", "إيقاف"))) { box.checked = true; return; }
       box.disabled = true;
       const { error } = await sb.from("product_discounts").update({ active: box.checked }).eq("id", d.id);
@@ -1474,84 +1548,171 @@
     };
     $("view").querySelector("[data-pdnew]").onclick = () => openDiscountNew((row) => { rows.unshift(row); pdFilter = "all"; $("dFlt").value = "all"; draw(); });
   }
-  function openDiscountNew(onSaved) {
-    const d = { kind: "pct", scope: "prod", ids: new Set() };
+  // سعر الخيار بعد الخصم. الأساس = أرخص خيار، والإضافة = الفرق فوقه.
+  // الخيار المشمول: الأساس والإضافة ينزلون بنفس النسبة. غير المشمول: الأساس بس، والإضافة بسعرها
+  function discVariantPrice(base, price, kind, value, full) {
+    const nb = Math.max(0, kind === "pct" ? base * (1 - Math.min(100, value) / 100) : base - value / 0.377);
+    const ratio = base > 0 ? nb / base : 1, extra = Math.max(0, price - base);
+    return nb + extra * (full ? ratio : 1);
+  }
+  const vPrice = (v) => Number(v && v.price) || 0;
+  const vLabel = (v) => v.keyAr || v.key || v.variantNameEn || v.sku || v.vid;
+  // خصم جديد، أو تعديل خصم موجود (old). ثلاث خطوات: البيانات، المنتجات، التوقيت والعرض
+  function openDiscountNew(onSaved, old) {
+    const d = { kind: old ? old.kind : "pct", scope: old ? old.scope : "prod", ids: new Set(old ? (old.scope_ids || []).map(String) : []),
+      rules: JSON.parse(JSON.stringify((old && old.variant_rules) || {})), step: 1 };
     let cj = [];
-    const seg = (name, items, cur) => '<div class="cp-seg' + (items.length === 2 ? " two" : "") + '" data-seg="' + name + '">' + items.map(([k, l]) => '<button type="button" data-v="' + k + '" aria-pressed="' + (cur === k) + '">' + l + "</button>").join("") + "</div>";
+    const v = (x) => x == null ? "" : esc(String(x));
+    const seg = (name, items, cur, extra) => '<div class="cp-seg' + (items.length === 2 ? " two" : "") + '" data-seg="' + name + '"' + (extra || "") + ">" + items.map(([k, l]) => '<button type="button" data-v="' + k + '" aria-pressed="' + (cur === k) + '">' + l + "</button>").join("") + "</div>";
+    const chk = (id, on, lbl) => '<label class="pe-cat"><input type="checkbox" id="' + id + '"' + (on ? " checked" : "") + "><span>" + lbl + "</span></label>";
     const body =
-      '<label class="field"><span>اسم الخصم (يطلع لك بس)</span><input class="input" id="dName" maxlength="80" placeholder="تخفيضات الشتاء"></label>' +
-      '<div class="field"><span>نوع الخصم</span>' + seg("kind", [["pct", "نسبة %"], ["fix", "مبلغ (د.ب)"]], "pct") + "</div>" +
-      '<label class="field"><span id="dValL">النسبة %</span><input class="input" id="dVal" type="number" inputmode="decimal" min="0" step="any" dir="ltr"></label>' +
-      '<div class="field"><span>يشمل</span>' + seg("scope", [["prod", "منتجات"], ["cat", "فئات"], ["all", "كل المنتجات"]], "prod") + '<div id="dPick" class="cp-pick"></div></div>' +
-      '<div class="cp-two"><label class="field"><span>يبدأ</span><input class="input" id="dFrom" type="date" value="' + bhToday() + '"></label><label class="field"><span>ينتهي</span><input class="input" id="dTo" type="date"></label></div>' +
-      '<div class="field"><span>على المنتج يطلع</span>' +
-      '<label class="pe-cat"><input type="checkbox" id="dBadge" checked><span>شارة الخصم</span></label>' +
-      '<label class="pe-cat"><input type="checkbox" id="dOld" checked><span>السعر القديم مشطوب</span></label>' +
-      '<label class="pe-cat"><input type="checkbox" id="dCd"><span>العد التنازلي لنهاية الخصم</span></label></div>' +
-      '<div class="field"><span>معاينة</span><div class="pd-prev" id="dPrev"></div></div>' +
+      '<ol class="pd-steps" id="dSteps"><li data-go="1">بيانات الخصم</li><li data-go="2">المنتجات</li><li data-go="3">التوقيت والعرض</li></ol>' +
+      '<section data-step="1">' +
+        '<label class="field"><span>اسم الخصم (يطلع لك بس)</span><input class="input" id="dName" maxlength="80" placeholder="تخفيضات الشتاء" value="' + v(old && old.name) + '"></label>' +
+        '<div class="field"><span>نوع الخصم</span>' + seg("kind", [["pct", "نسبة %"], ["fix", "مبلغ (د.ب)"]], d.kind) + "</div>" +
+        '<label class="field"><span id="dValL">' + (d.kind === "fix" ? "المبلغ (د.ب)" : "النسبة %") + '</span><input class="input" id="dVal" type="number" inputmode="decimal" min="0" step="any" dir="ltr" value="' + v(old && old.value) + '"></label>' +
+        '<div class="field"><span>يشمل</span>' + seg("scope", [["prod", "منتجات"], ["cat", "فئات"], ["all", "كل المنتجات"]], d.scope) + "</div>" +
+      "</section>" +
+      '<section data-step="2" hidden><div id="dPick" class="pd-pick"></div></section>' +
+      '<section data-step="3" hidden>' + dtFieldsHTML("d", old || { starts_at: dtJoin(bhToday(), "", false) }) +
+        '<div class="field"><span>على المنتج يطلع</span>' + chk("dBadge", !old || old.show_badge, "شارة الخصم") + chk("dOld", !old || old.show_old, "السعر القديم مشطوب") + chk("dCd", old && old.show_countdown, "العد التنازلي لنهاية الخصم") + "</div>" +
+        '<div class="field"><span>معاينة</span><div class="pd-prev" id="dPrev"></div></div>' +
+      "</section>" +
       '<p class="cp-err" id="dErr" role="alert" hidden></p>' +
-      '<div class="acts"><button class="btn ghost" type="button" data-x>إلغاء</button><button class="btn primary" type="button" id="dSave">' + I.save + "حفظ</button></div>";
-    modal("خصم جديد", body, (m, close) => {
+      '<div class="acts"><button class="btn ghost" type="button" id="dBack">إلغاء</button><button class="btn primary" type="button" id="dNext">التالي</button></div>';
+    const mm = modal(old ? "تعديل الخصم" : "خصم جديد", body, (m, close) => {
       const q = (s) => m.querySelector(s);
       const err = (t) => { q("#dErr").textContent = t; q("#dErr").hidden = !t; };
+      const dates = dtWire(m, "d");
+      const ruleOf = (pid) => d.rules[pid] || { mode: "all", vids: [] };
       const prevProduct = () => cj.find((p) => d.ids.has(String(p.pid))) || cj[0];
       const drawPrev = () => {
-        const p = prevProduct(), v = Number(q("#dVal").value) || 0;
+        const p = prevProduct(), val = Number(q("#dVal").value) || 0;
         if (!p || !p.variants || !p.variants.length) { q("#dPrev").innerHTML = '<div class="empty">ما فيه منتجات</div>'; return; }
-        const base = Number(p.variants[0].price) || 0;
-        const now = Math.max(0, d.kind === "pct" ? base * (1 - Math.min(100, v) / 100) : base - v / 0.377);
+        const base = Math.min(...p.variants.map(vPrice)), r = ruleOf(String(p.pid));
+        const now = discVariantPrice(base, base, d.kind, val, true);
         const pct = base > 0 ? Math.round((1 - now / base) * 100) : 0;
         const ov = cache.ov[String(p.pid)] || {};
         const img = safeUrl(ov.media && ov.media[0] && ov.media[0].url) || safeUrl(p.image);
+        const showPct = d.kind === "pct" ? Math.round(val) : pct;
         q("#dPrev").innerHTML = (img ? '<img src="' + esc(img) + '" alt="" referrerpolicy="no-referrer">' : '<span class="pk-ph"></span>') +
           '<div class="pd-txt"><b>' + esc(prodName(p)) + "</b><div>" +
-          (v > 0 ? '<span class="pd-now" dir="ltr">$' + now.toFixed(2) + "</span>" + (q("#dOld").checked ? ' <s dir="ltr">$' + base.toFixed(2) + "</s>" : "") + (q("#dBadge").checked && pct ? ' <span class="pd-badge" dir="ltr">-' + pct + "%</span>" : "") : '<span dir="ltr">$' + base.toFixed(2) + "</span>") +
-          "</div>" + (q("#dCd").checked && q("#dTo").value ? '<div class="pd-cd"><span>لين</span> <span dir="ltr">' + esc(q("#dTo").value) + "</span></div>" : "") + "</div>";
+          (val > 0 ? '<span class="pd-now" dir="ltr">$' + now.toFixed(2) + "</span>" + (q("#dOld").checked ? ' <s dir="ltr">$' + base.toFixed(2) + "</s>" : "") + (q("#dBadge").checked && showPct ? ' <span class="pd-badge" dir="ltr">-' + showPct + "%</span>" : "") : '<span dir="ltr">$' + base.toFixed(2) + "</span>") +
+          "</div>" + (q("#dCd").checked && q("#dTo").value ? '<div class="pd-cd"><span>لين</span> <span dir="ltr">' + esc(q("#dTo").value + (q("#dToT").value ? " " + q("#dToT").value : "")) + "</span></div>" : "") + "</div>";
+        void r;
       };
-      const drawPick = async () => {
+      // خيارات المنتج المختار: تطلع بس إذا فيه خيارات بسعر أعلى من الأساس
+      const varsHTML = (p) => {
+        const pid = String(p.pid), vs = p.variants || [], base = Math.min(...vs.map(vPrice));
+        const extra = vs.filter((x) => vPrice(x) > base + 1e-9);
+        if (!extra.length) return "";
+        const r = ruleOf(pid);
+        return '<div class="pd-vars" data-pid="' + esc(pid) + '">' +
+          seg("mode", [["all", "كل الخيارات"], ["pick", "خيارات محددة"], ["base", "السعر الأساسي بس"]], r.mode, ' data-pid="' + esc(pid) + '"') +
+          (r.mode === "pick" ? extra.map((x) => '<label class="pe-cat"><input type="checkbox" data-vid="' + esc(x.vid) + '" data-pid="' + esc(pid) + '"' + (r.vids.includes(String(x.vid)) ? " checked" : "") + "><span>" + esc(vLabel(x)) + '</span><span class="pd-plus" dir="ltr">+$' + (vPrice(x) - base).toFixed(2) + "</span></label>").join("") : "") +
+          "</div>";
+      };
+      const drawPick = () => {
         const box = q("#dPick");
-        if (d.scope === "all") { box.hidden = true; box.innerHTML = ""; return; }
-        box.hidden = false;
         if (d.scope === "cat") {
           box.innerHTML = catTreeFlat().map(({ c, depth }) => '<label class="pe-cat" style="padding-inline-start:' + (depth * 18) + 'px"><input type="checkbox" data-pk="' + esc(c.id) + '"' + (d.ids.has(String(c.id)) ? " checked" : "") + "><span>" + esc(catLabel(c)) + "</span>" + (c.hidden ? '<span class="pill">مخفية</span>' : "") + "</label>").join("") || '<div class="empty">ما فيه فئات</div>';
           return;
         }
-        box.innerHTML = '<input class="input" id="dPq" type="search" placeholder="ابحث بالاسم أو رقم المنتج"><div id="dPl"></div>';
-        const drawP = () => {
-          const s = q("#dPq").value.trim().toLowerCase();
-          q("#dPl").innerHTML = cj.filter((p) => !s || String(p.pid).toLowerCase().includes(s) || prodName(p).toLowerCase().includes(s)).map((p) =>
-            '<label class="pe-cat"><input type="checkbox" data-pk="' + esc(p.pid) + '"' + (d.ids.has(String(p.pid)) ? " checked" : "") + "><span>" + esc(prodName(p)) + "</span></label>").join("") || '<div class="empty">ما فيه منتجات</div>';
-        };
-        q("#dPq").oninput = drawP; drawP();
+        if (!q("#dPq")) {
+          box.innerHTML = '<input class="input" id="dPq" type="search" placeholder="ابحث بالاسم أو رقم المنتج"><div id="dPl"></div>';
+          q("#dPq").oninput = drawList;
+        }
+        drawList();
       };
-      q("#dPick").addEventListener("change", (e) => { const id = e.target.dataset.pk; if (id == null) return; e.target.checked ? d.ids.add(id) : d.ids.delete(id); err(""); drawPrev(); });
-      m.querySelectorAll("[data-seg]").forEach((g) => g.addEventListener("click", (e) => {
+      const drawList = () => {
+        if (!cj.length) { q("#dPl").innerHTML = '<div class="loading">جاري التحميل...</div>'; return; }
+        const s = q("#dPq").value.trim().toLowerCase();
+        q("#dPl").innerHTML = cj.filter((p) => !s || String(p.pid).toLowerCase().includes(s) || prodName(p).toLowerCase().includes(s)).map((p) => {
+          const on = d.ids.has(String(p.pid));
+          return '<div class="pd-prod' + (on ? " on" : "") + '"><label class="pe-cat"><input type="checkbox" data-pk="' + esc(p.pid) + '"' + (on ? " checked" : "") + "><span>" + esc(prodName(p)) + "</span></label>" + (on ? varsHTML(p) : "") + "</div>";
+        }).join("") || '<div class="empty">ما فيه منتجات</div>';
+      };
+      q("#dPick").addEventListener("change", (e) => {
+        const t = e.target;
+        if (t.dataset.vid) {
+          const r = d.rules[t.dataset.pid] || (d.rules[t.dataset.pid] = { mode: "pick", vids: [] });
+          r.vids = t.checked ? [...new Set([...r.vids, t.dataset.vid])] : r.vids.filter((x) => x !== t.dataset.vid);
+          return;
+        }
+        const id = t.dataset.pk; if (id == null) return;
+        if (t.checked) d.ids.add(id); else { d.ids.delete(id); delete d.rules[id]; }
+        err("");
+        if (d.scope === "prod") drawList();
+      });
+      q("#dPick").addEventListener("click", (e) => {
+        const b = e.target.closest('[data-seg="mode"] button[data-v]'); if (!b) return;
+        const pid = b.parentElement.dataset.pid, r = d.rules[pid] || { mode: "all", vids: [] };
+        r.mode = b.dataset.v; d.rules[pid] = r;
+        drawList();
+      });
+      m.querySelectorAll('[data-step="1"] [data-seg]').forEach((g) => g.addEventListener("click", (e) => {
         const b = e.target.closest("button[data-v]"); if (!b) return;
         g.querySelectorAll("button").forEach((x) => x.setAttribute("aria-pressed", String(x === b)));
         err("");
-        if (g.dataset.seg === "kind") { d.kind = b.dataset.v; q("#dValL").textContent = d.kind === "pct" ? "النسبة %" : "المبلغ (د.ب)"; drawPrev(); }
-        else { d.scope = b.dataset.v; d.ids = new Set(); drawPick(); drawPrev(); }
+        if (g.dataset.seg === "kind") { d.kind = b.dataset.v; q("#dValL").textContent = d.kind === "pct" ? "النسبة %" : "المبلغ (د.ب)"; }
+        else if (d.scope !== b.dataset.v) { d.scope = b.dataset.v; d.ids = new Set(); d.rules = {}; q("#dPick").innerHTML = ""; }
+        drawSteps();
       }));
-      m.addEventListener("input", () => { err(""); drawPrev(); });
-      m.addEventListener("change", (e) => { if (e.target.matches("#dBadge,#dOld,#dCd,#dTo")) drawPrev(); });
-      q("#dSave").onclick = async () => {
+      m.addEventListener("input", () => { err(""); if (d.step === 3) drawPrev(); });
+      m.addEventListener("change", (e) => { if (e.target.matches("#dBadge,#dOld,#dCd,#dTo,#dToT")) drawPrev(); });
+      // الخطوات: كل المنتجات ما تحتاج خطوة المنتجات
+      const steps = () => d.scope === "all" ? [1, 3] : [1, 2, 3];
+      const check1 = () => {
         const name = q("#dName").value.trim(), val = Number(q("#dVal").value);
-        const from = q("#dFrom").value || null, to = q("#dTo").value || null;
-        const bad = !name ? "اكتب اسم الخصم" : !(val > 0) ? "اكتب قيمة الخصم" : d.kind === "pct" && val > 100 ? "النسبة لازم تكون 100 أو أقل" :
-          from && to && to < from ? "تاريخ النهاية قبل البداية" : d.scope !== "all" && !d.ids.size ? (d.scope === "cat" ? "اختر فئة" : "اختر منتج") : "";
-        if (bad) return err(bad);
-        const btn = q("#dSave"); btn.disabled = true;
-        const row = { name, kind: d.kind, value: val, scope: d.scope, scope_ids: d.scope === "all" ? [] : [...d.ids], starts_at: from, ends_at: to, active: true,
-          show_badge: q("#dBadge").checked, show_old: q("#dOld").checked, show_countdown: q("#dCd").checked };
-        const { data, error } = await sb.from("product_discounts").insert(row).select().single();
-        btn.disabled = false;
-        if (error) return err("تعذر الحفظ: " + error.message);
-        close(); toast("تم الحفظ"); onSaved(data);
+        return !name ? "اكتب اسم الخصم" : !(val > 0) ? "اكتب قيمة الخصم" : d.kind === "pct" && val > 100 ? "النسبة لازم تكون 100 أو أقل" : "";
       };
-      drawPick();
-      loadCJ().then((list) => { cj = list || []; if (d.scope === "prod") drawPick(); drawPrev(); });
+      const check2 = () => d.scope !== "all" && !d.ids.size ? (d.scope === "cat" ? "اختر فئة" : "اختر منتج") : "";
+      const drawSteps = () => {
+        const st = steps(), i = st.indexOf(d.step), last = i === st.length - 1;
+        m.querySelectorAll("[data-step]").forEach((s) => { s.hidden = Number(s.dataset.step) !== d.step; });
+        m.querySelectorAll("#dSteps li").forEach((li) => {
+          const n = Number(li.dataset.go);
+          li.hidden = !st.includes(n);
+          li.className = n === d.step ? "on" : st.indexOf(n) < i ? "done" : "";
+        });
+        q("#dBack").textContent = i === 0 ? "إلغاء" : "السابق";
+        q("#dNext").innerHTML = last ? I.save + "حفظ" : "التالي";
+        m.querySelector(".box").classList.toggle("pd-wide", d.step === 2);
+        if (d.step === 2) drawPick();
+        if (d.step === 3) drawPrev();
+      };
+      const go = (n) => { d.step = n; err(""); drawSteps(); m.querySelector(".box").scrollTop = 0; };
+      q("#dSteps").addEventListener("click", (e) => {
+        const li = e.target.closest("li[data-go]"); if (!li) return;
+        const n = Number(li.dataset.go), st = steps();
+        if (st.indexOf(n) > st.indexOf(d.step)) { const b = check1() || (n === 3 ? check2() : ""); if (b) return err(b); }
+        go(n);
+      });
+      q("#dBack").onclick = () => { const st = steps(), i = st.indexOf(d.step); if (i === 0) close(); else go(st[i - 1]); };
+      q("#dNext").onclick = async () => {
+        const st = steps(), i = st.indexOf(d.step);
+        const bad = d.step === 1 ? check1() : d.step === 2 ? check2() : "";
+        if (bad) return err(bad);
+        if (i < st.length - 1) return go(st[i + 1]);
+        const dt = dates();
+        if (dt.bad) return err(dt.bad);
+        const b1 = check1() || check2(); if (b1) return err(b1);
+        const btn = q("#dNext"); btn.disabled = true;
+        const rules = {};
+        if (d.scope === "prod") d.ids.forEach((pid) => { const r = d.rules[pid]; if (r && r.mode !== "all") rules[pid] = { mode: r.mode, vids: r.mode === "pick" ? r.vids.map(String) : [] }; });
+        const row = { name: q("#dName").value.trim(), kind: d.kind, value: Number(q("#dVal").value), scope: d.scope, scope_ids: d.scope === "all" ? [] : [...d.ids],
+          starts_at: dt.from, ends_at: dt.to, variant_rules: rules, show_badge: q("#dBadge").checked, show_old: q("#dOld").checked, show_countdown: q("#dCd").checked };
+        if (!old) row.active = true;
+        const r = old ? await sb.from("product_discounts").update(row).eq("id", old.id).select().single() : await sb.from("product_discounts").insert(row).select().single();
+        btn.disabled = false;
+        if (r.error) return err("تعذر الحفظ: " + r.error.message);
+        close(); toast("تم الحفظ"); onSaved(r.data);
+      };
+      drawSteps();
+      loadCJ().then((list) => { cj = list || []; if (d.step === 2 && d.scope === "prod") drawList(); if (d.step === 3) drawPrev(); });
       q("#dName").focus();
     });
+    return mm;
   }
 
   // ===== الفئات =====

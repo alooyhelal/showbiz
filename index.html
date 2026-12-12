@@ -3,7 +3,8 @@
 <head>
 <link rel="icon" type="image/jpeg" href="assets/showbiz-logo.jpg">
 <meta charset="UTF-8">
-<link rel="stylesheet" href="theme.css">
+<!--sb-build--><script>window.SB_BUILD="v188";(function(){try{var u=new URL(location.href);if(u.searchParams.has("_v")){u.searchParams.delete("_v");history.replaceState(null,"",u.pathname+u.search+u.hash);}fetch("build.json?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.json():null}).then(function(j){var k="sb_build_reload";if(!j||!j.v||j.v===window.SB_BUILD||sessionStorage.getItem(k)===j.v)return;sessionStorage.setItem(k,j.v);var n=new URL(location.href);n.searchParams.set("_v",j.v);location.replace(n.href);}).catch(function(){});}catch(e){}})();</script><!--/sb-build-->
+<link rel="stylesheet" href="theme.css?v=v188">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <title>Showbiz | تسوّق أونلاين في الخليج</title>
 <meta name="description" content="Showbiz: سيارات وإلكترونيات وملابس وأحذية وساعات وعطور وألعاب ومنزل، بأسعار بعملتك المحلية، وتوصيل لدول الخليج.">
@@ -181,6 +182,11 @@
   .price.sale .now { display:inline; color:var(--orange,var(--sb-acc)); font-weight:800; font-size:17px; }
   .price.sale .old { display:inline; font-size:12px; color:var(--muted); }
   .cdown { font-size:12px; color:#f2c46d; margin-top:4px; }
+  /* القلب في بداية السطر (يمين بالعربي)، وشارة الخصم واسم الفئة في نهايته (يسار بالعربي)، فما يغطي واحد الثاني */
+  .pimg .heartbtn.heartbtn { inset-inline-start:8px; inset-inline-end:auto; }
+  .pimg .badge.disc, .pimg .cat-badge { inset-inline-start:auto; inset-inline-end:10px; }
+  /* السعر القديم المشطوب: الرقم والخط أحمر */
+  .pbody .price s.old { color:#ff5b61; text-decoration-color:#ff5b61; }
   .price .pct { background:rgba(239,68,68,.15); color:#ff6b7a; font-size:11px; font-weight:800; padding:2px 7px; border-radius:999px; }
   .hs > .card { flex:0 0 150px; }
   .cico { width:24px; height:24px; fill:none; stroke:#fff; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; flex-shrink:0; }
@@ -349,18 +355,18 @@
   .rv-star.on { color:var(--orange); }
   .stars { color:var(--orange); }
 </style>
-<link rel="stylesheet" href="polish.css">
-<script src="version.js"></script>
-<script src="shared.js"></script>
-<script src="cj-fetch.js"></script>
-<script src="auth-modal.js"></script>
-<script src="popular.js"></script>
-<script src="flags.js"></script>
-<script src="currency-logos.js"></script>
-<script src="shipping.js"></script>
-<script src="coupon.js"></script>
-<script src="ui.js"></script>
-<script src="strips.js"></script>
+<link rel="stylesheet" href="polish.css?v=v188">
+<script src="version.js?v=v188"></script>
+<script src="shared.js?v=v188"></script>
+<script src="cj-fetch.js?v=v188"></script>
+<script src="auth-modal.js?v=v188"></script>
+<script src="popular.js?v=v188"></script>
+<script src="flags.js?v=v188"></script>
+<script src="currency-logos.js?v=v188"></script>
+<script src="shipping.js?v=v188"></script>
+<script src="coupon.js?v=v188"></script>
+<script src="ui.js?v=v188"></script>
+<script src="strips.js?v=v188"></script>
 </head>
 <body>
 
@@ -442,7 +448,7 @@
   </div>
 </div>
 
-<script src="locations.js"></script>
+<script src="locations.js?v=v188"></script>
 <script>try { history.scrollRestoration = "manual"; } catch (e) {}</script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.50.0/dist/umd/supabase.js" onerror="document.write('<script src=\'https://unpkg.com/@supabase/supabase-js@2.50.0/dist/umd/supabase.js\'><\/script>')"></script>
 <script>
@@ -1524,8 +1530,8 @@
   }
   // ===== الخصم على المنتجات (من اللوحة): الأحدث اللي يشمل المنتج، على كل خياراته =====
   // السعر الأصلي ينحفظ في basePrice، والسعر قبل الخصم يصير compareAt، فيطلع المنتج في «الخصومات» تلقائياً
-  const bhToday = () => new Date(Date.now() + 3 * 3600e3).toISOString().slice(0, 10);
-  const discLive = (d) => d.active && (!d.starts_at || d.starts_at <= bhToday()) && (!d.ends_at || d.ends_at >= bhToday());
+  // البدء والانتهاء تاريخ مع وقت (timestamptz)، والمقارنة بالوقت الحالي
+  const discLive = (d) => d.active && (!d.starts_at || Date.parse(d.starts_at) <= Date.now()) && (!d.ends_at || Date.parse(d.ends_at) >= Date.now());
   function discCovers(d, p) {
     if (d.scope === "all") return true;
     const ids = (d.scope_ids || []).map(String);
@@ -1541,10 +1547,17 @@
     p.disc = null;
     if (!d) return p;
     p.disc = { name: d.name, pct: d.kind === "pct" ? Math.round(Number(d.value) || 0) : 0, badge: d.show_badge !== false, old: d.show_old !== false, cd: !!d.show_countdown, ends: d.ends_at || "" };
+    // الأساس = أرخص خيار، والإضافة = الفرق فوقه. الخيار المشمول ينزل كله بنفس نسبة الأساس،
+    // وغير المشمول ينزل أساسه بس والإضافة بسعرها (خيارات المنتج من اللوحة: all / pick / base)
+    const base = Math.min(...p.variants.map(v => Number(v.basePrice) || 0));
+    const nb = Math.max(0, d.kind === "pct" ? base * (1 - Math.min(100, Number(d.value) || 0) / 100) : base - (Number(d.value) || 0) / RATE_BHD);
+    const ratio = base > 0 ? nb / base : 1;
+    const rule = d.scope === "prod" && d.variant_rules ? d.variant_rules[String(p.pid)] : null;
+    const full = (v) => !rule || rule.mode === "all" || (rule.mode === "pick" && (rule.vids || []).map(String).includes(String(v.vid)));
     p.variants.forEach(v => {
-      const np = d.kind === "pct" ? v.basePrice * (1 - Math.min(100, Number(d.value) || 0) / 100) : v.basePrice - (Number(d.value) || 0) / RATE_BHD;
-      v.price = Math.max(0, Math.round(np * 100) / 100);
-      v.compareAt = Math.max(Number(v.baseCmp) || 0, v.basePrice);
+      const bp = Number(v.basePrice) || 0, extra = Math.max(0, bp - base);
+      v.price = Math.max(0, Math.round((nb + extra * (full(v) ? ratio : 1)) * 100) / 100);
+      v.compareAt = Math.max(Number(v.baseCmp) || 0, bp);
     });
     return p;
   }
@@ -1559,7 +1572,7 @@
   }
   // العد التنازلي لنهاية الخصم (نهاية يوم الانتهاء بتوقيت البحرين)
   function endsInText(ends) {
-    const ms = new Date(ends + "T23:59:59+03:00") - Date.now();
+    const ms = Date.parse(ends) - Date.now();
     if (!(ms > 0)) return "";
     const d = Math.floor(ms / 864e5), h = Math.floor(ms % 864e5 / 36e5);
     return d > 0 ? t("endsInD").replace("{d}", d).replace("{h}", h) : t("endsInH").replace("{h}", Math.max(1, h));
@@ -1581,7 +1594,7 @@
     const min = minUSD(p), cmp = cmpUSD(p);
     const pct = cmp ? (p.disc && p.disc.pct ? p.disc.pct : Math.round((1 - min / cmp) * 100)) : 0;
     const showBadge = !p.disc || p.disc.badge, showOld = !p.disc || p.disc.old;
-    const badges = (!sale && pct && showBadge ? `<span class="badge" dir="ltr">-${pct}%</span>` : "")
+    const badges = (!sale && pct && showBadge ? `<span class="badge disc"><bdi dir="ltr">-${pct}%</bdi></span>` : "")
       + (p.isNew ? `<span class="badge alt">${t("isNew")}</span>` : "")
       + (p.bestseller ? `<span class="badge alt">${t("isBest")}</span>` : "");
     const catName = sale ? (catOf(p) ? catLabel(catOf(p)) : "") : "";
