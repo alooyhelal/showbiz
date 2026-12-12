@@ -3,9 +3,9 @@
 <head>
 <link rel="icon" type="image/jpeg" href="assets/showbiz-logo.jpg">
 <meta charset="UTF-8">
-<!--sb-build--><script>window.SB_BUILD="v200";(function(){var h=document.documentElement,s=function(){h.style.visibility=""};try{h.style.visibility="hidden";setTimeout(s,1500);var u=new URL(location.href);if(u.searchParams.has("_v")){u.searchParams.delete("_v");history.replaceState(null,"",u.pathname+u.search+u.hash);}fetch("build.json?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.json():null}).then(function(j){var k="sb_build_reload";if(!j||!j.v||j.v===window.SB_BUILD||sessionStorage.getItem(k)===j.v)return s();sessionStorage.setItem(k,j.v);var n=new URL(location.href);n.searchParams.set("_v",j.v);location.replace(n.href);}).catch(s);}catch(e){s()}})();</script><!--/sb-build-->
+<!--sb-build--><script>window.SB_BUILD="v201";(function(){var h=document.documentElement,s=function(){h.style.visibility=""};try{h.style.visibility="hidden";setTimeout(s,1500);var u=new URL(location.href);if(u.searchParams.has("_v")){u.searchParams.delete("_v");history.replaceState(null,"",u.pathname+u.search+u.hash);}fetch("build.json?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.json():null}).then(function(j){var k="sb_build_reload";if(!j||!j.v||j.v===window.SB_BUILD||sessionStorage.getItem(k)===j.v)return s();sessionStorage.setItem(k,j.v);var n=new URL(location.href);n.searchParams.set("_v",j.v);location.replace(n.href);}).catch(s);}catch(e){s()}})();</script><!--/sb-build-->
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://unpkg.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; media-src 'self' blob: https:; connect-src 'self' https://fgfteqzwmtxiluqvtrak.supabase.co wss://fgfteqzwmtxiluqvtrak.supabase.co https://shrill-math-8abeshowbiz-api.alooyhelal.workers.dev; object-src 'none'; base-uri 'self'; form-action 'self'">
-<link rel="stylesheet" href="theme.css?v=v200">
+<link rel="stylesheet" href="theme.css?v=v201">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <title>Showbiz | تسوّق أونلاين في الخليج</title>
 <meta name="description" content="Showbiz: سيارات وإلكترونيات وملابس وأحذية وساعات وعطور وألعاب ومنزل، بأسعار بعملتك المحلية، وتوصيل لدول الخليج.">
@@ -70,7 +70,8 @@
   .sideov { position:fixed; inset:0; background:rgba(0,0,0,.6); z-index:44; }
   .side { position:fixed; top:0; bottom:0; inset-inline-start:0; width:min(300px,86vw); background:var(--sb-bg); z-index:45; padding:14px; overflow:auto; box-shadow:0 12px 40px rgba(0,0,0,.6); }
   .side-head { display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; }
-  @media (max-width:700px) { .menubtn { display:inline-block; } .catdd { display:none; } }
+  /* نفس شكل الجوال بكل الأجهزة: زر الأقسام ثلاث خطوط جنب القلب، والقائمة الجانبية بدل القائمة المنسدلة */
+  .menubtn { display:inline-block; } .catdd { display:none; }
   .pimg { position:relative; }
   .badge { position:absolute; top:10px; inset-inline-start:10px; background:var(--orange); color:var(--sb-on-acc); font-size:12px; font-weight:800; padding:3px 9px; border-radius:999px; z-index:1; }
   .badge.alt { top:auto; bottom:10px; background:var(--card2); color:var(--fg); }
@@ -168,6 +169,17 @@
   .hb.hb-off { opacity:.35; }
   .hb.pv { cursor:pointer; border-radius:14px; }
   .hb.pv.sel { outline:2px solid var(--orange); outline-offset:4px; }
+  .hb.pv { position:relative; }
+  .pv-bar { display:flex; align-items:center; justify-content:space-between; margin:6px 0 2px; }
+  .pv-grip, .pv-igrip { display:flex; align-items:center; justify-content:center; width:32px; height:32px; border-radius:9px; cursor:grab; touch-action:none; color:var(--muted); }
+  .pv-grip svg, .pv-igrip svg { fill:currentColor; }
+  .pv-del, .pv-idel { display:flex; align-items:center; justify-content:center; width:32px; height:32px; border-radius:9px; cursor:pointer; color:#ff6b7a; }
+  .pv-grip, .pv-del { background:var(--card2,rgba(255,255,255,.06)); }
+  .pv-img { position:relative; }
+  .pv-igrip, .pv-idel { position:absolute; top:6px; width:28px; height:28px; background:rgba(0,0,0,.55); color:#fff; z-index:2; }
+  .pv-igrip { inset-inline-start:6px; }
+  .pv-idel { inset-inline-end:6px; color:#ff8a95; }
+  .pv-drag { opacity:.6; outline:2px dashed var(--muted); outline-offset:2px; }
   .pimg { position:relative; }
   .cat-badge { position:absolute; top:10px; inset-inline-start:10px; z-index:1; background:#e11d48; color:#fff; font-size:12px; font-weight:700; padding:4px 10px; border-radius:6px; max-width:calc(100% - 16px); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
   .rv-row { gap:10px; }
@@ -366,7 +378,7 @@
   .rv-star.on { color:var(--orange); }
   .stars { color:var(--orange); }
 </style>
-<link rel="stylesheet" href="polish.css?v=v200">
+<link rel="stylesheet" href="polish.css?v=v201">
 </head>
 <body>
 
@@ -449,18 +461,18 @@
 </div>
 
 <!-- السكربتات بعد محتوى الصفحة: الصفحة تطلع قبل ما تخلص تنزل -->
-<script src="version.js?v=v200"></script>
-<script src="shared.js?v=v200"></script>
-<script src="cj-fetch.js?v=v200"></script>
-<script src="auth-modal.js?v=v200"></script>
-<script src="popular.js?v=v200"></script>
-<script src="flags.js?v=v200"></script>
-<script src="currency-logos.js?v=v200"></script>
-<script src="shipping.js?v=v200"></script>
-<script src="coupon.js?v=v200"></script>
-<script src="ui.js?v=v200"></script>
-<script src="strips.js?v=v200"></script>
-<script src="locations.js?v=v200"></script>
+<script src="version.js?v=v201"></script>
+<script src="shared.js?v=v201"></script>
+<script src="cj-fetch.js?v=v201"></script>
+<script src="auth-modal.js?v=v201"></script>
+<script src="popular.js?v=v201"></script>
+<script src="flags.js?v=v201"></script>
+<script src="currency-logos.js?v=v201"></script>
+<script src="shipping.js?v=v201"></script>
+<script src="coupon.js?v=v201"></script>
+<script src="ui.js?v=v201"></script>
+<script src="strips.js?v=v201"></script>
+<script src="locations.js?v=v201"></script>
 <script>try { history.scrollRestoration = "manual"; } catch (e) {}</script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.50.0/dist/umd/supabase.js" integrity="sha384-K0oxqktRvaThvYgGL4G+OK2Ih6VS6Uyu7j3+7WJgp/uWM0Yv6Xi4YEiw0BB+mPfi" crossorigin="anonymous" onerror="document.write('<script src=\'https://unpkg.com/@supabase/supabase-js@2.50.0/dist/umd/supabase.js\' integrity=\'sha384-K0oxqktRvaThvYgGL4G+OK2Ih6VS6Uyu7j3+7WJgp/uWM0Yv6Xi4YEiw0BB+mPfi\' crossorigin=\'anonymous\'><\/script>')"></script>
 <script>
@@ -512,7 +524,7 @@
       needLogin:"سجّل دخولك لإتمام الطلب", goLogin:"تسجيل الدخول",
       buildLabel:"النسخة", updatedLabel:"آخر تحديث",
       menuInfo:"معلومات حسابي", menuOrders:"طلباتي", menuAddr:"عناويني", menuDel:"حذف الحساب",
-      cats:"الأقسام", allCats:"كل الفئات", allProductsLbl:"كل المنتجات", contactLbl:"تواصل معنا", shareBtn:"مشاركة", shareDone:"تم نسخ الرابط", other:"منتجات أخرى", seeAll:"عرض الكل", clearFilter:"مسح الفلاتر",
+      cats:"الأقسام", allCats:"كل الفئات", allProductsLbl:"كل المنتجات", contactLbl:"تواصل معنا", shareBtn:"مشاركة", shareDone:"تم نسخ الرابط", other:"منتجات أخرى", seeAll:"عرض الكل", pvDel:"حذف", clearFilter:"مسح الفلاتر",
       noResults:"ما لقينا نتائج", searchPh:"بحث", recentSearch:"آخر البحوث", recentlyHead:"شفتها مؤخراً", historyLink:"عرض الكل", popularHead:"الأكثر بحثاً", 
       sortDef:"الترتيب الافتراضي", sortAsc:"السعر: من الأقل إلى الأعلى", sortDesc:"السعر: من الأعلى إلى الأقل", sortName:"الاسم: من A إلى Z", sortNameDesc:"الاسم: من Z إلى A",
       endsInD:"ينتهي بعد {d} يوم و{h} ساعة", endsInH:"ينتهي بعد {h} ساعة", isNew:"جديد", isBest:"الأكثر مبيعاً", menu:"القائمة", homeLbl:"الصفحة الرئيسية", allProducts:"كل المنتجات", resetSite:"تصفير الموقع",
@@ -540,7 +552,7 @@
       needLogin:"Log in to complete your order", goLogin:"Log in",
       buildLabel:"Build", updatedLabel:"Last update",
       menuInfo:"My details", menuOrders:"My orders", menuAddr:"My addresses", menuDel:"Delete account",
-      cats:"Categories", allCats:"All categories", allProductsLbl:"All products", contactLbl:"Contact us", shareBtn:"Share", shareDone:"Link copied", other:"Other products", seeAll:"See all", clearFilter:"Clear filters",
+      cats:"Categories", allCats:"All categories", allProductsLbl:"All products", contactLbl:"Contact us", shareBtn:"Share", shareDone:"Link copied", other:"Other products", seeAll:"See all", pvDel:"Delete", clearFilter:"Clear filters",
       noResults:"No results", searchPh:"Search", recentSearch:"Recent searches", recentlyHead:"Viewed recently", historyLink:"View all", popularHead:"Most searched", 
       sortDef:"Default order", sortAsc:"Price: low to high", sortDesc:"Price: high to low", sortName:"Name: A to Z", sortNameDesc:"Name: Z to A",
       endsInD:"Ends in {d}d {h}h", endsInH:"Ends in {h}h", isNew:"New", isBest:"Best seller", menu:"Menu", homeLbl:"Home", allProducts:"All products", resetSite:"Reset site",
@@ -877,6 +889,7 @@
     job.then((res) => {
       streaming = false;
       firstDone();
+      if (loaded && !cjMode) buildCatRoot();
       if (loaded && !cjMode && view === "shop") refreshShop();
       // آخر قائمة نجحت تنحفظ في المتصفح، وتطلع إذا فشل الجلب الجاي
       if (res.products.length) {
@@ -1488,6 +1501,7 @@
         if (!paths.length) { catRoot.uncat.push(p); return; }
         paths.forEach(path => { const node = nodeByKey(path.join("/")); if (node && !node.hideProducts) node.direct.push(p); });
       });
+      if (!PREVIEW) pruneEmpty();
       return;
     }
     const schema = usingDemo && window.SHOWBIZ_DEMO ? window.SHOWBIZ_DEMO.tree : null;
@@ -1503,6 +1517,14 @@
     });
     // البيانات التجريبية: كل قسم جذري يظهر في القائمة الجانبية وفي الفئات
     catRoot.kids.forEach((n, i) => { n.inSec = true; n.inCat = true; n.sectionPos = i; n.position = i; });
+  }
+  // الفئة اللي ما فيها ولا منتج (لا فيها ولا في فرعياتها) ما تظهر للزوار. أثناء التحميل نعتمد على ربط المنتجات بالفئات عشان ما تختفي وترجع
+  function pruneEmpty() {
+    const have = new Set();
+    const live = !streaming ? new Set(products.map(p => String(p.pid))) : null;
+    dbMap.forEach((ids, pid) => { if (!live || live.has(pid)) ids.forEach(id => have.add(String(id))); });
+    const keep = (n) => { n.kids = n.kids.filter(keep); return n.kids.length > 0 || n.direct.length > 0 || have.has(String(n.id)); };
+    catRoot.kids = catRoot.kids.filter(keep);
   }
   // الأقسام (القائمة الجانبية) والفئات (الرئيسية وعرض الكل)، كل وحدة بترتيبها
   function sideSections() { return catRoot.kids.filter(n => n.inSec === true).sort((a, b) => (a.sectionPos || 0) - (b.sectionPos || 0)); }
@@ -1797,8 +1819,14 @@
     const imgs = groups[gi].images;
     const [c1, c2] = BANNER_CLR[gi % BANNER_CLR.length];
     const subs = state.lang === "en" ? ["Selected offers", "Limited discounts", "New arrivals", "Best sellers"] : ["عروض مختارة", "خصومات محدودة", "وصل حديثاً", "الأكثر طلباً"];
+    const gid = String(groups[gi].id || "");
     const tiles = imgs.map((im, j) => {
       const src = adSrc(im) || (j < (AD_DEFAULT_N[gi] || 0) ? adDefault("g" + (gi + 1) + "-" + (j + 1)) : "");
+      if (PREVIEW) {
+        const body = src ? `<span class="pb-im"><img src="${esc(src)}" alt="" loading="lazy" referrerpolicy="no-referrer"></span>`
+          : `<span class="pb-n">${j + 1}</span><span class="pb-t">${esc(label)}</span><span class="pb-s">${subs[j % subs.length]}</span>`;
+        return `<div class="pb no-link pv-img${src ? " has-img" : ""}" style="--c1:${c1};--c2:${c2}" data-pg="${esc(gid)}" data-pi="${j}">${body}${PV_GRIP("pv-igrip")}${PV_DEL("pv-idel")}</div>`;
+      }
       if (src) {
         const img = `<span class="pb-im"><img src="${esc(src)}" alt="" loading="lazy" referrerpolicy="no-referrer"></span>`;
         return im.link
@@ -1809,7 +1837,7 @@
       return `<div class="pb no-link" style="--c1:${c1};--c2:${c2}"><span class="pb-n">${j + 1}</span><span class="pb-t">${esc(label)}</span><span class="pb-s">${subs[j % subs.length]}</span></div>`;
     }).join("");
     const cols = imgs.length === 4 ? 2 : Math.min(imgs.length, 3); // 4 صور = شبكة 2×2
-    return `<div class="pbanners${imgs.length === 3 ? " tall" : ""}" style="--cols:${cols}">${tiles}</div>`;
+    return `<div class="pbanners${imgs.length === 3 ? " tall" : ""}" style="--cols:${cols}"${PREVIEW ? ` data-pgs="${esc(gid)}"` : ""}>${tiles}</div>`;
   }
   function shopBodyHTML() {
     eagerLeft = 6;
@@ -1911,6 +1939,9 @@
     const head = title ? esc(title) : (list ? "—" : '<span class="sk-l sk-t"></span>');
     return `<div class="sec-h"><h3>${head}</h3>${more}</div><div class="hs${b.rows === 2 ? " hs2" : ""}">${cards || skCardHTML()}</div>`;
   }
+  // أزرار المعاينة في لوحة التحكم: الست نقاط للسحب (يمين بالعربي)، والسلة للحذف (يسار بالعربي)
+  const PV_GRIP = (c) => `<span class="${c}" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18"><circle cx="9" cy="6" r="1.6"/><circle cx="15" cy="6" r="1.6"/><circle cx="9" cy="12" r="1.6"/><circle cx="15" cy="12" r="1.6"/><circle cx="9" cy="18" r="1.6"/><circle cx="15" cy="18" r="1.6"/></svg></span>`;
+  const PV_DEL = (c) => `<span class="${c}" role="button" aria-label="${t("pvDel")}"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M10 11v6M14 11v6M5 7l1 13h12l1-13M9 7V4h6v3"/></svg></span>`;
   function homeBlocksHTML(slot) {
     const blocks = homeLayout || defaultLayout();
     let html = "", secN = 0, lastTitle = "";
@@ -1927,7 +1958,8 @@
       const off = b.hidden || !inner || (b.t === "p" && prodEmpty(b));
       if (off && !PREVIEW) return;
       if (PREVIEW && !inner) inner = `<div class="sec-h"><h3>${esc((b.t === "p" && blockTitle(b)) || "—")}</h3></div>`;
-      html += `<div class="hb${PREVIEW ? " pv" : ""}${PREVIEW && off ? " hb-off" : ""}${PREVIEW && pvSel === b.id ? " sel" : ""}" data-blk="${esc(b.id)}">${inner}</div>`;
+      const bar = PREVIEW ? `<div class="pv-bar">${PV_GRIP("pv-grip")}${PV_DEL("pv-del")}</div>` : "";
+      html += `<div class="hb${PREVIEW ? " pv" : ""}${PREVIEW && off ? " hb-off" : ""}${PREVIEW && pvSel === b.id ? " sel" : ""}" data-blk="${esc(b.id)}" data-key="hb-${esc(b.id)}">${bar}${inner}</div>`;
     });
     if (secN > 0) html += slot("sec-" + (secN - 1));
     return html;
@@ -2849,12 +2881,69 @@
       pvSel = String(d.sel || "");
       if (view === "shop") refreshShop();
     });
+    const toParent = (m) => window.parent.postMessage(m, location.origin);
     document.addEventListener("click", (e) => {
       if (!e.target.closest("#shopBody")) return;
       e.preventDefault(); e.stopPropagation();
+      if (pvDragged) { pvDragged = false; return; }
       const blk = e.target.closest("[data-blk]");
-      if (blk) window.parent.postMessage({ type: "sb-pick", id: blk.dataset.blk }, location.origin);
+      if (e.target.closest(".pv-grip,.pv-igrip")) return;
+      if (e.target.closest(".pv-idel")) { const t = e.target.closest("[data-pi]"); toParent({ type: "sb-idel", id: blk && blk.dataset.blk, i: Number(t.dataset.pi) }); return; }
+      if (e.target.closest(".pv-del")) { if (blk) toParent({ type: "sb-del", id: blk.dataset.blk }); return; }
+      if (blk) toParent({ type: "sb-pick", id: blk.dataset.blk });
     }, true);
+    // السحب: الست نقاط فوق القسم تحرك القسم كله (ومجموعة الصور كاملة)، والست نقاط على الصورة تحركها لحالها لنفس المجموعة أو لغيرها
+    let pvDragged = false;
+    document.addEventListener("pointerdown", (e) => {
+      const g = e.target.closest(".pv-grip,.pv-igrip");
+      if (!g || !e.target.closest("#shopBody")) return;
+      e.preventDefault();
+      const isImg = g.classList.contains("pv-igrip");
+      const el = isImg ? g.closest("[data-pi]") : g.closest("[data-blk]");
+      const body = document.getElementById("shopBody");
+      el.classList.add("pv-drag");
+      let lastY = e.clientY, raf = 0;
+      const edge = () => {
+        const h = window.innerHeight, d = lastY < 60 ? -12 : lastY > h - 60 ? 12 : 0;
+        if (d) window.scrollBy(0, d);
+        raf = requestAnimationFrame(edge);
+      };
+      raf = requestAnimationFrame(edge);
+      const move = (ev) => {
+        lastY = ev.clientY;
+        pvDragged = true;
+        if (isImg) {
+          const hit = document.elementFromPoint(ev.clientX, ev.clientY);
+          const box = (hit && hit.closest("[data-pgs]")) || el.parentElement;
+          const over = hit && hit.closest("[data-pi]");
+          if (over && over !== el && over.parentElement === box) {
+            const kids = [...box.children];
+            if (el.parentElement === box && kids.indexOf(el) < kids.indexOf(over)) over.after(el); else box.insertBefore(el, over);
+          } else if (!over && el.parentElement !== box) box.appendChild(el);
+        } else {
+          const sibs = [...body.querySelectorAll(":scope > [data-blk]")].filter((x) => x !== el);
+          const before = sibs.find((x) => { const r = x.getBoundingClientRect(); return ev.clientY < r.top + r.height / 2; });
+          if (before) body.insertBefore(el, before); else if (sibs.length) sibs[sibs.length - 1].after(el);
+        }
+      };
+      const up = () => {
+        cancelAnimationFrame(raf);
+        window.removeEventListener("pointermove", move);
+        window.removeEventListener("pointerup", up);
+        window.removeEventListener("pointercancel", up);
+        el.classList.remove("pv-drag");
+        if (!pvDragged) return;
+        if (isImg) {
+          const groups = {};
+          body.querySelectorAll("[data-pgs]").forEach((b) => { groups[b.dataset.pgs] = [...b.querySelectorAll(":scope > [data-pi]")].map((x) => [x.dataset.pg, Number(x.dataset.pi)]); });
+          toParent({ type: "sb-imgs", groups });
+        } else toParent({ type: "sb-order", ids: [...body.querySelectorAll(":scope > [data-blk]")].map((x) => x.dataset.blk) });
+        setTimeout(() => { pvDragged = false; }, 0);
+      };
+      window.addEventListener("pointermove", move);
+      window.addEventListener("pointerup", up);
+      window.addEventListener("pointercancel", up);
+    });
     window.parent.postMessage({ type: "sb-ready" }, location.origin);
   }
 
