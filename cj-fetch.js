@@ -6,11 +6,13 @@ window.ShowbizCJ = (function () {
   var PARALLEL = 2;
   var wait = function (ms) { return new Promise(function (r) { setTimeout(r, ms); }); };
 
-  async function getJson(url, ms) {
+  async function getJson(url, ms, token) {
     var ctl = new AbortController();
     var timer = setTimeout(function () { ctl.abort(); }, ms);
     try {
-      var r = await fetch(url, { cache: "no-store", signal: ctl.signal });
+      var init = { cache: "no-store", signal: ctl.signal };
+      if (token) init.headers = { Authorization: "Bearer " + token };
+      var r = await fetch(url, init);
       var d = null;
       try { d = await r.json(); } catch (e) { /* رد مو JSON */ }
       if (!r.ok || !d || d.error) throw new Error((d && d.error) || ("HTTP " + r.status));
@@ -32,7 +34,7 @@ window.ShowbizCJ = (function () {
 
   // onBatch(products) ينادى بعد كل دفعة بكل المنتجات اللي وصلت لين الحين، بنفس ترتيب CJ
   // يرجّع { products, error }: error فيه آخر خطأ إذا فيه دفعة ما وصلت
-  // opts.raw: اللوحة تبي بيانات CJ الأصلية بدون تعديلاتها، ومعها المنتجات المخفية
+  // opts.raw: اللوحة تبي بيانات CJ الأصلية بدون تعديلاتها، ومعها المنتجات المخفية (يحتاج opts.token للأدمن)
   async function fetchAll(base, onBatch, opts) {
     var raw = opts && opts.raw ? "&raw=1" : "";
     var ids = await retry(function () { return getJson(base + "?action=ids", 30000); }, 3);
@@ -52,7 +54,7 @@ window.ShowbizCJ = (function () {
         var c = chunks[next++];
         try {
           var d = await retry(function () {
-            return getJson(base + "?action=details&pids=" + encodeURIComponent(c.join(",")) + raw, 60000);
+            return getJson(base + "?action=details&pids=" + encodeURIComponent(c.join(",")) + raw, 60000, opts && opts.token);
           }, 3);
           got = got.concat(Array.isArray(d.products) ? d.products : []);
           if (onBatch) onBatch(sorted());

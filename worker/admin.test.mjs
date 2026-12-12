@@ -14,7 +14,7 @@ const base = () => ({
 test("بدون أي تعديل: السعر = تكلفة CJ", () => {
   const out = applyAdmin(base(), { ov: {}, pr: {} }, "p1");
   assert.equal(out.variants[0].price, 10);
-  assert.equal(out.variants[0].cost, 10);
+  assert.equal(out.variants[0].cost, undefined); // التكلفة ما تطلع للمتجر
   assert.equal(out.nameEn, "CJ Name");
 });
 
@@ -22,7 +22,7 @@ test("الشحن المضاف ونسبة الربح تنحسب على السعر
   // 10 + شحن 2 + ربح 10% (1) = 13
   const out = applyAdmin(base(), { ov: {}, pr: { p1: { ship_add: 2, margin_pct: 10 } } }, "p1");
   assert.equal(out.variants[0].price, 13);
-  assert.equal(out.variants[0].cost, 10);
+  assert.equal(out.variants[0].cost, undefined); // التكلفة ما تطلع للمتجر
 });
 
 test("الأسماء والصورة تتغير، واسم CJ الأصلي يبقى", () => {

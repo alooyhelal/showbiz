@@ -71,7 +71,7 @@ function corsHeaders() {
   return {
     "Access-Control-Allow-Origin": ALLOWED_ORIGIN,
     "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
-    "Access-Control-Allow-Headers": "Content-Type",
+    "Access-Control-Allow-Headers": "Content-Type, Authorization",
     "Content-Type": "application/json; charset=utf-8",
     "Cache-Control": "no-store",
   };
@@ -243,7 +243,7 @@ async function loadAdminMaps(env) {
 
 // يطبّق تعديلات الأدمن على المنتج
 // السعر النهائي = تكلفة CJ + مبلغ الشحن المضاف + نسبة الربح
-// التكلفة الأصلية تنحفظ في cost، والمبلغ ونسبة الربح ما يرجعون للمتجر
+// التكلفة الأصلية ومبلغ الشحن ونسبة الربح ما يرجعون للمتجر، السعر النهائي بس
 export function applyAdmin(p, maps, pid) {
   const ov = maps.ov[String(pid)] || null;
   const pr = maps.pr[String(pid)] || null;
@@ -262,7 +262,6 @@ export function applyAdmin(p, maps, pid) {
     if (v.price == null || isNaN(v.price)) return v;
     return {
       ...v,
-      cost: v.price,
       price: +(v.price + shipAdd + (v.price * margin) / 100).toFixed(2),
     };
   });
@@ -445,36 +444,41 @@ async function handleFreight(request, env) {
   } catch (e) {
     return jsonResponse({ error: "bad json" }, 400);
   }
+  const q = await freightQuote(env, body.country, body.items);
+  return q.error ? jsonResponse({ error: q.error }, q.status) : jsonResponse(q.body);
+}
 
-  const country = String(body.country || "").toUpperCase();
+// طرق الشحن وأسعارها لسلة ودولة: { body } أو { error, status }
+async function freightQuote(env, countryIn, itemsIn) {
+  const country = String(countryIn || "").toUpperCase();
   const currency = COUNTRY_CURRENCY[country];
-  if (!currency) return jsonResponse({ error: "unsupported country" }, 400);
+  if (!currency) return { error: "unsupported country", status: 400 };
 
-  const items = Array.isArray(body.items) ? body.items : [];
-  if (!items.length || items.length > 50) return jsonResponse({ error: "bad items" }, 400);
+  const items = Array.isArray(itemsIn) ? itemsIn : [];
+  if (!items.length || items.length > 50) return { error: "bad items", status: 400 };
 
   const lines = items.map((i) => ({
     vid: String(i.vid || ""),
     quantity: Math.floor(Number(i.qty)),
   }));
   if (lines.some((l) => !l.vid || !(l.quantity >= 1 && l.quantity <= 99))) {
-    return jsonResponse({ error: "bad item" }, 400);
+    return { error: "bad item", status: 400 };
   }
 
   // نفس السلة والوجهة ترجع من الذاكرة المؤقتة (تقلل الطلبات لـ CJ)
   const key = country + "|" + lines.map((l) => l.vid + "x" + l.quantity).sort().join(",");
   const hit = freightCache.get(key);
-  if (hit && Date.now() - hit.at < FREIGHT_TTL) return jsonResponse(hit.body);
+  if (hit && Date.now() - hit.at < FREIGHT_TTL) return { body: hit.body };
 
   let fx;
   try {
     fx = await getRates();
   } catch (e) {
-    return jsonResponse({ error: "rates unavailable" }, 503);
+    return { error: "rates unavailable", status: 503 };
   }
   const rate = fx.rates[currency];
   const rateBHD = fx.rates.BHD;
-  if (!rate || !rateBHD) return jsonResponse({ error: "rate missing" }, 503);
+  if (!rate || !rateBHD) return { error: "rate missing", status: 503 };
 
   // كل المبالغ نحولها من الدولار لعملة الدولة بسعر اليوم
   const dec = CURRENCY_DECIMALS[currency] ?? 2;
@@ -490,7 +494,7 @@ async function handleFreight(request, env) {
     d = await cjPost(env, "/logistic/freightCalculate", freightBody);
   }
   if (!Array.isArray(d.data)) {
-    return jsonResponse({ error: "cj: " + (d.message || "no freight data") }, 502);
+    return { error: "cj: " + (d.message || "no freight data"), status: 502 };
   }
   // تشخيص: يطبع الحقول الخام اللي يرجعها CJ لكل طريقة (يظهر بس في Logs الخاص بـ Cloudflare، ما يوصل للعميل)
   console.log("CJ_FREIGHT_RAW " + country + " " + JSON.stringify(d.data));
@@ -527,7 +531,7 @@ async function handleFreight(request, env) {
   const result = { country, currency, decimals: dec, rate, methods, taxInfo, rateDate: fx.date, at: Date.now() };
   if (freightCache.size >= FREIGHT_CACHE_MAX) freightCache.clear();
   freightCache.set(key, { at: Date.now(), body: result });
-  return jsonResponse(result);
+  return { body: result };
 }
 
 // توفر الشحن لكل منتج ولكل دولة: نداء واحد لـ CJ لكل منتج، ونتيجته تنحفظ 6 ساعات
@@ -622,6 +626,284 @@ async function handleAvail(request, env) {
   return jsonResponse({ country, available });
 }
 
+// ===== Supabase من الوسيط (مفتاح service_role من Secrets) =====
+function sbHeaders(env, extra) {
+  const key = env.SUPABASE_SERVICE_ROLE_KEY;
+  return { apikey: key, ...(key.startsWith("eyJ") ? { Authorization: "Bearer " + key } : {}), ...(extra || {}) };
+}
+async function sbGet(env, path) {
+  const r = await fetch(env.SUPABASE_URL + "/rest/v1/" + path, { headers: sbHeaders(env) });
+  if (!r.ok) throw new Error("supabase " + r.status);
+  return r.json();
+}
+
+// صاحب الطلب من التوكن اللي يرسله المتصفح (Authorization: Bearer ...)، ويرجع null إذا مو صالح
+async function userFromRequest(request, env) {
+  const m = /^Bearer\s+(.+)$/i.exec(request.headers.get("Authorization") || "");
+  if (!m || !env.SUPABASE_URL || !env.SUPABASE_SERVICE_ROLE_KEY) return null;
+  try {
+    const r = await fetch(env.SUPABASE_URL + "/auth/v1/user", {
+      headers: { apikey: env.SUPABASE_SERVICE_ROLE_KEY, Authorization: "Bearer " + m[1] },
+    });
+    if (!r.ok) return null;
+    const u = await r.json();
+    return u && u.id ? u : null;
+  } catch (e) {
+    return null;
+  }
+}
+
+// الأدمن: حسابه في admins أو admin_accounts. النتيجة تنحفظ 5 دقايق لكل حساب
+const adminCache = new Map();
+async function isAdminUser(env, uid) {
+  const hit = adminCache.get(uid);
+  if (hit && Date.now() - hit.at < 5 * 60 * 1000) return hit.ok;
+  let ok = false;
+  try {
+    const id = encodeURIComponent(uid);
+    const [a, b] = await Promise.all([
+      sbGet(env, "admins?select=user_id&user_id=eq." + id),
+      sbGet(env, "admin_accounts?select=user_id&user_id=eq." + id),
+    ]);
+    ok = (Array.isArray(a) && a.length > 0) || (Array.isArray(b) && b.length > 0);
+  } catch (e) {
+    ok = false;
+  }
+  if (adminCache.size > 200) adminCache.clear();
+  adminCache.set(uid, { at: Date.now(), ok });
+  return ok;
+}
+async function adminFromRequest(request, env) {
+  const u = await userFromRequest(request, env);
+  return u && (await isAdminUser(env, u.id)) ? u : null;
+}
+
+// ===== حد الطلبات: 60 طلب بالدقيقة لكل جهاز (IP)، والأدمن مستثنى =====
+// العداد في ذاكرة الوسيط، فهو حماية من الاستهلاك الواضح مو حد دقيق
+const RATE_MAX = 60;
+const RATE_WINDOW_MS = 60 * 1000;
+const rateHits = new Map();
+function rateLimited(request) {
+  const ip = request.headers.get("CF-Connecting-IP") || "?";
+  const now = Date.now();
+  let e = rateHits.get(ip);
+  if (!e || now - e.at > RATE_WINDOW_MS) e = { at: now, n: 0 };
+  e.n++;
+  if (rateHits.size > 5000) rateHits.clear();
+  rateHits.set(ip, e);
+  return e.n > RATE_MAX;
+}
+
+// ===== الطلب: الوسيط يحسب الأسعار والخصم والكوبون والشحن بنفسه، وهو اللي يحفظ الطلب =====
+// سعر الصرف الثابت للمتجر (نفس COUNTRIES في الصفحات) وحد الشحن المجاني بعملة الدولة
+const STORE_RATE = { BH: 0.377, SA: 3.75, AE: 3.6725, KW: 0.307, QA: 3.64, OM: 0.385 };
+const FREE_SHIP_LOCAL = { BH: 20, SA: 300, AE: 300, KW: 30, QA: 300, OM: 30 };
+const RATE_BHD_STORE = 0.377;
+const ORDER_MAX_LINES = 20;
+const PAY_METHODS = ["card", "apple_pay", "benefit", "cash", "center"];
+const roundTo = (n, dec) => Math.round(n * 10 ** dec) / 10 ** dec;
+
+function discLive(d, now) {
+  return d.active && (!d.starts_at || Date.parse(d.starts_at) <= now) && (!d.ends_at || Date.parse(d.ends_at) >= now);
+}
+// مسارات فئات المنتج من الجذر (معرّفات). المسار اللي فيه فئة مخفية ما ينحسب (نفس المتجر)
+function catPaths(pid, cats, pcs) {
+  const ids = pcs.filter((r) => String(r.product_id) === String(pid)).map((r) => String(r.category_id));
+  return ids.map((id) => {
+    const out = [];
+    let cur = id, n = 0;
+    while (cur) {
+      const c = cats.get(cur);
+      if (!c || ++n > 10) return null;
+      out.unshift(cur);
+      cur = c.parent_id;
+    }
+    return out;
+  }).filter(Boolean);
+}
+function discCovers(d, pid, paths) {
+  if (d.scope === "all") return true;
+  const ids = (d.scope_ids || []).map(String);
+  if (d.scope === "prod") return ids.includes(String(pid));
+  return paths.some((path) => path.some((id) => ids.includes(String(id))));
+}
+// نفس applyDisc في المتجر: الأساس = أرخص خيار، والخيار المشمول ينزل بنفس نسبة الأساس
+function applyDiscServer(p, d) {
+  p.variants.forEach((v) => { v.basePrice = Number(v.price) || 0; v.price = v.basePrice; v.compareAt = v.basePrice; });
+  if (!d) return p;
+  const base = Math.min(...p.variants.map((v) => v.basePrice));
+  const nb = Math.max(0, d.kind === "pct" ? base * (1 - Math.min(100, Number(d.value) || 0) / 100) : base - (Number(d.value) || 0) / RATE_BHD_STORE);
+  const ratio = base > 0 ? nb / base : 1;
+  const rule = d.scope === "prod" && d.variant_rules ? d.variant_rules[String(p.pid)] : null;
+  const full = (v) => !rule || rule.mode === "all" || (rule.mode === "pick" && (rule.vids || []).map(String).includes(String(v.vid)));
+  p.variants.forEach((v) => {
+    const extra = Math.max(0, v.basePrice - base);
+    v.price = Math.max(0, Math.round((nb + extra * (full(v) ? ratio : 1)) * 100) / 100);
+  });
+  p.disc = { name: d.name || "" };
+  return p;
+}
+// نفس coupon.js
+function cpnLineOk(c, l) {
+  if (!c) return true;
+  if (!c.include_sale && l.onSale) return false;
+  return c.scope === "all" || (c.pids || []).map(String).includes(String(l.pid));
+}
+const linesSum = (ls) => ls.reduce((s, l) => s + l.unitUSD * l.qty, 0);
+function cpnMinOk(c, ls) { return !!c && linesSum(ls) * RATE_BHD_STORE + 1e-9 >= (Number(c.min_order_bhd) || 0); }
+function cpnDiscountUSD(c, ls) {
+  if (!c || c.kind === "ship" || !cpnMinOk(c, ls)) return 0;
+  const base = linesSum(ls.filter((l) => cpnLineOk(c, l)));
+  if (c.kind === "pct") return (base * Math.min(100, Number(c.value) || 0)) / 100;
+  return Math.min(base, (Number(c.value) || 0) / RATE_BHD_STORE);
+}
+function cpnFreeShip(c, ls) { return !!c && c.kind === "ship" && cpnMinOk(c, ls) && ls.some((l) => cpnLineOk(c, l)); }
+
+async function couponFor(env, code, uid) {
+  if (!code) return null;
+  const r = await fetch(env.SUPABASE_URL + "/rest/v1/rpc/check_coupon", {
+    method: "POST",
+    headers: sbHeaders(env, { "Content-Type": "application/json" }),
+    body: JSON.stringify({ p_code: String(code) }),
+  });
+  if (!r.ok) throw new Error("coupon " + r.status);
+  const c = await r.json();
+  if (!c || !c.ok) return { bad: (c && c.reason) || "bad" };
+  // مرة وحدة لكل زبون (الدالة ما تعرف الزبون لأن النداء من الوسيط)
+  const rows = await sbGet(env, "coupons?select=once_per_customer&code=eq." + encodeURIComponent(c.code));
+  if (rows[0] && rows[0].once_per_customer) {
+    const used = await sbGet(env, "orders?select=id&customer_id=eq." + encodeURIComponent(uid) + "&coupon=ilike." + encodeURIComponent(c.code) + "&limit=1");
+    if (used.length) return { bad: "used" };
+  }
+  return c;
+}
+
+async function handleOrder(request, env) {
+  const user = await userFromRequest(request, env);
+  if (!user) return jsonResponse({ error: "login" }, 401);
+  let body;
+  try { body = await request.json(); } catch (e) { return jsonResponse({ error: "bad json" }, 400); }
+
+  // الحساب لازم يكون مكتمل
+  const prof = (await sbGet(env, "customers?select=first_name,last_name,phone,email&id=eq." + encodeURIComponent(user.id)))[0];
+  const filled = (k) => String((prof && prof[k]) || "").trim() !== "";
+  if (!prof || !["first_name", "last_name", "phone", "email"].every(filled)) return jsonResponse({ error: "incomplete" }, 403);
+
+  // العنوان لازم يكون للزبون نفسه، ودولته هي دولة الطلب
+  const addr = (await sbGet(env, "addresses?select=*&id=eq." + encodeURIComponent(String(body.address_id || "")) + "&user_id=eq." + encodeURIComponent(user.id)))[0];
+  if (!addr) return jsonResponse({ error: "address" }, 400);
+  const country = String(addr.country || "").toUpperCase();
+  if (!STORE_RATE[country]) return jsonResponse({ error: "unsupported country" }, 400);
+  const dec = CURRENCY_DECIMALS[COUNTRY_CURRENCY[country]] ?? 2;
+
+  const want = Array.isArray(body.items) ? body.items : [];
+  if (!want.length || want.length > ORDER_MAX_LINES) return jsonResponse({ error: "bad items" }, 400);
+  const items = want.map((i) => ({ pid: String(i.pid || ""), vid: String(i.vid || ""), qty: Math.floor(Number(i.qty)) }));
+  if (items.some((i) => !i.pid || !i.vid || !(i.qty >= 1 && i.qty <= 99))) return jsonResponse({ error: "bad item" }, 400);
+
+  // الخصومات والفئات وتعديلات اللوحة
+  const now = Date.now();
+  const [discs, catRows, pcs, ovs] = await Promise.all([
+    sbGet(env, "product_discounts?select=*&active=eq.true&order=created_at.desc"),
+    sbGet(env, "categories?select=id,parent_id,hidden"),
+    sbGet(env, "product_categories?select=product_id,category_id"),
+    loadOvMap(env),
+  ]);
+  const cats = new Map(catRows.filter((c) => !c.hidden).map((c) => [String(c.id), { parent_id: c.parent_id ? String(c.parent_id) : "" }]));
+  const live = discs.filter((d) => discLive(d, now));
+
+  // سعر كل خيار من CJ بنفس طريقة المتجر (تعديلات اللوحة ثم الخصم)
+  const lines = [];
+  const prodCache = {};
+  for (const it of items) {
+    if (!prodCache[it.pid]) {
+      const detail = await getDetail(env, it.pid);
+      if (!detail) return jsonResponse({ error: "unavailable", vid: it.vid }, 409);
+      let p = applyOv(normalize({ pid: it.pid }, detail), ovs[it.pid]);
+      if (!p) return jsonResponse({ error: "unavailable", vid: it.vid }, 409);
+      p.variants = p.variants.filter((v) => v.price != null && !isNaN(v.price));
+      const d = live.find((x) => discCovers(x, it.pid, catPaths(it.pid, cats, pcs))) || null;
+      prodCache[it.pid] = applyDiscServer(p, d);
+    }
+    const p = prodCache[it.pid];
+    const v = p.variants.find((x) => String(x.vid) === it.vid);
+    if (!v) return jsonResponse({ error: "unavailable", vid: it.vid }, 409);
+    lines.push({
+      pid: it.pid, vid: it.vid, qty: it.qty, sku: v.sku || null, name: p.nameEn, variant: v.key,
+      unitUSD: v.price, wasUSD: p.disc && v.compareAt > v.price ? v.compareAt : null, onSale: !!p.disc,
+    });
+  }
+
+  // كل منتج لازم يتشحن لدولة العنوان
+  for (let i = 0; i < lines.length; i++) {
+    if (i > 0) await sleep(CJ_GAP_MS);
+    if (!(await availFor(env, country, lines[i].vid))) return jsonResponse({ error: "unavailable", vid: lines[i].vid }, 409);
+  }
+
+  // الكوبون
+  let cpn = null;
+  if (body.coupon) {
+    cpn = await couponFor(env, body.coupon, user.id);
+    if (cpn && cpn.bad) return jsonResponse({ error: "coupon", reason: cpn.bad }, 409);
+  }
+  const subUSD = linesSum(lines);
+  const discUSD = cpnDiscountUSD(cpn, lines);
+  const rate = STORE_RATE[country];
+  const subtotal = roundTo(subUSD * rate, dec);
+  const discount = roundTo(discUSD * rate, dec);
+  const free = (subUSD - discUSD) * rate >= FREE_SHIP_LOCAL[country] || cpnFreeShip(cpn, lines);
+
+  // الشحن: الطريقة اللي اختارها الزبون بسعرها من CJ
+  let shipping = 0, method = null;
+  if (!free) {
+    const q = await freightQuote(env, country, lines.map((l) => ({ vid: l.vid, qty: l.qty })));
+    if (q.error) return jsonResponse({ error: "shipping" }, 503);
+    if (country === "SA" && q.body.taxInfo && q.body.taxInfo.status === "unavailable") return jsonResponse({ error: "shipping" }, 503);
+    const m = q.body.methods.find((x) => x.carrier === String(body.carrier || ""));
+    if (!m) return jsonResponse({ error: "shipping_method" }, 409);
+    shipping = m.price;
+    method = { carrier: m.carrier, aging: m.aging, price: m.price, currency: q.body.currency };
+  }
+  const total = roundTo(subtotal - discount + shipping, dec);
+
+  // إذا السعر تغيّر عن اللي شافه الزبون (أكثر من نص بالمية)، ما نحفظ ونرجّع الأرقام الجديدة
+  const seen = Number(body.expected_total);
+  if (!(seen >= 0) || Math.abs(seen - total) > Math.max(10 ** -dec * 2, total * 0.005)) {
+    return jsonResponse({ error: "price_changed", subtotal, discount, shipping, total }, 409);
+  }
+
+  const pay = String(body.payment || "");
+  const sa = body.shipping_address && typeof body.shipping_address === "object" ? body.shipping_address : {};
+  const clip = (x, n) => String(x == null ? "" : x).slice(0, n);
+  const row = {
+    customer_id: user.id, country, status: "test-not-sent-to-cj",
+    items: lines.map(({ onSale, ...l }) => l),
+    shipping_address: {
+      id: addr.id, label: addr.label || "", text: clip(sa.text, 600), fields: addr.fields || {},
+      phone: addr.phone || null, recipient: addr.recipient || "", path: addr.path || [], country,
+    },
+    contact: {
+      name: (String(prof.first_name).trim() + " " + String(prof.last_name).trim()).trim(),
+      phone: prof.phone,
+      payment: { method: PAY_METHODS.includes(pay) ? pay : clip(pay, 30) },
+      note: clip(body.note, 500),
+      shipping_method: method,
+    },
+    coupon: cpn && (discount > 0 || cpnFreeShip(cpn, lines)) ? cpn.code : null,
+    subtotal, discount, shipping, total,
+  };
+  const r = await fetch(env.SUPABASE_URL + "/rest/v1/orders", {
+    method: "POST",
+    headers: sbHeaders(env, { "Content-Type": "application/json", Prefer: "return=minimal" }),
+    body: JSON.stringify(row),
+  });
+  if (!r.ok) {
+    console.log("order insert failed " + r.status + " " + (await r.text()).slice(0, 300));
+    return jsonResponse({ error: "save" }, 502);
+  }
+  return jsonResponse({ ok: true, subtotal, discount, shipping, total });
+}
+
 export default {
   async fetch(request, env) {
     if (request.method === "OPTIONS") {
@@ -631,7 +913,12 @@ export default {
     const url = new URL(request.url);
 
     try {
+      // حد الطلبات لكل جهاز، والأدمن (توكن صالح) مستثنى
+      if (rateLimited(request) && !(await adminFromRequest(request, env))) {
+        return jsonResponse({ error: "too many requests" }, 429);
+      }
       if (request.method === "POST") {
+        if (url.searchParams.get("action") === "order") return await handleOrder(request, env);
         if (url.searchParams.get("action") === "freight") return await handleFreight(request, env);
         if (url.searchParams.get("action") === "avail") return await handleAvail(request, env);
         if (url.searchParams.get("action") === "unit") return await handleUnit(request, env);
@@ -644,7 +931,12 @@ export default {
 
       const action = url.searchParams.get("action");
       if (action === "ids") return await handleIds(env);
-      if (action === "details") return await handleDetails(env, url.searchParams.get("pids"), url.searchParams.get("raw") === "1");
+      if (action === "details") {
+        // بيانات CJ الأصلية (ومعها المخفية) للأدمن بس
+        const raw = url.searchParams.get("raw") === "1";
+        if (raw && !(await adminFromRequest(request, env))) return jsonResponse({ error: "admin only" }, 403);
+        return await handleDetails(env, url.searchParams.get("pids"), raw);
+      }
       if (action === "list") {
         // قائمة المنتجات تنحفظ 5 دقايق في Cache API: التحميل الثاني يكون فوري بدل ما يعيد كل طلبات التفاصيل من CJ
         if (url.searchParams.get("stream") === "1") return await handleList(env, true);
