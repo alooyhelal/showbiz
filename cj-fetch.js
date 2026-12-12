@@ -35,7 +35,15 @@ window.ShowbizCJ = (function () {
   // onBatch(products) ينادى بعد كل دفعة بكل المنتجات اللي وصلت لين الحين، بنفس ترتيب CJ
   // يرجّع { products, error }: error فيه آخر خطأ إذا فيه دفعة ما وصلت
   // opts.raw: اللوحة تبي بيانات CJ الأصلية بدون تعديلاتها، ومعها المنتجات المخفية (يحتاج opts.token للأدمن)
+  // opts.first: كم دفعة تنجلب على طول، والباقي ينتظر opts.ctl.more(n) (مع السكرول) أو opts.ctl.all() (البحث والترتيب والفئات)
   async function fetchAll(base, onBatch, opts) {
+    var allowed = opts && opts.first ? opts.first : Infinity;
+    var waiters = [];
+    var wake = function () { waiters.splice(0).forEach(function (f) { f(); }); };
+    if (opts && opts.ctl) {
+      opts.ctl.more = function (n) { allowed = Math.max(allowed, next + (n || 2)); wake(); };
+      opts.ctl.all = function () { allowed = Infinity; wake(); };
+    }
     var raw = opts && opts.raw ? "&raw=1" : "";
     var ids = await retry(function () { return getJson(base + "?action=ids", 30000); }, 3);
     var pids = (ids.pids || []).map(String);
@@ -51,6 +59,7 @@ window.ShowbizCJ = (function () {
     };
     async function lane() {
       while (next < chunks.length) {
+        if (next >= allowed && got.length) { await new Promise(function (r) { waiters.push(r); }); continue; }
         var c = chunks[next++];
         try {
           var d = await retry(function () {

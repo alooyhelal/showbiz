@@ -325,16 +325,32 @@ function applyOv(p, ov) {
 // ===== جلب المنتجات على دفعات (حد الخطة المجانية 50 طلب داخلي لكل تشغيل) =====
 // ?action=ids يرجّع أرقام المنتجات بس، و ?action=details&pids=a,b يرجّع تفاصيل لين DETAILS_MAX منتج
 const DETAILS_MAX = 6;
+// كل صفحات «منتجاتي» في CJ (100 بالصفحة) لين تخلص، بدون حد لعدد المنتجات
+const MY_PAGE = 100;
+const MY_PAGES_MAX = 40;
+export async function fetchMyAll(env) {
+  const all = [];
+  for (let page = 1; page <= MY_PAGES_MAX; page++) {
+    if (page > 1) await new Promise((r) => setTimeout(r, 1100)); // حد الطلبات بالثانية في CJ
+    const d = await cjGet(env, "/product/myProduct/query?pageNum=" + page + "&pageSize=" + MY_PAGE);
+    const list = Array.isArray(d.data?.content) ? d.data.content : Array.isArray(d.data?.list) ? d.data.list : null;
+    if (d.result === false || !list) {
+      if (page > 1) break; // الصفحات الأولى وصلت، نكتفي فيها
+      console.log("CJ myProduct fail " + JSON.stringify({ result: d.result, code: d.code, message: d.message }));
+      throw new Error("CJ: " + (d.message || d.code || "no data"));
+    }
+    all.push(...list);
+    const total = Number(d.data?.totalRecords ?? d.data?.total ?? 0);
+    if (list.length < MY_PAGE || (total && all.length >= total)) break;
+  }
+  const seen = new Set();
+  return all.filter((it) => { const k = String(it.productId || it.pid || ""); if (!k || seen.has(k)) return false; seen.add(k); return true; });
+}
 async function getMyList(env) {
   const key = new Request("https://list.internal/raw");
   const hit = await caches.default.match(key);
   if (hit) return hit.json();
-  const d = await cjGet(env, "/product/myProduct/query?pageNum=1&pageSize=50");
-  const list = Array.isArray(d.data?.content) ? d.data.content : Array.isArray(d.data?.list) ? d.data.list : null;
-  if (d.result === false || !list) {
-    console.log("CJ myProduct fail " + JSON.stringify({ result: d.result, code: d.code, message: d.message }));
-    throw new Error("CJ: " + (d.message || d.code || "no data"));
-  }
+  const list = await fetchMyAll(env);
   await caches.default.put(key, new Response(JSON.stringify(list), {
     headers: { "Content-Type": "application/json", "Cache-Control": "max-age=60" },
   }));
@@ -367,12 +383,7 @@ async function handleDetails(env, pidsParam, raw = false) {
 async function handleList(env, stream = false) {
   // القائمة تنجلب من CJ كل مرة (أي منتج جديد يطلع مباشرة بعد الريفرش)
   const maps = await loadAdminMaps(env);
-  const d = await cjGet(env, "/product/myProduct/query?pageNum=1&pageSize=50");
-  const list = Array.isArray(d.data?.content)
-    ? d.data.content
-    : Array.isArray(d.data?.list)
-    ? d.data.list
-    : [];
+  const list = await fetchMyAll(env).catch(() => []);
 
   if (!stream) {
     // بالتسلسل (واحد ورا الثاني) عشان CJ ما يرفض الطلبات المتزامنة
