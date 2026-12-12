@@ -66,6 +66,18 @@ window.ShowbizSbLock = (function () {
   function clearLogin() { try { localStorage.removeItem(LOGIN_KEY); } catch (e) {} }
 
   // ===== العناوين (Supabase مع نسخة محلية للعرض) =====
+  // الحساب المكتمل: صف في customers فيه الاسم الأول والأخير والجوال والإيميل.
+  // التحقق من الإيميل أو الدخول بجوجل لحاله ما يسوي حساب، لازم يكمّل الخطوات ويضغط «إنشاء الحساب»
+  function profileComplete(p) {
+    var f = function (k) { return String((p && p[k]) || "").trim() !== ""; };
+    return !!p && f("first_name") && f("last_name") && f("phone") && f("email");
+  }
+  async function accountComplete(sb, uid) {
+    try {
+      var r = await sb.from("customers").select("first_name,last_name,phone,email").eq("id", uid).maybeSingle();
+      return profileComplete(r.data);
+    } catch (e) { return false; }
+  }
   function cacheKey(uid) { return "showbiz_addr2_" + uid; }
   function cachedAddresses(uid) { return readJSON(cacheKey(uid), []); }
   function rowToAddr(r) {
@@ -665,6 +677,8 @@ window.ShowbizSbLock = (function () {
     clearLogin: clearLogin,
     resetSiteChoices: resetSiteChoices,
     cachedAddresses: cachedAddresses,
+    profileComplete: profileComplete,
+    accountComplete: accountComplete,
     fetchAddresses: fetchAddresses,
     upsertAddress: upsertAddress,
     deleteAddress: deleteAddress,
