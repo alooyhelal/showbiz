@@ -11,6 +11,15 @@
   root.dir = lang === "en" ? "ltr" : "rtl";
 
   var D = {
+    // الصفحة الرئيسية: قائمة الأقسام والصور تحت المعاينة
+    "اسحب الصورة": "Drag the image",
+    "صورة": "Image",
+    "حذف الصورة": "Delete image",
+    "الصور": "Images",
+    "مخفي": "Hidden",
+    "تحذف هذي الصورة بس، أو كل الصور اللي هنا؟": "Delete just this image, or all the images here?",
+    "هذي الصورة بس": "Just this image",
+    "كل الصور اللي هنا": "All the images here",
     // ملخص الطلبات والتتبع وملف Excel
     "ملخص الطلبات": "Orders summary",
     "تم الطلب": "Ordered",
