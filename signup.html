@@ -2,8 +2,8 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="UTF-8">
-<!--sb-build--><script>window.SB_BUILD="v189";(function(){try{var u=new URL(location.href);if(u.searchParams.has("_v")){u.searchParams.delete("_v");history.replaceState(null,"",u.pathname+u.search+u.hash);}fetch("build.json?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.json():null}).then(function(j){var k="sb_build_reload";if(!j||!j.v||j.v===window.SB_BUILD||sessionStorage.getItem(k)===j.v)return;sessionStorage.setItem(k,j.v);var n=new URL(location.href);n.searchParams.set("_v",j.v);location.replace(n.href);}).catch(function(){});}catch(e){}})();</script><!--/sb-build-->
-<link rel="stylesheet" href="theme.css?v=v189">
+<!--sb-build--><script>window.SB_BUILD="v190";(function(){try{var u=new URL(location.href);if(u.searchParams.has("_v")){u.searchParams.delete("_v");history.replaceState(null,"",u.pathname+u.search+u.hash);}fetch("build.json?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.json():null}).then(function(j){var k="sb_build_reload";if(!j||!j.v||j.v===window.SB_BUILD||sessionStorage.getItem(k)===j.v)return;sessionStorage.setItem(k,j.v);var n=new URL(location.href);n.searchParams.set("_v",j.v);location.replace(n.href);}).catch(function(){});}catch(e){}})();</script><!--/sb-build-->
+<link rel="stylesheet" href="theme.css?v=v190">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1, user-scalable=no">
 <title>Showbiz إنشاء حساب</title>
 <style>
@@ -76,9 +76,9 @@
   @keyframes okIn { from { opacity:0; transform:translate(-50%,-46%) scale(.96); } to { opacity:1; transform:translate(-50%,-50%) scale(1); } }
   .ver { text-align:center; color:var(--muted); font-size:12px; margin-top:18px; direction:ltr; }
 </style>
-<script src="version.js?v=v189"></script>
-<script src="shared.js?v=v189"></script>
-<script src="flags.js?v=v189"></script>
+<script src="version.js?v=v190"></script>
+<script src="shared.js?v=v190"></script>
+<script src="flags.js?v=v190"></script>
 </head>
 <body data-xbar data-xhide=".top, .brand">
 <div class="wrap">
@@ -112,7 +112,7 @@
       codeExpired:"الرمز منتهي. اضغط إعادة إرسال الرمز واستخدم الجديد", resend:"إعادة إرسال الرمز", change:"تغيير", verify:"تحقق",
       checking:"جاري التحقق...", emailOk:"تم التحقق من بريدك الإلكتروني ✅", phoneOk:"تم التحقق من جوالك ✅",
       locked:"أكمل الخطوة اللي قبلها أولًا", skipPhone:"التحقق من الجوال غير مفعّل حاليًا",
-      emailBad:"البريد الإلكتروني غير صحيح، لأنه لم يتم كتابته بشكل صحيح", phoneBad:"رقم الجوال غير صحيح",
+      accExists:"هذا الحساب موجود، سجّل دخول", emailBad:"البريد الإلكتروني غير صحيح، لأنه لم يتم كتابته بشكل صحيح", phoneBad:"رقم الجوال غير صحيح",
       first:"الاسم الأول", last:"الاسم الأخير", namesReq:"الاسم الأول والأخير مطلوبين", country:"الدولة",
       password:"كلمة المرور", confirm:"تأكيد كلمة المرور", show:"إظهار كلمة المرور", hide:"إخفاء كلمة المرور",
       passShort:"كلمة المرور لازم تكون 8 أحرف أو أكثر", passWeak:"كلمة المرور ضعيفة، لازم تحتوي حرف كبير وحرف صغير ورقم ورمز",
@@ -126,7 +126,7 @@
       codeExpired:"The code has expired. Press resend and use the new code", resend:"Resend code", change:"Change", verify:"Verify",
       checking:"Verifying...", emailOk:"Your email is verified ✅", phoneOk:"Your mobile is verified ✅",
       locked:"Complete the previous step first", skipPhone:"Phone verification is currently off",
-      emailBad:"The email is not valid, it was not typed correctly", phoneBad:"Invalid mobile number",
+      accExists:"This account already exists, log in", emailBad:"The email is not valid, it was not typed correctly", phoneBad:"Invalid mobile number",
       first:"First name", last:"Last name", namesReq:"First and last name are required", country:"Country",
       password:"Password", confirm:"Confirm password", show:"Show password", hide:"Hide password",
       passShort:"Password must be 8 characters or more", passWeak:"Password is weak: use an uppercase letter, a lowercase letter, a number and a symbol",
@@ -352,6 +352,11 @@
     const email = (el ? el.value : S.sEmail).trim();
     S.sEmail = email;
     if (!isEmail(email)) { if (el) setErr("sEmail", t().emailBad); return; }
+    // الإيميل عنده حساب مكتمل: رسالة إن الحساب موجود، وما نرسل كود
+    try {
+      const st = await sb.rpc("account_status", { p_email: email });
+      if (!st.error && st.data === "complete") { if (el) setErr("sEmail", t().accExists); return; }
+    } catch (e) {}
     const seq = ++S.sendSeq;
     S.sLoading = true; S.sCodeSent = false; S.sMsg = null; render();
     // الطلب يكمل في الخلفية، وإذا رجع خطأ حقيقي يظهر تحت الخانات
@@ -468,7 +473,7 @@
         id: session.user.id, email: session.user.email, first_name: first, last_name: last,
         phone: REQUIRE_PHONE ? S.pFull : null, country: S.country
       });
-      if (e2) console.warn("customers upsert:", e2);
+      if (e2) throw e2;
 
       // 3) الدولة المختارة تصير المفضلة، ويدخل الموقع مسجّل ويرجع لنفس المكان
       mergeState({ country: S.country });
@@ -574,8 +579,8 @@
     try {
       const { data } = await sb.auth.getSession();
       if (data?.session) {
-        const { data: p } = await sb.from("customers").select("id").eq("id", data.session.user.id).maybeSingle();
-        if (p) { ShowbizCore.markLogin(); return location.replace(ShowbizCore.nextUrl()); }
+        // حساب مكتمل (جوجل أو جلسة قديمة): يدخل مباشرة
+        if (await ShowbizCore.accountComplete(sb, data.session.user.id)) { ShowbizCore.markLogin(); return location.replace(ShowbizCore.nextUrl()); }
         // دخول جوجل: البريد متحقق منه من جوجل، وتكمل باقي الخطوات بنفس الصفحة
         if (data.session.user.app_metadata?.provider === "google") {
           S.sEmail = data.session.user.email; S.sVerified = true; render(); return;

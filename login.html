@@ -2,8 +2,8 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="UTF-8">
-<!--sb-build--><script>window.SB_BUILD="v189";(function(){try{var u=new URL(location.href);if(u.searchParams.has("_v")){u.searchParams.delete("_v");history.replaceState(null,"",u.pathname+u.search+u.hash);}fetch("build.json?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.json():null}).then(function(j){var k="sb_build_reload";if(!j||!j.v||j.v===window.SB_BUILD||sessionStorage.getItem(k)===j.v)return;sessionStorage.setItem(k,j.v);var n=new URL(location.href);n.searchParams.set("_v",j.v);location.replace(n.href);}).catch(function(){});}catch(e){}})();</script><!--/sb-build-->
-<link rel="stylesheet" href="theme.css?v=v189">
+<!--sb-build--><script>window.SB_BUILD="v190";(function(){try{var u=new URL(location.href);if(u.searchParams.has("_v")){u.searchParams.delete("_v");history.replaceState(null,"",u.pathname+u.search+u.hash);}fetch("build.json?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.json():null}).then(function(j){var k="sb_build_reload";if(!j||!j.v||j.v===window.SB_BUILD||sessionStorage.getItem(k)===j.v)return;sessionStorage.setItem(k,j.v);var n=new URL(location.href);n.searchParams.set("_v",j.v);location.replace(n.href);}).catch(function(){});}catch(e){}})();</script><!--/sb-build-->
+<link rel="stylesheet" href="theme.css?v=v190">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1, user-scalable=no">
 <title>Showbiz تسجيل الدخول</title>
 <style>
@@ -46,10 +46,10 @@
   .btn-google:hover { background:#f8f9fa; }
   .btn-google:disabled { opacity:.6; cursor:wait; }
 </style>
-<script src="version.js?v=v189"></script>
-<script src="shared.js?v=v189"></script>
-<script src="flags.js?v=v189"></script>
-<script src="auth-modal.js?v=v189"></script>
+<script src="version.js?v=v190"></script>
+<script src="shared.js?v=v190"></script>
+<script src="flags.js?v=v190"></script>
+<script src="auth-modal.js?v=v190"></script>
 </head>
 <body data-xbar data-xhide=".top, .brand">
 <div class="wrap">
@@ -206,7 +206,7 @@
     } catch (e) { setNotice(errMsg(e)); }
   });
   // الحساب المكتمل: رقم جوال مؤكد واسم أول وأخير. أي حساب غير مكتمل ما يُعتبر داخل، ويكمل خطواته أولاً
-  const isComplete = (u) => !!(u.phone && u.user_metadata?.first_name && u.user_metadata?.last_name);
+  const isComplete = (u) => ShowbizCore.accountComplete(sb, u.id);
   (async () => {
     try {
       const { data } = await sb.auth.getSession();
@@ -214,7 +214,7 @@
       if (!u) return;
       // نافذة جوجل المنبثقة تقفل نفسها (ShowbizAuth.resume يتولى ذلك)
       if (window.name === "sba_google") { if (window.ShowbizAuth) ShowbizAuth.resume({ sb, lang, onDone: () => {} }); return; }
-      if (isComplete(u)) { ShowbizCore.markLogin(); location.replace(ShowbizCore.nextUrl()); return; }
+      if (await isComplete(u)) { ShowbizCore.markLogin(); location.replace(ShowbizCore.nextUrl()); return; }
       if (window.ShowbizAuth) ShowbizAuth.resume({ sb, lang, onDone: () => location.replace(ShowbizCore.nextUrl()) });
       else location.replace("signup.html");
     } catch (e) {}

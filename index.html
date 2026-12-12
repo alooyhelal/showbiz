@@ -3,8 +3,8 @@
 <head>
 <link rel="icon" type="image/jpeg" href="assets/showbiz-logo.jpg">
 <meta charset="UTF-8">
-<!--sb-build--><script>window.SB_BUILD="v189";(function(){try{var u=new URL(location.href);if(u.searchParams.has("_v")){u.searchParams.delete("_v");history.replaceState(null,"",u.pathname+u.search+u.hash);}fetch("build.json?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.json():null}).then(function(j){var k="sb_build_reload";if(!j||!j.v||j.v===window.SB_BUILD||sessionStorage.getItem(k)===j.v)return;sessionStorage.setItem(k,j.v);var n=new URL(location.href);n.searchParams.set("_v",j.v);location.replace(n.href);}).catch(function(){});}catch(e){}})();</script><!--/sb-build-->
-<link rel="stylesheet" href="theme.css?v=v189">
+<!--sb-build--><script>window.SB_BUILD="v190";(function(){try{var u=new URL(location.href);if(u.searchParams.has("_v")){u.searchParams.delete("_v");history.replaceState(null,"",u.pathname+u.search+u.hash);}fetch("build.json?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.json():null}).then(function(j){var k="sb_build_reload";if(!j||!j.v||j.v===window.SB_BUILD||sessionStorage.getItem(k)===j.v)return;sessionStorage.setItem(k,j.v);var n=new URL(location.href);n.searchParams.set("_v",j.v);location.replace(n.href);}).catch(function(){});}catch(e){}})();</script><!--/sb-build-->
+<link rel="stylesheet" href="theme.css?v=v190">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <title>Showbiz | تسوّق أونلاين في الخليج</title>
 <meta name="description" content="Showbiz: سيارات وإلكترونيات وملابس وأحذية وساعات وعطور وألعاب ومنزل، بأسعار بعملتك المحلية، وتوصيل لدول الخليج.">
@@ -355,18 +355,18 @@
   .rv-star.on { color:var(--orange); }
   .stars { color:var(--orange); }
 </style>
-<link rel="stylesheet" href="polish.css?v=v189">
-<script src="version.js?v=v189"></script>
-<script src="shared.js?v=v189"></script>
-<script src="cj-fetch.js?v=v189"></script>
-<script src="auth-modal.js?v=v189"></script>
-<script src="popular.js?v=v189"></script>
-<script src="flags.js?v=v189"></script>
-<script src="currency-logos.js?v=v189"></script>
-<script src="shipping.js?v=v189"></script>
-<script src="coupon.js?v=v189"></script>
-<script src="ui.js?v=v189"></script>
-<script src="strips.js?v=v189"></script>
+<link rel="stylesheet" href="polish.css?v=v190">
+<script src="version.js?v=v190"></script>
+<script src="shared.js?v=v190"></script>
+<script src="cj-fetch.js?v=v190"></script>
+<script src="auth-modal.js?v=v190"></script>
+<script src="popular.js?v=v190"></script>
+<script src="flags.js?v=v190"></script>
+<script src="currency-logos.js?v=v190"></script>
+<script src="shipping.js?v=v190"></script>
+<script src="coupon.js?v=v190"></script>
+<script src="ui.js?v=v190"></script>
+<script src="strips.js?v=v190"></script>
 </head>
 <body>
 
@@ -448,7 +448,7 @@
   </div>
 </div>
 
-<script src="locations.js?v=v189"></script>
+<script src="locations.js?v=v190"></script>
 <script>try { history.scrollRestoration = "manual"; } catch (e) {}</script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.50.0/dist/umd/supabase.js" onerror="document.write('<script src=\'https://unpkg.com/@supabase/supabase-js@2.50.0/dist/umd/supabase.js\'><\/script>')"></script>
 <script>
@@ -900,16 +900,8 @@
       try {
         const { data } = await sb.from("customers").select("*").eq("id", me.id).maybeSingle();
         profile = data || null;
-        if (!profile) {
-          const md = me.user_metadata || {};
-          const row = {
-            id: me.id, email: me.email || null,
-            first_name: md.first_name || null, last_name: md.last_name || null, country: md.preferred_country || null,
-            phone: me.phone ? "+" + String(me.phone).replace(/^\+/, "") : null
-          };
-          const { error } = await sb.from("customers").upsert(row);
-          if (!error) profile = row;
-        }
+        // الحساب ما كمّل خطواته: ما ينحسب داخل (ونافذة التسجيل تكمل الخطوات الباقية)
+        if (!ShowbizCore.profileComplete(profile)) { me = null; profile = null; }
       } catch (e) {}
     }
     // الدولة المفضلة المحفوظة في الحساب تنطبق تلقائيًا

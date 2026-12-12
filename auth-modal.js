@@ -21,7 +21,7 @@
       namesReq: "هذا الحقل مطلوب", passWeak: "كلمة المرور لازم تكون قوية حسب الشروط",
       passMismatch: "كلمتا المرور غير متطابقتين", pwRules: ["٨ أحرف", "حرف كبير", "حرف صغير", "رقم", "رمز"],
       pwStrength: "قوة كلمة المرور", pwWeak: "ضعيفة", pwMid: "متوسطة", pwStrong: "قوية",
-      forgotSent: "أرسلنا رابط الاستعادة إلى بريدك. افتح الرسالة واتبع الرابط.", notRegistered: "هذا البريد غير مسجّل.",
+      forgotSent: "أرسلنا رابط الاستعادة إلى بريدك. افتح الرسالة واتبع الرابط.", notRegistered: "هذا البريد غير مسجّل.", accExists: "هذا الحساب موجود، سجّل دخول",
       close: "إغلاق", emailBad: "البريد الإلكتروني غير صحيح", passReq: "اكتب كلمة المرور",
       loginFail: "البريد أو كلمة المرور غير صحيحة", rate: "محاولات كثيرة، انتظر قليلاً",
       generic: "صار خطأ، حاول مرة ثانية", codeWrong: "الرمز غير صحيح أو منتهي",
@@ -44,7 +44,7 @@
       namesReq: "Required", passWeak: "Password must meet all the rules",
       passMismatch: "Passwords do not match", pwRules: ["8+ chars", "Uppercase", "Lowercase", "Number", "Symbol"],
       pwStrength: "Password strength", pwWeak: "Weak", pwMid: "Medium", pwStrong: "Strong",
-      forgotSent: "We sent a reset link to your email. Open it and follow the link.", notRegistered: "This email is not registered.",
+      forgotSent: "We sent a reset link to your email. Open it and follow the link.", notRegistered: "This email is not registered.", accExists: "This account already exists, log in",
       close: "Close", emailBad: "Invalid email address", passReq: "Enter your password",
       loginFail: "Invalid email or password", rate: "Too many attempts, please wait",
       generic: "Something went wrong, try again", codeWrong: "Wrong or expired code",
@@ -373,6 +373,9 @@
     if (!isEmail(S.email)) { S.err.email = t.emailBad; return render(); }
     S.busy = true; render();
     try {
+      // الإيميل عنده حساب مكتمل: ما نرسل كود، يسجّل دخول بدل ما ينشئ حساب ثاني
+      var st = await opts.sb.rpc("account_status", { p_email: S.email });
+      if (!st.error && st.data === "complete") { S.busy = false; S.err.email = t.accExists; return render(); }
       var r = await opts.sb.auth.signInWithOtp({ email: S.email, options: { shouldCreateUser: true } });
       if (r.error) return fail(r.error);
       S.busy = false; S.emailSent = true; S.cool = Date.now() + COOL_MS; S.msg = ""; S.focus = "email"; render();
@@ -463,7 +466,10 @@
       var s = await opts.sb.auth.getSession();
       var u = s && s.data && s.data.session ? s.data.session.user : null;
       if (u) {
-        await opts.sb.from("customers").upsert({ id: u.id, email: u.email, first_name: S.first, last_name: S.last, phone: S.phone || null });
+        var ctry = null;
+        try { ctry = (JSON.parse(localStorage.getItem("showbiz_state") || "{}") || {}).country || null; } catch (e) {}
+        var cr = await opts.sb.from("customers").upsert({ id: u.id, email: u.email, first_name: S.first, last_name: S.last, phone: S.phone || null, country: ctry });
+        if (cr.error) return fail(cr.error);
       }
       clearFlag();
       try { if (window.ShowbizCore && ShowbizCore.markLogin) ShowbizCore.markLogin(); } catch (e) {}
@@ -550,16 +556,15 @@
     }, 1000);
   }
 
-  // الحساب مكتمل إذا عنده رقم جوال مؤكد واسم أول وأخير محفوظين في بيانات الحساب نفسه
-  function accountComplete(u) {
-    var md = u.user_metadata || {};
-    return !!(u.phone && md.first_name && md.last_name);
+  // الحساب مكتمل إذا له صف في customers فيه الاسم والجوال والإيميل (ينحفظ بس عند «إنشاء الحساب»)
+  function accountComplete(sb, u) {
+    return window.ShowbizCore && ShowbizCore.accountComplete ? ShowbizCore.accountComplete(sb, u.id) : Promise.resolve(false);
   }
 
   // بعد دخول Google أو بعد تحميل الصفحة: إذا الحساب مكتمل نخلص، وإذا لا نفتح الخطوات الباقية من المكان اللي وقفت عنده
   async function afterGoogle(u) {
     if (!card || !S) return;
-    if (accountComplete(u)) {
+    if (await accountComplete(opts.sb, u)) {
       console.info("[ShowbizAuth] complete account, signing in");
       clearFlag();
       try { if (window.ShowbizCore && ShowbizCore.markLogin) ShowbizCore.markLogin(); } catch (e) {}
@@ -750,7 +755,7 @@
       console.info("[ShowbizAuth] page load: session", !!u);
       if (!u) return;
       // حساب ما كمل بياناته: نفتح الخطوات الباقية
-      if (accountComplete(u)) return;
+      if (await accountComplete(o.sb, u)) return;
       mount(o);
       await afterGoogle(u);
     } catch (e) { console.error("[ShowbizAuth] resume failed", e && e.message); }
