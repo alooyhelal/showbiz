@@ -5,9 +5,9 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
 <meta charset="utf-8">
-<!--sb-build--><script>window.SB_BUILD="v198";(function(){var h=document.documentElement,s=function(){h.style.visibility=""};try{h.style.visibility="hidden";setTimeout(s,1500);var u=new URL(location.href);if(u.searchParams.has("_v")){u.searchParams.delete("_v");history.replaceState(null,"",u.pathname+u.search+u.hash);}fetch("build.json?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.json():null}).then(function(j){var k="sb_build_reload";if(!j||!j.v||j.v===window.SB_BUILD||sessionStorage.getItem(k)===j.v)return s();sessionStorage.setItem(k,j.v);var n=new URL(location.href);n.searchParams.set("_v",j.v);location.replace(n.href);}).catch(s);}catch(e){s()}})();</script><!--/sb-build-->
+<!--sb-build--><script>window.SB_BUILD="v199";(function(){var h=document.documentElement,s=function(){h.style.visibility=""};try{h.style.visibility="hidden";setTimeout(s,1500);var u=new URL(location.href);if(u.searchParams.has("_v")){u.searchParams.delete("_v");history.replaceState(null,"",u.pathname+u.search+u.hash);}fetch("build.json?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.json():null}).then(function(j){var k="sb_build_reload";if(!j||!j.v||j.v===window.SB_BUILD||sessionStorage.getItem(k)===j.v)return s();sessionStorage.setItem(k,j.v);var n=new URL(location.href);n.searchParams.set("_v",j.v);location.replace(n.href);}).catch(s);}catch(e){s()}})();</script><!--/sb-build-->
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://unpkg.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; media-src 'self' blob: https:; connect-src 'self' https://fgfteqzwmtxiluqvtrak.supabase.co wss://fgfteqzwmtxiluqvtrak.supabase.co https://shrill-math-8abeshowbiz-api.alooyhelal.workers.dev; object-src 'none'; base-uri 'self'; form-action 'self'">
-<link rel="stylesheet" href="theme.css?v=v198">
+<link rel="stylesheet" href="theme.css?v=v199">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
 <title>لوحة التحكم | Showbiz</title>
@@ -639,10 +639,10 @@
 <div class="toasts" id="toasts" aria-live="polite"></div>
 
 <!-- السكربتات بعد محتوى الصفحة: الصفحة تطلع قبل ما تخلص تنزل -->
-<script src="admin-i18n.js?v=v198"></script>
+<script src="admin-i18n.js?v=v199"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.50.0/dist/umd/supabase.js" integrity="sha384-K0oxqktRvaThvYgGL4G+OK2Ih6VS6Uyu7j3+7WJgp/uWM0Yv6Xi4YEiw0BB+mPfi" crossorigin="anonymous"></script>
-<script src="strips.js?v=v198"></script>
-<script src="cj-fetch.js?v=v198"></script>
+<script src="strips.js?v=v199"></script>
+<script src="cj-fetch.js?v=v199"></script>
 <script>
 (function () {
   "use strict";
@@ -1887,16 +1887,23 @@
         fixed[k] = Object.assign({}, FIXED_DEFAULT[k], fixed[k] || {}, field === "position" ? { cat_position: i } : { position: i });
         fixedChanged = true;
       } else if (r.dataset.cid) {
+        const c = cache.cats.find((x) => String(x.id) === String(r.dataset.cid));
+        if (c && c[field] === i) return; // ما تغيّر موضعه
+        if (c) c[field] = i;
         const upd = {}; upd[field] = i;
         jobs.push(sb.from("categories").update(upd).eq("id", r.dataset.cid));
       }
     });
-    if (fixedChanged) jobs.push(sb.from("settings").upsert({ key: "fixed_sections", value: fixed, updated_at: new Date().toISOString() }, { onConflict: "key" }));
+    if (fixedChanged) {
+      cache.fixed = fixed;
+      jobs.push(sb.from("settings").upsert({ key: "fixed_sections", value: fixed, updated_at: new Date().toISOString() }, { onConflict: "key" }));
+    }
+    // الترتيب الجديد يطلع على طول وبنفس المكان، والحفظ يكمل وراه
+    viewCategories(true);
     const res = await Promise.all(jobs);
     const bad = res.find((x) => x && x.error);
-    if (bad) return toast("تعذر حفظ الترتيب: " + bad.error.message, "err");
+    if (bad) { toast("تعذر حفظ الترتيب: " + bad.error.message, "err"); await loadDb(); return viewCategories(true); }
     toast("تم حفظ الترتيب (غير منشور)");
-    await loadDb(); viewCategories();
   }
   // نافذة اختيار: ترجع المفتاح المختار، أو فاضي عند الإلغاء
   function choose(text, opts) {
@@ -1970,8 +1977,10 @@
     const maxAbove = above.length ? Math.max(...above) : div - 1;
     return (maxAbove + div) / 2;
   }
-  async function viewCategories() {
-    await loadDb();
+  // fast: بدون إعادة تحميل من القاعدة، والصفحة تبقى بمكانها (ما ترجع لفوق)
+  async function viewCategories(fast) {
+    const keepY = fast ? window.scrollY : null;
+    if (!fast) await loadDb();
     if (pickCat) return viewCatProducts();
     const pending = pendingInfo();
     const mark = (on) => (on ? ' <span class="pill bad">غير منشور</span>' : "");
@@ -1995,7 +2004,8 @@
     };
     const fixedRow = (k) => {
       const m = mark(pending.fixed.has(k));
-      if (k === "divider") return '<li data-fixed-key="divider" class="divrow"><div class="node" style="display:flex;align-items:center;gap:10px"><div style="flex:1;height:1px;background:var(--line);margin:10px 6px"></div>' + m + "</div></li>";
+      // الخط الفاصل يتسحب مثل باقي العناصر في وضع الترتيب
+      if (k === "divider") return '<li ' + (catEdit.sections ? "data-sortrow " : "") + 'data-fixed-key="divider" class="divrow"><div class="node" style="display:flex;align-items:center;gap:10px">' + (catEdit.sections ? GRIP : "") + '<div style="flex:1;height:2px;border-radius:2px;background:var(--line);margin:10px 6px"></div>' + m + "</div></li>";
       const f = cache.fixed[k] || FIXED_DEFAULT[k];
       return '<li data-sortrow data-fixed-key="' + k + '"><div class="node">' + (catEdit.sections ? GRIP : "") +
         '<div class="names"><b>' + esc(f.label || FIXED_DEFAULT[k].label) + '</b> <span class="muted fixed-ic" aria-label="قسم ثابت">' + LOCK_IC + "</span></div>" + m + "</div></li>";
@@ -2032,16 +2042,17 @@
     $("view").innerHTML = errBox() +
       '<div class="head"><div class="grow"><h2>الأقسام والفئات</h2></div></div>' +
       sectionsHTML + catsHTML + publishBar;
+    if (keepY !== null) window.scrollTo(0, keepY);
 
     enableDrag($("view"), saveOrder);
     $("view").onclick = async (e) => {
       if (e.target.closest("[data-publish]")) return publishCatalog();
       const lt = e.target.closest("[data-ltog]");
-      if (lt) { const k = "list:" + lt.dataset.ltog; catOpen.has(k) ? catOpen.delete(k) : catOpen.add(k); return viewCategories(); }
+      if (lt) { const k = "list:" + lt.dataset.ltog; catOpen.has(k) ? catOpen.delete(k) : catOpen.add(k); return viewCategories(true); }
       const et = e.target.closest("[data-etog]");
-      if (et) { const k = et.dataset.etog; catEdit[k] = !catEdit[k]; if (catEdit[k]) catOpen.add("list:" + k); return viewCategories(); }
+      if (et) { const k = et.dataset.etog; catEdit[k] = !catEdit[k]; if (catEdit[k]) catOpen.add("list:" + k); return viewCategories(true); }
       const nt = e.target.closest("[data-ntog]");
-      if (nt) { const k = nt.dataset.ntog; catOpen.has(k) ? catOpen.delete(k) : catOpen.add(k); return viewCategories(); }
+      if (nt) { const k = nt.dataset.ntog; catOpen.has(k) ? catOpen.delete(k) : catOpen.add(k); return viewCategories(true); }
       const fx = e.target.closest("[data-fixed]");
       if (fx) return setFixed(fx.dataset.fixed, fx.dataset.fmode);
       const add = e.target.closest("[data-add]");
