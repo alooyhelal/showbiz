@@ -3,9 +3,9 @@
 <head>
 <link rel="icon" type="image/jpeg" href="assets/showbiz-logo.jpg">
 <meta charset="UTF-8">
-<!--sb-build--><script>window.SB_BUILD="v203";(function(){var h=document.documentElement,s=function(){h.style.visibility=""};try{h.style.visibility="hidden";setTimeout(s,1500);var u=new URL(location.href);if(u.searchParams.has("_v")){u.searchParams.delete("_v");history.replaceState(null,"",u.pathname+u.search+u.hash);}fetch("build.json?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.json():null}).then(function(j){var k="sb_build_reload";if(!j||!j.v||j.v===window.SB_BUILD||sessionStorage.getItem(k)===j.v)return s();sessionStorage.setItem(k,j.v);var n=new URL(location.href);n.searchParams.set("_v",j.v);location.replace(n.href);}).catch(s);}catch(e){s()}})();</script><!--/sb-build-->
+<!--sb-build--><script>window.SB_BUILD="v204";(function(){var h=document.documentElement,s=function(){h.style.visibility=""};try{h.style.visibility="hidden";setTimeout(s,1500);var u=new URL(location.href);if(u.searchParams.has("_v")){u.searchParams.delete("_v");history.replaceState(null,"",u.pathname+u.search+u.hash);}fetch("build.json?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.json():null}).then(function(j){var k="sb_build_reload";if(!j||!j.v||j.v===window.SB_BUILD||sessionStorage.getItem(k)===j.v)return s();sessionStorage.setItem(k,j.v);var n=new URL(location.href);n.searchParams.set("_v",j.v);location.replace(n.href);}).catch(s);}catch(e){s()}})();</script><!--/sb-build-->
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://unpkg.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; media-src 'self' blob: https:; connect-src 'self' https://fgfteqzwmtxiluqvtrak.supabase.co wss://fgfteqzwmtxiluqvtrak.supabase.co https://shrill-math-8abeshowbiz-api.alooyhelal.workers.dev; object-src 'none'; base-uri 'self'; form-action 'self'">
-<link rel="stylesheet" href="theme.css?v=v203">
+<link rel="stylesheet" href="theme.css?v=v204">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <title>Showbiz | تسوّق أونلاين في الخليج</title>
 <meta name="description" content="Showbiz: سيارات وإلكترونيات وملابس وأحذية وساعات وعطور وألعاب ومنزل، بأسعار بعملتك المحلية، وتوصيل لدول الخليج.">
@@ -382,7 +382,7 @@
   .rv-star.on { color:var(--orange); }
   .stars { color:var(--orange); }
 </style>
-<link rel="stylesheet" href="polish.css?v=v203">
+<link rel="stylesheet" href="polish.css?v=v204">
 </head>
 <body>
 
@@ -465,18 +465,18 @@
 </div>
 
 <!-- السكربتات بعد محتوى الصفحة: الصفحة تطلع قبل ما تخلص تنزل -->
-<script src="version.js?v=v203"></script>
-<script src="shared.js?v=v203"></script>
-<script src="cj-fetch.js?v=v203"></script>
-<script src="auth-modal.js?v=v203"></script>
-<script src="popular.js?v=v203"></script>
-<script src="flags.js?v=v203"></script>
-<script src="currency-logos.js?v=v203"></script>
-<script src="shipping.js?v=v203"></script>
-<script src="coupon.js?v=v203"></script>
-<script src="ui.js?v=v203"></script>
-<script src="strips.js?v=v203"></script>
-<script src="locations.js?v=v203"></script>
+<script src="version.js?v=v204"></script>
+<script src="shared.js?v=v204"></script>
+<script src="cj-fetch.js?v=v204"></script>
+<script src="auth-modal.js?v=v204"></script>
+<script src="popular.js?v=v204"></script>
+<script src="flags.js?v=v204"></script>
+<script src="currency-logos.js?v=v204"></script>
+<script src="shipping.js?v=v204"></script>
+<script src="coupon.js?v=v204"></script>
+<script src="ui.js?v=v204"></script>
+<script src="strips.js?v=v204"></script>
+<script src="locations.js?v=v204"></script>
 <script>try { history.scrollRestoration = "manual"; } catch (e) {}</script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.50.0/dist/umd/supabase.js" integrity="sha384-K0oxqktRvaThvYgGL4G+OK2Ih6VS6Uyu7j3+7WJgp/uWM0Yv6Xi4YEiw0BB+mPfi" crossorigin="anonymous" onerror="document.write('<script src=\'https://unpkg.com/@supabase/supabase-js@2.50.0/dist/umd/supabase.js\' integrity=\'sha384-K0oxqktRvaThvYgGL4G+OK2Ih6VS6Uyu7j3+7WJgp/uWM0Yv6Xi4YEiw0BB+mPfi\' crossorigin=\'anonymous\'><\/script>')"></script>
 <script>
@@ -590,7 +590,9 @@
       if (view !== "shop" || cjMode) return;
       if (filt.q.trim() || filt.sort !== "default" || (filt.cat && filt.cat !== ALL)) { prodCtl.all(); return; }
       const H = innerHeight, W = innerWidth;
+      // أقسام الرئيسية تطلب منتجاتها بنفسها (أول ما يوصلها الزائر)، فما نطلب دفعات عامة عشانها
       const near = [...document.querySelectorAll("#shopBody .sk-card")].some(el => {
+        if (pidsReady && cjPids.length && el.closest(".hb")) return false;
         const r = el.getBoundingClientRect();
         return r.top < H + 700 && r.bottom > -200 && r.left < W + 200 && r.right > -200;
       });
@@ -611,6 +613,7 @@
   // الفئات من لوحة التحكم (جدول الفئات وربط المنتجات)، وإذا ما انقرأت ترجع للبيانات القديمة
   let dbById = null, dbMap = null, dbFixed = null;
   let pDiscs = []; // الخصم على المنتجات (product_discounts)، الأحدث أول
+  let discP = null, cjPids = [], pidsReady = false, arrived = new Set(); // وعد جلب الخصومات، وأرقام كل المنتجات بترتيب CJ (لترتيب الجلب)
   let discLoaded = false; // قبلها قسم «الخصومات» يبين كأنه يتحمّل، وبعدها يختفي إذا ما فيه خصم
   let mainProducts = null, cjProducts = null, cjLoading = false, cjMode = false, cjErr = "";
   const CJ_MARGIN = 0; // هامش الربح على منتجات CJ (بدون ربح حالياً، يتحدد لاحقاً)
@@ -878,6 +881,7 @@
     let firstDone;
     const first = new Promise((r) => { firstDone = r; });
     const take = (list) => {
+      arrived = new Set(list.map(x => String(x && x.pid)));
       const ps = list.map(x => applyDisc(normalizeProduct(x))).filter(p => p.variants.length > 0);
       if (!ps.length) return false;
       rawCount = list.length;
@@ -889,7 +893,17 @@
       if (!take(list)) return;
       if (loaded) { if (!cjMode && view === "shop") { buildCatRoot(); refreshShop(); } }
       else firstDone();
-    }, { first: 2, ctl: prodCtl }).catch((e) => ({ products: [], error: String((e && e.message) || e) }));
+    }, { first: 2, ctl: prodCtl, prio: async (pids) => {
+      // قبل ما نجيب التفاصيل: منتجات الخصومات وأول الأقسام تتقدّم، فتطلع أول شي
+      cjPids = pids;
+      await Promise.all([adP, catsP, discP].map(x => x && Promise.resolve(x).catch(() => {})));
+      const blocks = homeLayout || defaultLayout();
+      const list = blocksPids(blocks.slice(0, eagerEnd(blocks)));
+      pidsReady = true;
+      // إذا تأخرت الفئات أو الخصومات أكثر من مهلة الجلب، الطلب هذا يقدّمها بعدين
+      if (prodCtl.want) prodCtl.want(list);
+      return list;
+    } }).catch((e) => ({ products: [], error: String((e && e.message) || e) }));
     job.then((res) => {
       streaming = false;
       firstDone();
@@ -1928,7 +1942,7 @@
     return nodeByKey(b.cat) ? products.filter(p => inCat(p, b.cat)) : [];
   }
   function blockReady(b) { return loaded && (b.cat !== SALE || discLoaded); }
-  function prodEmpty(b) { return blockReady(b) && (!blockTitle(b) || (!blockList(b).length && !streaming)); }
+  function prodEmpty(b) { return blockReady(b) && (!blockTitle(b) || (!blockList(b).length && (!streaming || (blockKnown(b) && !blockPids(b, 1).length)))); }
   // بطاقة تتحمّل بنفس مقاس بطاقة المنتج
   const skCardHTML = () => `<div class="sk-card" aria-hidden="true"><div class="sk-img"></div><div class="sk-l w"></div><div class="sk-l s"></div><div class="sk-l sk-b"></div></div>`;
   // قسم منتجات: عنوان + عرض الكل + كل منتجاته بسطر أو سطرين (يتسحبون مع بعض). القسم الفاضي يختفي
@@ -1942,8 +1956,9 @@
     const cap = Math.min(max, blkN.get(b.id) || step);
     const shown = list ? list.slice(0, cap) : null;
     let tail = "";
-    if (shown && list.length > cap && cap < max) tail = `<div class="sk-card" data-more="${esc(b.id)}" aria-hidden="true"><div class="sk-img"></div><div class="sk-l w"></div><div class="sk-l s"></div><div class="sk-l sk-b"></div></div>`;
-    else if (shown && shown.length && !(streaming && shown.length < cap)) tail = `<button class="see-card" data-cat="${esc(b.cat)}" data-key="see-${esc(b.id)}"><span>${t("seeAll")}</span><small>${esc(t("nProducts").replace("{n}", list.length))}</small></button>`;
+    const total = shown ? blockTotal(b, list) : 0, done = shown ? blockDone(b, cap) : false;
+    if (shown && total > cap && cap < max && (shown.length >= cap || done)) tail = `<div class="sk-card" data-more="${esc(b.id)}" aria-hidden="true"><div class="sk-img"></div><div class="sk-l w"></div><div class="sk-l s"></div><div class="sk-l sk-b"></div></div>`;
+    else if (shown && shown.length && (done || shown.length >= cap)) tail = `<button class="see-card" data-cat="${esc(b.cat)}" data-key="see-${esc(b.id)}"><span>${t("seeAll")}</span><small>${esc(t("nProducts").replace("{n}", total))}</small></button>`;
     else if (shown && streaming) tail = skCardHTML().repeat(b.rows === 2 ? 4 : 2);
     const cards = shown ? shown.map(p => cardHTML(p)).join("") + tail : skCardHTML().repeat(b.rows === 2 ? 6 : 3);
     const more = title ? `<button class="linkbtn" data-cat="${esc(b.cat)}">${t("seeAll")}</button>` : "";
@@ -1968,28 +1983,75 @@
           const id = el.dataset.more, b = (homeLayout || defaultLayout()).find(x => x.id === id);
           const step = b && b.rows === 2 ? 20 : 10;
           blkN.set(id, (blkN.get(id) || step) + step); any = true;
+          if (b && prodCtl.want) prodCtl.want(blockPids(b, blkN.get(id) + 2));
         }
       });
       if (any) refreshShop();
     });
   }
   document.addEventListener("scroll", growRows, { capture: true, passive: true });
-  // الأقسام تتحمّل من فوق لتحت: أول قسمين على طول، والباقي مكانه محجوز لين يقرب من الشاشة بالسكرول
+  // الأقسام تتحمّل من فوق لتحت: لين رابع قسم منتجات (الخصومات وأول 3 فئات) على طول،
+  // واللي تحته ما ينبني إلا لما يوصله الزائر، ويطلع 5 أقسام كل مرة
   const hbShown = new Set();
-  let hbObs = null, hbFirst = 2;
+  const HB_EAGER = 4, HB_STEP = 5;
+  let hbObs = null;
+  function eagerEnd(blocks) {
+    let n = 0;
+    for (let i = 0; i < blocks.length; i++) {
+      if (blocks[i].hidden) continue;
+      if (blocks[i].t === "p" && ++n >= HB_EAGER) return i + 1;
+    }
+    return blocks.length;
+  }
+  // أرقام أول منتجات كل قسم (بترتيب CJ)، عشان تنجلب قبل غيرها. كم واحد زيادة احتياط للمنتجات اللي ما لها خيارات
+  function blockHas(b) {
+    return b.cat === SALE ? (pid => { const p = { pid }; return pDiscs.some(d => discLive(d) && discCovers(d, p)); })
+      : b.cat === ALL ? (() => true)
+      : (pid => inCat({ pid }, b.cat));
+  }
+  function blockPids(b, n) {
+    if (b.t !== "p" || b.hidden || !cjPids.length) return [];
+    const has = blockHas(b), out = [];
+    for (const pid of cjPids) { if (has(pid)) { out.push(pid); if (out.length >= n) break; } }
+    return out;
+  }
+  // وقت التحميل: نعرف من أرقام المنتجات كم منتج في القسم، وهل وصلت أول منتجاته
+  function blockKnown(b) { return pidsReady && cjPids.length > 0 && b.t === "p"; }
+  function blockTotal(b, list) {
+    if (!streaming || !blockKnown(b)) return list.length;
+    const has = blockHas(b);
+    return Math.max(list.length, cjPids.filter(pid => has(pid)).length);
+  }
+  function blockDone(b, cap) { return !streaming || (blockKnown(b) && blockPids(b, cap).every(pid => arrived.has(pid))); }
+  function blocksPids(blocks) {
+    const out = [];
+    blocks.forEach(b => { out.push(...blockPids(b, (b.rows === 2 ? 20 : 10) + 2)); });
+    return out;
+  }
   function observeLazy() {
-    if (!("IntersectionObserver" in window)) { document.querySelectorAll("#shopBody [data-lazy]").forEach(el => hbShown.add(el.dataset.lazy)); return; }
+    const reveal = (id) => {
+      const blocks = homeLayout || defaultLayout();
+      let i = blocks.findIndex(b => b.id === id), n = 0;
+      const got = [];
+      for (; i >= 0 && i < blocks.length && n < HB_STEP; i++) {
+        if (blocks[i].hidden) continue;
+        hbShown.add(blocks[i].id); got.push(blocks[i]); n++;
+      }
+      if (prodCtl.want) prodCtl.want(blocksPids(got));
+    };
+    if (!("IntersectionObserver" in window)) { document.querySelectorAll("#shopBody [data-lazy]").forEach(el => reveal(el.dataset.lazy)); return; }
     if (!hbObs) hbObs = new IntersectionObserver((ents) => {
       let any = false;
-      ents.forEach(e => { if (e.isIntersecting && !hbShown.has(e.target.dataset.lazy)) { hbShown.add(e.target.dataset.lazy); hbObs.unobserve(e.target); any = true; } });
+      ents.forEach(e => { if (e.isIntersecting && !hbShown.has(e.target.dataset.lazy)) { reveal(e.target.dataset.lazy); hbObs.unobserve(e.target); any = true; } });
       if (any && view === "shop") refreshShop();
-    }, { rootMargin: "500px 0px" });
+    }, { rootMargin: "120px 0px" });
     hbObs.disconnect();
     document.querySelectorAll("#shopBody [data-lazy]").forEach(el => hbObs.observe(el));
   }
   function homeBlocksHTML(slot) {
     const blocks = homeLayout || defaultLayout();
     let html = "", secN = 0, lastTitle = "", lazyOn = false;
+    const hbFirst = eagerEnd(blocks);
     blocks.forEach((b, bi) => {
       if (!PREVIEW && b.hidden) return;
       // أول قسم ما انعرض بعد ينحجز مكانه، واللي بعده ما ينبني لين يوصله الزائر
@@ -2123,9 +2185,18 @@
     tpl.innerHTML = html;
     morphKids(el, tpl.content);
   }
+  // صف المنتجات يبقى على أول منتج لين الزائر يحركه بنفسه: المنتجات اللي توصل وقت التحميل ما تحرّكه
+  const rowTouched = new WeakSet();
+  ["pointerdown", "touchstart", "wheel", "keydown"].forEach(ev => document.addEventListener(ev, (e) => {
+    const r = e.target && e.target.closest && e.target.closest("#shopBody .hs");
+    if (r) rowTouched.add(r);
+  }, { capture: true, passive: true }));
+  function pinRows() {
+    document.querySelectorAll("#shopBody .hs:not(.drift)").forEach(r => { if (!rowTouched.has(r) && r.scrollLeft !== 0) r.scrollLeft = 0; });
+  }
   function refreshShop() {
     const b = document.getElementById("shopBody");
-    if (b) morphInto(b, shopBodyHTML());
+    if (b) { morphInto(b, shopBodyHTML()); pinRows(); requestAnimationFrame(pinRows); }
     setTimeout(startDrift, 0);
     wantMore();
     syncFooter();
@@ -3037,8 +3108,8 @@
   document.addEventListener("sbthemechange", paintThemeBtn);
   if (themeBtn) themeBtn.addEventListener("click", () => ShowbizCore.setTheme(curTheme() === "light" ? "dark" : "light", themeBtn));
 
+  discP = loadDiscounts();
   loadProducts();
-  loadDiscounts();
   recheckCoupon();
 </script>
 </body>
