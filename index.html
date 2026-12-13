@@ -3,9 +3,9 @@
 <head>
 <link rel="icon" type="image/jpeg" href="assets/showbiz-logo.jpg">
 <meta charset="UTF-8">
-<!--sb-build--><script>window.SB_BUILD="v205";(function(){var h=document.documentElement,s=function(){h.style.visibility=""};try{h.style.visibility="hidden";setTimeout(s,1500);var u=new URL(location.href);if(u.searchParams.has("_v")){u.searchParams.delete("_v");history.replaceState(null,"",u.pathname+u.search+u.hash);}fetch("build.json?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.json():null}).then(function(j){var k="sb_build_reload";if(!j||!j.v||j.v===window.SB_BUILD||sessionStorage.getItem(k)===j.v)return s();sessionStorage.setItem(k,j.v);var n=new URL(location.href);n.searchParams.set("_v",j.v);location.replace(n.href);}).catch(s);}catch(e){s()}})();</script><!--/sb-build-->
+<!--sb-build--><script>window.SB_BUILD="v206";(function(){var h=document.documentElement,s=function(){h.style.visibility=""};try{h.style.visibility="hidden";setTimeout(s,1500);var u=new URL(location.href);if(u.searchParams.has("_v")){u.searchParams.delete("_v");history.replaceState(null,"",u.pathname+u.search+u.hash);}fetch("build.json?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.json():null}).then(function(j){var k="sb_build_reload";if(!j||!j.v||j.v===window.SB_BUILD||sessionStorage.getItem(k)===j.v)return s();sessionStorage.setItem(k,j.v);var n=new URL(location.href);n.searchParams.set("_v",j.v);location.replace(n.href);}).catch(s);}catch(e){s()}})();</script><!--/sb-build-->
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://unpkg.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; media-src 'self' blob: https:; connect-src 'self' https://fgfteqzwmtxiluqvtrak.supabase.co wss://fgfteqzwmtxiluqvtrak.supabase.co https://shrill-math-8abeshowbiz-api.alooyhelal.workers.dev; object-src 'none'; base-uri 'self'; form-action 'self'">
-<link rel="stylesheet" href="theme.css?v=v205">
+<link rel="stylesheet" href="theme.css?v=v206">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <title>Showbiz | تسوّق أونلاين في الخليج</title>
 <meta name="description" content="Showbiz: سيارات وإلكترونيات وملابس وأحذية وساعات وعطور وألعاب ومنزل، بأسعار بعملتك المحلية، وتوصيل لدول الخليج.">
@@ -297,12 +297,24 @@
   .hz-row::-webkit-scrollbar { display:none; }
   .sk-box { background:linear-gradient(90deg,var(--card2) 25%,var(--line) 50%,var(--card2) 75%); background-size:200% 100%; animation:sk 1.3s linear infinite; }
   @media (prefers-reduced-motion: reduce) { .sk-box { animation:none; } }
-  .hz-tc { flex:0 0 27%; max-width:150px; aspect-ratio:3 / 4; border-radius:14px; overflow:hidden; display:block; background:var(--card2); }
-  .hz-tc img, .hz-anim-i img, .hz-fixed-i img, .hz-img img, .hz-mi img, .hz-ri img, .hz-ci img { width:100%; height:100%; object-fit:cover; display:block; }
+  .hz-anim-i img, .hz-fixed-i img, .hz-img img, .hz-mi img, .hz-ri img, .hz-ci img { width:100%; height:100%; object-fit:cover; display:block; }
   .hz-cat, .hz-tr { flex:0 0 19%; max-width:96px; min-width:68px; display:flex; flex-direction:column; align-items:center; gap:6px; padding:0; background:none; border:0; color:var(--fg); font:inherit; cursor:pointer; }
-  .hz-cat .hz-ci { width:100%; aspect-ratio:1 / 1; border-radius:14px; overflow:hidden; background:var(--card); border:1px solid var(--line); display:flex; align-items:center; justify-content:center; }
-  .hz-tr .hz-ci { width:64px; height:64px; border-radius:50%; overflow:hidden; background:var(--card); border:1px solid var(--line); display:flex; align-items:center; justify-content:center; }
-  .hz-ci .cico { width:26px; height:26px; stroke:var(--fg); }
+  .hz-cat .hz-ci { width:100%; aspect-ratio:1 / 1; border-radius:16px; overflow:hidden; background:var(--card); display:flex; align-items:center; justify-content:center; }
+  .hz-tr .hz-ci { width:64px; height:64px; border-radius:50%; overflow:hidden; background:var(--card); display:flex; align-items:center; justify-content:center; }
+  /* تصميم الفئة المتحرك: لون متدرج وأيقونة كبيرة تتحرك بهدوء ولمعتين */
+  .hz-art { position:relative; display:flex; align-items:center; justify-content:center; width:100%; height:100%; background:linear-gradient(145deg,var(--c1),var(--c2)); overflow:hidden; }
+  .hz-art::after { content:""; position:absolute; width:70%; height:70%; inset-inline-end:-22%; bottom:-24%; border-radius:50%; background:rgba(255,255,255,.16); }
+  .hz-aico { position:relative; z-index:1; width:46%; height:46%; fill:none; stroke:#fff; stroke-width:1.7; stroke-linecap:round; stroke-linejoin:round; filter:drop-shadow(0 3px 4px rgba(0,0,0,.18)); animation:hzFloat 2.8s ease-in-out infinite; animation-delay:var(--d); }
+  .hz-mv2 .hz-aico { animation-name:hzSwing; }
+  .hz-mv3 .hz-aico { animation-name:hzPulse; }
+  .hz-sp { position:absolute; z-index:1; width:6px; height:6px; border-radius:50%; background:#fff; opacity:0; animation:hzTw 2.4s ease-in-out infinite; animation-delay:var(--d); }
+  .hz-sp.a { top:16%; inset-inline-start:18%; }
+  .hz-sp.b { top:24%; inset-inline-end:16%; width:4px; height:4px; animation-delay:calc(var(--d) - 1.2s); }
+  @keyframes hzFloat { 0%,100% { transform:translateY(2px); } 50% { transform:translateY(-3px); } }
+  @keyframes hzSwing { 0%,100% { transform:rotate(-7deg); } 50% { transform:rotate(7deg); } }
+  @keyframes hzPulse { 0%,100% { transform:scale(.94); } 50% { transform:scale(1.06); } }
+  @keyframes hzTw { 0%,100% { opacity:0; transform:scale(.4); } 50% { opacity:.95; transform:scale(1); } }
+  @media (prefers-reduced-motion: reduce) { .hz-aico, .hz-sp { animation:none; } .hz-sp { opacity:.7; } }
   .hz-cl { font-size:12px; font-weight:600; line-height:1.3; text-align:center; overflow:hidden; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; }
   .hz-anim { display:flex; gap:10px; overflow-x:auto; scrollbar-width:none; margin:12px 0 6px; }
   .hz-anim::-webkit-scrollbar { display:none; }
@@ -318,8 +330,17 @@
   .hz-pct { position:absolute; top:6px; inset-inline-end:6px; background:#e11d48; color:#fff; font-size:11px; font-weight:800; padding:2px 7px; border-radius:6px; }
   .hz-img { flex:0 0 40%; max-width:220px; aspect-ratio:4 / 3; padding:0; border:0; border-radius:14px; overflow:hidden; background:var(--card2); cursor:pointer; }
   .hz-list { display:flex; flex-direction:column; margin:4px 0 10px; }
-  .hz-r { display:flex; align-items:center; gap:12px; width:100%; padding:10px 0; background:none; border:0; border-bottom:1px solid var(--line); color:var(--fg); font:inherit; text-align:start; cursor:pointer; }
-  .hz-ri { flex:0 0 84px; width:84px; height:84px; border-radius:14px; overflow:hidden; background:var(--card2); border:1px solid var(--line); }
+  .hz-r { display:flex; align-items:center; gap:12px; width:100%; padding:10px 0; border-bottom:1px solid var(--line); color:var(--fg); cursor:pointer; }
+  .hz-ri { position:relative; flex:0 0 84px; width:84px; height:84px; border-radius:14px; overflow:hidden; background:var(--card2); border:1px solid var(--line); }
+  .hz-ri .hz-pct { top:5px; inset-inline-end:auto; inset-inline-start:5px; }
+  .hz-rn { padding:0; background:none; border:0; color:inherit; font:inherit; text-align:start; cursor:pointer; }
+  .hz-r.is-sale .hz-rp s { color:#ff5b61; text-decoration-color:#ff5b61; }
+  .hz-ra { flex:0 0 auto; display:flex; flex-direction:column; align-items:center; gap:8px; }
+  .hz-fav { width:36px; height:36px; display:flex; align-items:center; justify-content:center; padding:0; border-radius:50%; border:1px solid var(--line); background:var(--card); color:var(--fg); cursor:pointer; }
+  .hz-fav svg { width:18px; height:18px; }
+  .hz-fav.on { color:#e11d48; border-color:#e11d48; }
+  .hz-fav.on svg { fill:currentColor; }
+  .hz-add { min-width:58px; height:32px; padding:0 12px; border-radius:999px; border:0; background:var(--orange); color:#fff; font:inherit; font-size:13px; font-weight:800; cursor:pointer; }
   .hz-rb { flex:1; min-width:0; display:flex; flex-direction:column; gap:4px; }
   .hz-rn { font-size:14px; font-weight:700; line-height:1.4; overflow:hidden; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; }
   .hz-rc { font-size:12px; color:var(--muted); }
@@ -328,7 +349,7 @@
   .sk-r .sk-l { margin:0; }
   .sk-r .sk-l.s { margin:0; }
   @media (min-width:860px) {
-    .hz-tc { flex-basis:150px; } .hz-cat { flex-basis:96px; } .hz-mini { flex-basis:150px; } .hz-img { flex-basis:220px; }
+    .hz-cat { flex-basis:96px; } .hz-mini { flex-basis:150px; } .hz-img { flex-basis:220px; }
     .hz-anim-i { flex:0 0 200px; }
     .hz-list { display:grid; grid-template-columns:1fr 1fr; column-gap:24px; }
   }
@@ -422,7 +443,7 @@
   .rv-star.on { color:var(--orange); }
   .stars { color:var(--orange); }
 </style>
-<link rel="stylesheet" href="polish.css?v=v205">
+<link rel="stylesheet" href="polish.css?v=v206">
 </head>
 <body>
 
@@ -505,18 +526,18 @@
 </div>
 
 <!-- السكربتات بعد محتوى الصفحة: الصفحة تطلع قبل ما تخلص تنزل -->
-<script src="version.js?v=v205"></script>
-<script src="shared.js?v=v205"></script>
-<script src="cj-fetch.js?v=v205"></script>
-<script src="auth-modal.js?v=v205"></script>
-<script src="popular.js?v=v205"></script>
-<script src="flags.js?v=v205"></script>
-<script src="currency-logos.js?v=v205"></script>
-<script src="shipping.js?v=v205"></script>
-<script src="coupon.js?v=v205"></script>
-<script src="ui.js?v=v205"></script>
-<script src="strips.js?v=v205"></script>
-<script src="locations.js?v=v205"></script>
+<script src="version.js?v=v206"></script>
+<script src="shared.js?v=v206"></script>
+<script src="cj-fetch.js?v=v206"></script>
+<script src="auth-modal.js?v=v206"></script>
+<script src="popular.js?v=v206"></script>
+<script src="flags.js?v=v206"></script>
+<script src="currency-logos.js?v=v206"></script>
+<script src="shipping.js?v=v206"></script>
+<script src="coupon.js?v=v206"></script>
+<script src="ui.js?v=v206"></script>
+<script src="strips.js?v=v206"></script>
+<script src="locations.js?v=v206"></script>
 <script>try { history.scrollRestoration = "manual"; } catch (e) {}</script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.50.0/dist/umd/supabase.js" integrity="sha384-K0oxqktRvaThvYgGL4G+OK2Ih6VS6Uyu7j3+7WJgp/uWM0Yv6Xi4YEiw0BB+mPfi" crossorigin="anonymous" onerror="document.write('<script src=\'https://unpkg.com/@supabase/supabase-js@2.50.0/dist/umd/supabase.js\' integrity=\'sha384-K0oxqktRvaThvYgGL4G+OK2Ih6VS6Uyu7j3+7WJgp/uWM0Yv6Xi4YEiw0BB+mPfi\' crossorigin=\'anonymous\'><\/script>')"></script>
 <script>
@@ -1923,10 +1944,12 @@
       : b.cat === ALL ? (() => true)
       : (pid => inCat({ pid }, b.cat));
   }
+  // منتج انطلب ورجع رده بدونه (مخفي أو بدون خيارات): ما ننتظره
+  const deadPid = (pid) => !!(prodCtl.isDone && prodCtl.isDone(pid) && !arrived.has(String(pid)));
   function blockPids(b, n) {
     if (b.t !== "p" || b.hidden || !cjPids.length) return [];
     const has = blockHas(b), out = [];
-    for (const pid of cjPids) { if (has(pid)) { out.push(pid); if (out.length >= n) break; } }
+    for (const pid of cjPids) { if (has(pid) && !deadPid(pid)) { out.push(pid); if (out.length >= n) break; } }
     return out;
   }
   // وقت التحميل: نعرف من أرقام المنتجات كم منتج في القسم، وهل وصلت أول منتجاته
@@ -1934,7 +1957,7 @@
   function blockTotal(b, list) {
     if (!streaming || !blockKnown(b)) return list.length;
     const has = blockHas(b);
-    return Math.max(list.length, cjPids.filter(pid => has(pid)).length);
+    return Math.max(list.length, cjPids.filter(pid => has(pid) && !deadPid(pid)).length);
   }
   function blockDone(b, cap) { return !streaming || (blockKnown(b) && blockPids(b, cap).every(pid => arrived.has(pid))); }
   // ===== الصفحة الرئيسية =====
@@ -1947,11 +1970,12 @@
     if (o.catImgs && typeof o.catImgs === "object") Object.keys(o.catImgs).forEach(k => { const u = safeHttps(o.catImgs[k]); if (u) imgs[String(k)] = u; });
     return { picks: ids(o.picks, 30) || [], fresh: ids(o.fresh, 30), trend: ids(o.trend, 20), trendAuto: ids(o.trendAuto, 20) || [], catImgs: imgs };
   }
-  // «جديدنا» التلقائي: أول منتجات قائمة CJ (آخر المضاف)
-  function freshIds() {
-    const v = homeV2 && homeV2.fresh;
-    if (Array.isArray(v)) return v;
-    return (cjPids.length ? cjPids : products.map(p => String(p.pid))).slice(0, 12);
+  // «جديدنا»: اختيارات اللوحة أول (إذا فيه)، وبعدها باقي المنتجات بترتيب CJ (آخر المضاف أول). يبدأ بـ 12 ويزيد مع السحب
+  let freshN = 12;
+  function freshIds(n) {
+    const v = (homeV2 && Array.isArray(homeV2.fresh)) ? homeV2.fresh : [];
+    const seen = new Set(v), rest = (cjPids.length ? cjPids : products.map(p => String(p.pid))).filter(id => !seen.has(id));
+    return v.concat(rest).slice(0, n || freshN);
   }
   // منتجات «مختارة لك» و«جديدنا» تنجلب مع أول الخصومات
   function homePids() { return [...((homeV2 && homeV2.picks) || []), ...freshIds()]; }
@@ -1960,36 +1984,74 @@
     const img = `<img src="${esc(src)}" alt="" ${eager ? 'fetchpriority="high"' : 'loading="lazy"'} decoding="async" referrerpolicy="no-referrer">`;
     return im.link ? `<a class="${cls}" ${adLinkAttrs(im.link)}>${img}</a>` : `<div class="${cls}">${img}</div>`;
   }
-  function topAdsHTML() {
-    if (!adsReady) return `<div class="hz-row hz-top" aria-hidden="true">${'<div class="hz-tc sk-box"></div>'.repeat(4)}</div>`;
-    const list = (heroAds || []).map(im => ({ im, src: adSrc(im) })).filter(x => x.src);
-    return list.length ? `<div class="hz-row hz-top" data-key="hz-top">${list.map((x, i) => adTile(x.im, x.src, "hz-tc", i < 4)).join("")}</div>` : "";
+  // إعلانات متعددة تتنقل تلقائياً كل 7 ثواني، مع أسهم ونقاط
+  let adIdx = 0;
+  let AD_N = 3;
+  function adHTML() {
+    const rtl = document.documentElement.dir === "rtl";
+    // الإعلانات الرئيسية: أول 3 لها تصميم افتراضي، والشرائح الزيادة تطلع بس إذا لها صورة. بدون رابط ما تودّي لأي مكان
+    const alts = [t("adTitle"), t("adTitle2"), t("adTitle3")];
+    const list = heroAds || [{}, {}, {}];
+    const slides = list.map((im, i) => ({ im, src: adSrc(im) || (i < 3 ? adDefault("hero-" + (i + 1)) : ""), alt: alts[i] || "" })).filter(x => x.src);
+    AD_N = Math.max(1, slides.length);
+    if (adIdx >= AD_N) adIdx = 0;
+    return `<div class="ad" id="adBox">
+      ${slides.map((s, i) => {
+        const img = `<img src="${esc(s.src)}" alt="${esc(s.alt)}" ${i ? 'loading="lazy"' : 'fetchpriority="high"'} referrerpolicy="no-referrer">`;
+        const vis = `data-ads="${i}" ${i === adIdx ? "" : "hidden"}`;
+        return s.im.link
+          ? `<a class="ad-s has-img" ${vis} ${adLinkAttrs(s.im.link)}>${img}</a>`
+          : `<div class="ad-s has-img no-link" ${vis}>${img}</div>`;
+      }).join("")}
+      <button class="ad-arr n" data-ad="next" aria-label="next" ${adIdx === AD_N - 1 ? "hidden" : ""}>${rtl ? "‹" : "›"}</button>
+      <button class="ad-arr p" data-ad="prev" aria-label="prev" ${adIdx === 0 ? "hidden" : ""}>${rtl ? "›" : "‹"}</button>
+    </div>
+    <div class="ad-dots"${AD_N < 2 ? " hidden" : ""}>${Array.from({ length: AD_N }, (_, i) => i).map(i => `<button class="ad-dot ${i === adIdx ? "on" : ""}" data-ad="go" data-i="${i}" aria-label="${i + 1}"></button>`).join("")}</div>`;
   }
+  function syncAd() {
+    const box = document.getElementById("adBox");
+    if (!box) return;
+    box.querySelectorAll("[data-ads]").forEach(el => { el.hidden = Number(el.dataset.ads) !== adIdx; });
+    const nx = box.querySelector('[data-ad="next"]'), pv = box.querySelector('[data-ad="prev"]');
+    if (nx) nx.hidden = adIdx === AD_N - 1;
+    if (pv) pv.hidden = adIdx === 0;
+    document.querySelectorAll(".ad-dot").forEach((d, i) => d.classList.toggle("on", i === adIdx));
+  }
+  function adGo(i) { adIdx = (i + AD_N) % AD_N; syncAd(); }
+  setInterval(() => { if (document.getElementById("adBox")) adGo(adIdx + 1); }, 7000);
+  document.addEventListener("click", (e) => {
+    const b = e.target.closest("[data-ad]");
+    if (!b) return;
+    const k = b.dataset.ad;
+    if (k === "next") adGo(adIdx + 1);
+    else if (k === "prev") adGo(adIdx - 1);
+    else if (k === "go") adGo(Number(b.dataset.i));
+  });
+  function adDefault(name) { return "assets/ads/" + (state.lang === "en" ? "en" : "ar") + "/" + name + ".webp"; }
   function adSrc(im) { return (state.lang === "en" && im.src_en) || im.src || ""; }
-  // صورة الفئة: اللي من اللوحة، وإذا ما فيه صورة أول منتج فيها (تثبت أول ما تنلقى)
-  const catPic = new Map();
-  function catImg(n) {
-    const u = homeV2 && homeV2.catImgs[n.id];
-    if (u) return u;
-    if (catPic.has(n.id)) return catPic.get(n.id);
-    const p = products.find(x => (x.image || x.images[0]) && inCat(x, n.key));
-    if (!p) return "";
-    catPic.set(n.id, p.image || p.images[0]);
-    return catPic.get(n.id);
+  // صورة الفئة: التصميم المرفوع من اللوحة، وإذا ما فيه تصميم متحرك من الموقع (لون وأيقونة تتحرك بهدوء)
+  const CAT_CLR = [["#ff8a65", "#e8553b"], ["#7c8cff", "#4f5bd5"], ["#4dd0a7", "#1f9e7a"], ["#ffb74d", "#f08c1a"], ["#f06292", "#c2306a"], ["#4fc3f7", "#1a8fd0"], ["#ba68c8", "#8a3fa0"], ["#9ccc65", "#5f9e2a"]];
+  const CAT_MOVE = ["hz-mv1", "hz-mv2", "hz-mv3"];
+  function catArt(iconId, i) {
+    const [c1, c2] = CAT_CLR[i % CAT_CLR.length];
+    return `<span class="hz-art ${CAT_MOVE[i % CAT_MOVE.length]}" style="--c1:${c1};--c2:${c2};--d:${(i % 5) * -0.45}s" aria-hidden="true"><svg class="hz-aico" viewBox="0 0 24 24">${ICON_PATHS[iconKey(iconId)]}</svg><i class="hz-sp a"></i><i class="hz-sp b"></i></span>`;
   }
-  function catSqHTML(n, cls) {
-    const img = catImg(n);
-    return `<button class="${cls}" data-cat="${esc(n.key)}" data-key="${cls}-${esc(n.key)}"><span class="hz-ci">${img ? `<img src="${esc(img)}" alt="" loading="lazy" decoding="async">` : catIcon(n.id)}</span><span class="hz-cl">${esc(catLabel(n.id))}</span></button>`;
+  function catSqHTML(key, iconId, label, i, cls, imgId) {
+    const img = homeV2 && imgId && homeV2.catImgs[imgId];
+    return `<button class="${cls}" data-cat="${esc(key)}" data-key="${cls}-${esc(key)}"><span class="hz-ci">${img ? `<img src="${esc(img)}" alt="" loading="lazy" decoding="async">` : catArt(iconId, i)}</span><span class="hz-cl">${esc(label)}</span></button>`;
   }
+  const nodeSq = (n, i, cls) => catSqHTML(n.key, n.id, catLabel(n.id), i, cls, n.id);
   function catsRowHTML() {
     if (!catsReady) return `<div class="hz-row hz-cats" aria-hidden="true">${'<div class="hz-cat"><span class="hz-ci sk-box"></span><span class="hz-cl">&nbsp;</span></div>'.repeat(5)}</div>`;
-    const tops = shopCategories();
-    return tops.length ? `<div class="hz-row hz-cats" data-key="hz-cats">${tops.map(n => catSqHTML(n, "hz-cat")).join("")}</div>` : "";
+    const items = [catSqHTML(ALL, "box", t("allProductsLbl"), 0, "hz-cat", ALL), catSqHTML(SALE, "percent", t("saleTitle"), 1, "hz-cat", SALE)]
+      .concat(shopCategories().map((n, i) => nodeSq(n, i + 2, "hz-cat")));
+    return `<div class="hz-row hz-cats" data-key="hz-cats">${items.join("")}</div>`;
   }
   // الصور المتحركة (anim) والإعلان الثابت (fixed): من «إعلانات الموقع»
   function groupImgsHTML(id, cls) {
     const g = (adGroups || []).find(x => x.id === id);
-    const list = g ? g.images.map(im => ({ im, src: adSrc(im) })).filter(x => x.src) : [];
+    let list = g ? g.images.map(im => ({ im, src: adSrc(im) })).filter(x => x.src) : [];
+    if (!list.length && id === "fixed") list = [{ im: {}, src: adDefault("hero-1") }];
     return list.length ? `<div class="${cls}" data-key="${cls}">${list.map(x => adTile(x.im, x.src, cls + "-i", false)).join("")}</div>` : "";
   }
   function byPid() { const m = new Map(); products.forEach(p => m.set(String(p.pid), p)); return m; }
@@ -2008,34 +2070,43 @@
     return `<button class="hz-mini" data-action="open" data-pid="${esc(p.pid)}" data-key="m${esc(p.pid)}"><span class="hz-mi">${img ? `<img src="${esc(img)}" alt="" loading="lazy" decoding="async">` : ""}${pct ? `<span class="hz-pct" dir="ltr">-${pct}%</span>` : ""}</span><span class="hz-mn">${esc(pName(p))}</span><span class="hz-mp">${priceHTML(p)}</span></button>`;
   }
   // قائمة منتجات بأرقامها: اللي وصل يطلع، واللي لسا جاي مكانه يلمع
-  function pidRow(ids, cls, tile, skel) {
+  function pidRow(ids, cls, tile, skel, tail) {
     if (!ids.length) return "";
+    ids = ids.filter(id => !deadPid(id));
     const m = byPid(), list = ids.map(id => m.get(String(id))).filter(Boolean);
     const wait = streaming ? Math.min(3, ids.length - list.length) : 0;
     if (!list.length && !wait) return "";
-    return `<div class="hz-row ${cls}" data-key="${cls}">${list.map(tile).join("")}${skel.repeat(wait)}</div>`;
+    return `<div class="hz-row ${cls}" data-key="${cls}">${list.map(tile).join("")}${skel.repeat(wait)}${tail || ""}</div>`;
   }
   function picksHTML() {
     const row = pidRow((homeV2 && homeV2.picks) || [], "hz-picks", miniHTML, '<div class="hz-mini" aria-hidden="true"><span class="hz-mi sk-box"></span></div>');
     return row ? secHead(t("picksHead")) + row : "";
   }
+  function freshTotal() { return freshIds(Infinity).filter(id => !deadPid(id)).length; }
   function freshHTML() {
     const tile = (p) => { const img = p.images[0] || p.image || ""; return `<button class="hz-img" data-action="open" data-pid="${esc(p.pid)}" data-key="f${esc(p.pid)}" aria-label="${esc(pName(p))}">${img ? `<img src="${esc(img)}" alt="" loading="lazy" decoding="async">` : ""}</button>`; };
-    const row = pidRow(freshIds(), "hz-fresh", tile, '<div class="hz-img sk-box" aria-hidden="true"></div>');
+    const more = freshTotal() > freshN ? '<div class="hz-img sk-box" data-fmore="1" data-key="fmore" aria-hidden="true"></div>' : "";
+    const row = pidRow(freshIds(), "hz-fresh", tile, '<div class="hz-img sk-box" aria-hidden="true"></div>', more);
     return row ? secHead(t("freshHead")) + row : "";
   }
   function trendHTML() {
     if (!catsReady || !homeV2) return "";
     const ids = homeV2.trend || homeV2.trendAuto;
     const nodes = ids.map(id => { const path = dbById && dbById.get(id) ? dbPath(id) : null; return path ? nodeByKey(path.join("/")) : null; }).filter(Boolean);
-    return nodes.length ? secHead(t("trendHead")) + `<div class="hz-row hz-trend" data-key="hz-trend">${nodes.map(n => catSqHTML(n, "hz-tr")).join("")}</div>` : "";
+    return nodes.length ? secHead(t("trendHead")) + `<div class="hz-row hz-trend" data-key="hz-trend">${nodes.map((n, i) => nodeSq(n, i + 3, "hz-tr")).join("")}</div>` : "";
   }
   // كل المنتجات تحت بعض: كل منتج بسطر، و20 زيادة كل ما يقرب الزائر من آخرها
   let listN = 20;
   const skRow = '<div class="hz-r sk-r" aria-hidden="true"><span class="hz-ri sk-box"></span><span class="hz-rb"><span class="sk-l w"></span><span class="sk-l s"></span></span></div>';
+  // سطر المنتج: الضغط عليه يفتحه، وزر المفضلة وزر الإضافة للسلة من برا. المنتج المخصوم عليه شارة النسبة والسعر القديم مشطوب
   function rowHTML(p) {
-    const img = p.images[0] || p.image || "", pct = discPct(p), c = catOf(p);
-    return `<button class="hz-r" data-action="open" data-pid="${esc(p.pid)}" data-key="r${esc(p.pid)}"><span class="hz-ri">${img ? `<img src="${esc(img)}" alt="" loading="lazy" decoding="async">` : ""}</span><span class="hz-rb"><span class="hz-rn">${esc(pName(p))}</span>${c ? `<span class="hz-rc">${esc(catLabel(c))}</span>` : ""}<span class="hz-rp">${priceHTML(p)}${pct ? `<span class="hz-pct" dir="ltr">-${pct}%</span>` : ""}</span></span></button>`;
+    const img = p.images[0] || p.image || "", pct = discPct(p), c = catOf(p), pid = esc(p.pid);
+    const wished = ShowbizUI.wishedPids().includes(String(p.pid));
+    return `<div class="hz-r${pct ? " is-sale" : ""}" data-action="open" data-pid="${pid}" data-key="r${pid}">` +
+      `<span class="hz-ri">${img ? `<img src="${esc(img)}" alt="" loading="lazy" decoding="async">` : ""}${pct ? `<span class="hz-pct" dir="ltr">-${pct}%</span>` : ""}</span>` +
+      `<span class="hz-rb"><button class="hz-rn" data-action="open" data-pid="${pid}">${esc(pName(p))}</button>${c ? `<span class="hz-rc">${esc(catLabel(c))}</span>` : ""}<span class="hz-rp">${priceHTML(p)}</span></span>` +
+      `<span class="hz-ra"><button class="hz-fav${wished ? " on" : ""}" data-action="wish" data-pid="${pid}" aria-label="wishlist" aria-pressed="${wished}">${ShowbizCore.icon("heart")}</button>` +
+      `<button class="hz-add" data-action="quickAdd" data-pid="${pid}">${t("add")}</button></span></div>`;
   }
   function listHTML() {
     if (!loaded) return secHead(t("allProductsLbl")) + `<div class="hz-list">${skRow.repeat(4)}</div>`;
@@ -2048,13 +2119,23 @@
     if (listT || view !== "shop") return;
     listT = requestAnimationFrame(() => {
       listT = 0;
+      const fm = document.querySelector("#shopBody [data-fmore]");
+      if (fm) {
+        const r = fm.getBoundingClientRect();
+        if (r.top < innerHeight && r.bottom > 0 && r.left < innerWidth + 300 && r.right > -300) {
+          freshN += 12;
+          if (prodCtl.want) prodCtl.want(freshIds());
+          refreshShop();
+          return;
+        }
+      }
       const el = document.querySelector("#shopBody [data-lmore]");
       if (!el || el.getBoundingClientRect().top > innerHeight + 600) return;
       if (products.length > listN) { listN += 20; refreshShop(); }
       else if (streaming && prodCtl.more) prodCtl.more(2);
     });
   }
-  document.addEventListener("scroll", growList, { passive: true });
+  document.addEventListener("scroll", growList, { capture: true, passive: true });
   // «مختارة لك» تتقدّم منتج كل ثانيتين، وتوقف 4 ثواني إذا لمسها الزائر، وترجع لأولها بعد آخر منتج
   let picksHold = 0;
   ["pointerdown", "touchstart", "wheel"].forEach(ev => document.addEventListener(ev, (e) => {
@@ -2074,7 +2155,8 @@
   function homeHTML() {
     const slot = (k) => { const h = stripsSlot(k); return h ? `<div class="home-strip">${h}</div>` : ""; };
     const sale = prodBlockHTML(SALE_BLK);
-    return topAdsHTML() + slot("hero") +
+    const top = adsReady ? adHTML() : `<div class="ad" id="adBox"><div class="ad-s has-img sk-ad" aria-hidden="true"></div></div>`;
+    return top + slot("hero") +
       catsRowHTML() + slot("cats") +
       groupImgsHTML("anim", "hz-anim") +
       (sale ? `<div class="hb" data-key="hb-sale">${sale}</div>` + slot("sec-0") : "") +
