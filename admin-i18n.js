@@ -11,6 +11,27 @@
   root.dir = lang === "en" ? "ltr" : "rtl";
 
   var D = {
+    // الرئيسية الجديدة: أماكن الإعلانات، ومختارة لك وجديدنا وفئات دارجة وصور الفئات
+    "إعلانات أعلى الصفحة": "Top of page ads",
+    "الصور المتحركة": "Animated images",
+    "الإعلان الثابت": "Fixed ad",
+    "+ إضافة صورة": "+ Add image",
+    "لازم تبقى صورة وحدة على الأقل": "Keep at least one image",
+    "متأكد إنك تبي تحذف الصورة 1؟": "Are you sure you want to delete image 1?",
+    "مختارة لك": "Picked for you",
+    "جديدنا": "New arrivals",
+    "فئات دارجة": "Trending categories",
+    "صور الفئات": "Category images",
+    "آخر المضاف": "Latest added",
+    "أختار بنفسي": "I'll choose",
+    "الأكثر طلباً": "Most ordered",
+    "ما فيه طلبات للحين": "No orders yet",
+    "+ إضافة منتج": "+ Add product",
+    "+ إضافة فئة": "+ Add category",
+    "إضافة منتج": "Add product",
+    "ابحث بالاسم أو الرقم": "Search by name or number",
+    "ما فيه نتائج": "No results",
+    "جاري تحميل المنتجات...": "Loading products...",
     // الصفحة الرئيسية: قائمة الأقسام والصور تحت المعاينة
     "اسحب الصورة": "Drag the image",
     "صورة": "Image",

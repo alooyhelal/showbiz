@@ -3,9 +3,9 @@
 <head>
 <link rel="icon" type="image/jpeg" href="assets/showbiz-logo.jpg">
 <meta charset="UTF-8">
-<!--sb-build--><script>window.SB_BUILD="v204";(function(){var h=document.documentElement,s=function(){h.style.visibility=""};try{h.style.visibility="hidden";setTimeout(s,1500);var u=new URL(location.href);if(u.searchParams.has("_v")){u.searchParams.delete("_v");history.replaceState(null,"",u.pathname+u.search+u.hash);}fetch("build.json?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.json():null}).then(function(j){var k="sb_build_reload";if(!j||!j.v||j.v===window.SB_BUILD||sessionStorage.getItem(k)===j.v)return s();sessionStorage.setItem(k,j.v);var n=new URL(location.href);n.searchParams.set("_v",j.v);location.replace(n.href);}).catch(s);}catch(e){s()}})();</script><!--/sb-build-->
+<!--sb-build--><script>window.SB_BUILD="v205";(function(){var h=document.documentElement,s=function(){h.style.visibility=""};try{h.style.visibility="hidden";setTimeout(s,1500);var u=new URL(location.href);if(u.searchParams.has("_v")){u.searchParams.delete("_v");history.replaceState(null,"",u.pathname+u.search+u.hash);}fetch("build.json?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.json():null}).then(function(j){var k="sb_build_reload";if(!j||!j.v||j.v===window.SB_BUILD||sessionStorage.getItem(k)===j.v)return s();sessionStorage.setItem(k,j.v);var n=new URL(location.href);n.searchParams.set("_v",j.v);location.replace(n.href);}).catch(s);}catch(e){s()}})();</script><!--/sb-build-->
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://unpkg.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; media-src 'self' blob: https:; connect-src 'self' https://fgfteqzwmtxiluqvtrak.supabase.co wss://fgfteqzwmtxiluqvtrak.supabase.co https://shrill-math-8abeshowbiz-api.alooyhelal.workers.dev; object-src 'none'; base-uri 'self'; form-action 'self'">
-<link rel="stylesheet" href="theme.css?v=v204">
+<link rel="stylesheet" href="theme.css?v=v205">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <title>Showbiz | تسوّق أونلاين في الخليج</title>
 <meta name="description" content="Showbiz: سيارات وإلكترونيات وملابس وأحذية وساعات وعطور وألعاب ومنزل، بأسعار بعملتك المحلية، وتوصيل لدول الخليج.">
@@ -292,6 +292,46 @@
   .sk-card .sk-b { height:36px; border-radius:10px; margin:12px; width:auto; }
   .sec-h .sk-t { display:inline-block; width:110px; height:16px; margin:0; }
   @media (prefers-reduced-motion: reduce) { .ph-tile { animation:none; } }
+  /* ===== الرئيسية: صفوف تتسحب للجنب، وكل المنتجات تحت بعض ===== */
+  .hz-row { display:flex; gap:10px; overflow-x:auto; scrollbar-width:none; padding:2px 0 6px; margin:10px 0 6px; overscroll-behavior-x:contain; }
+  .hz-row::-webkit-scrollbar { display:none; }
+  .sk-box { background:linear-gradient(90deg,var(--card2) 25%,var(--line) 50%,var(--card2) 75%); background-size:200% 100%; animation:sk 1.3s linear infinite; }
+  @media (prefers-reduced-motion: reduce) { .sk-box { animation:none; } }
+  .hz-tc { flex:0 0 27%; max-width:150px; aspect-ratio:3 / 4; border-radius:14px; overflow:hidden; display:block; background:var(--card2); }
+  .hz-tc img, .hz-anim-i img, .hz-fixed-i img, .hz-img img, .hz-mi img, .hz-ri img, .hz-ci img { width:100%; height:100%; object-fit:cover; display:block; }
+  .hz-cat, .hz-tr { flex:0 0 19%; max-width:96px; min-width:68px; display:flex; flex-direction:column; align-items:center; gap:6px; padding:0; background:none; border:0; color:var(--fg); font:inherit; cursor:pointer; }
+  .hz-cat .hz-ci { width:100%; aspect-ratio:1 / 1; border-radius:14px; overflow:hidden; background:var(--card); border:1px solid var(--line); display:flex; align-items:center; justify-content:center; }
+  .hz-tr .hz-ci { width:64px; height:64px; border-radius:50%; overflow:hidden; background:var(--card); border:1px solid var(--line); display:flex; align-items:center; justify-content:center; }
+  .hz-ci .cico { width:26px; height:26px; stroke:var(--fg); }
+  .hz-cl { font-size:12px; font-weight:600; line-height:1.3; text-align:center; overflow:hidden; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; }
+  .hz-anim { display:flex; gap:10px; overflow-x:auto; scrollbar-width:none; margin:12px 0 6px; }
+  .hz-anim::-webkit-scrollbar { display:none; }
+  .hz-anim-i { flex:0 0 calc((100% - 30px) / 3.4); aspect-ratio:3 / 4; border-radius:16px; overflow:hidden; display:block; background:var(--card2); }
+  .hz-fixed { margin:14px 0 6px; }
+  .hz-fixed-i { display:block; aspect-ratio:12 / 5; border-radius:18px; overflow:hidden; background:var(--card2); }
+  .hz-mini { flex:0 0 31%; max-width:150px; display:flex; flex-direction:column; gap:4px; padding:0; background:none; border:0; color:var(--fg); font:inherit; text-align:start; cursor:pointer; }
+  .hz-mi { position:relative; display:block; width:100%; aspect-ratio:1 / 1; border-radius:14px; overflow:hidden; background:var(--card2); }
+  .hz-mn { font-size:12px; font-weight:700; line-height:1.35; overflow:hidden; display:-webkit-box; -webkit-line-clamp:1; -webkit-box-orient:vertical; }
+  .hz-mp, .hz-rp { display:flex; flex-wrap:wrap; align-items:baseline; gap:2px 6px; font-size:12px; }
+  .hz-mp b, .hz-rp b { color:var(--orange); font-weight:800; }
+  .hz-mp s, .hz-rp s { color:var(--muted); font-size:11px; }
+  .hz-pct { position:absolute; top:6px; inset-inline-end:6px; background:#e11d48; color:#fff; font-size:11px; font-weight:800; padding:2px 7px; border-radius:6px; }
+  .hz-img { flex:0 0 40%; max-width:220px; aspect-ratio:4 / 3; padding:0; border:0; border-radius:14px; overflow:hidden; background:var(--card2); cursor:pointer; }
+  .hz-list { display:flex; flex-direction:column; margin:4px 0 10px; }
+  .hz-r { display:flex; align-items:center; gap:12px; width:100%; padding:10px 0; background:none; border:0; border-bottom:1px solid var(--line); color:var(--fg); font:inherit; text-align:start; cursor:pointer; }
+  .hz-ri { flex:0 0 84px; width:84px; height:84px; border-radius:14px; overflow:hidden; background:var(--card2); border:1px solid var(--line); }
+  .hz-rb { flex:1; min-width:0; display:flex; flex-direction:column; gap:4px; }
+  .hz-rn { font-size:14px; font-weight:700; line-height:1.4; overflow:hidden; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; }
+  .hz-rc { font-size:12px; color:var(--muted); }
+  .hz-rp { font-size:13px; }
+  .hz-rp .hz-pct { position:static; }
+  .sk-r .sk-l { margin:0; }
+  .sk-r .sk-l.s { margin:0; }
+  @media (min-width:860px) {
+    .hz-tc { flex-basis:150px; } .hz-cat { flex-basis:96px; } .hz-mini { flex-basis:150px; } .hz-img { flex-basis:220px; }
+    .hz-anim-i { flex:0 0 200px; }
+    .hz-list { display:grid; grid-template-columns:1fr 1fr; column-gap:24px; }
+  }
   .mtitle { transition:font-size .2s, color .2s; }
   #pmodal .modal { margin:0; max-width:none; width:100%; min-height:100%; border-radius:0; padding:0 16px 40px; box-sizing:border-box; background:var(--card); }
   #pmodal { display:block; padding:0; overflow-y:auto; background:var(--card); z-index:40; }
@@ -382,7 +422,7 @@
   .rv-star.on { color:var(--orange); }
   .stars { color:var(--orange); }
 </style>
-<link rel="stylesheet" href="polish.css?v=v204">
+<link rel="stylesheet" href="polish.css?v=v205">
 </head>
 <body>
 
@@ -465,18 +505,18 @@
 </div>
 
 <!-- السكربتات بعد محتوى الصفحة: الصفحة تطلع قبل ما تخلص تنزل -->
-<script src="version.js?v=v204"></script>
-<script src="shared.js?v=v204"></script>
-<script src="cj-fetch.js?v=v204"></script>
-<script src="auth-modal.js?v=v204"></script>
-<script src="popular.js?v=v204"></script>
-<script src="flags.js?v=v204"></script>
-<script src="currency-logos.js?v=v204"></script>
-<script src="shipping.js?v=v204"></script>
-<script src="coupon.js?v=v204"></script>
-<script src="ui.js?v=v204"></script>
-<script src="strips.js?v=v204"></script>
-<script src="locations.js?v=v204"></script>
+<script src="version.js?v=v205"></script>
+<script src="shared.js?v=v205"></script>
+<script src="cj-fetch.js?v=v205"></script>
+<script src="auth-modal.js?v=v205"></script>
+<script src="popular.js?v=v205"></script>
+<script src="flags.js?v=v205"></script>
+<script src="currency-logos.js?v=v205"></script>
+<script src="shipping.js?v=v205"></script>
+<script src="coupon.js?v=v205"></script>
+<script src="ui.js?v=v205"></script>
+<script src="strips.js?v=v205"></script>
+<script src="locations.js?v=v205"></script>
 <script>try { history.scrollRestoration = "manual"; } catch (e) {}</script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.50.0/dist/umd/supabase.js" integrity="sha384-K0oxqktRvaThvYgGL4G+OK2Ih6VS6Uyu7j3+7WJgp/uWM0Yv6Xi4YEiw0BB+mPfi" crossorigin="anonymous" onerror="document.write('<script src=\'https://unpkg.com/@supabase/supabase-js@2.50.0/dist/umd/supabase.js\' integrity=\'sha384-K0oxqktRvaThvYgGL4G+OK2Ih6VS6Uyu7j3+7WJgp/uWM0Yv6Xi4YEiw0BB+mPfi\' crossorigin=\'anonymous\'><\/script>')"></script>
 <script>
@@ -532,7 +572,7 @@
       noResults:"ما لقينا نتائج", searchPh:"بحث", recentSearch:"آخر البحوث", recentlyHead:"شفتها مؤخراً", historyLink:"عرض الكل", popularHead:"الأكثر بحثاً", 
       sortDef:"الترتيب الافتراضي", sortAsc:"السعر: من الأقل إلى الأعلى", sortDesc:"السعر: من الأعلى إلى الأقل", sortName:"الاسم: من A إلى Z", sortNameDesc:"الاسم: من Z إلى A",
       endsInD:"ينتهي بعد {d} يوم و{h} ساعة", endsInH:"ينتهي بعد {h} ساعة", isNew:"جديد", isBest:"الأكثر مبيعاً", menu:"القائمة", homeLbl:"الصفحة الرئيسية", allProducts:"كل المنتجات", resetSite:"تصفير الموقع",
-      saleTitle:"الخصومات", catsHead:"الفئات", chooseColor:"اختر اللون", chooseSize:"اختر المقاس / السعة", chooseBoth:"اختر اللون والمقاس أولاً",
+      saleTitle:"الخصومات", picksHead:"مختارة لك", freshHead:"جديدنا", trendHead:"فئات دارجة", catsHead:"الفئات", chooseColor:"اختر اللون", chooseSize:"اختر المقاس / السعة", chooseBoth:"اختر اللون والمقاس أولاً",
       fromPrice:"يبدأ من", adTag:"عروض مختارة", adTitle2:"أبرز الفئات: كل اللي تحتاجه في مكان واحد", adSub2:"أطفال، شعر، ألعاب، قرطاسية ومطبخ", adTitle3:"عروض كل يوم", adSub3:"منتجات منوّعة بأسعار تناسبك", adTitle:"عروض الموسم: خصومات الموسم وصلت", adSub:"تشكيلة مختارة بأسعار أقل لفترة محدودة", adBtn:"تسوّق الآن"
     },
     en: {
@@ -560,7 +600,7 @@
       noResults:"No results", searchPh:"Search", recentSearch:"Recent searches", recentlyHead:"Viewed recently", historyLink:"View all", popularHead:"Most searched", 
       sortDef:"Default order", sortAsc:"Price: low to high", sortDesc:"Price: high to low", sortName:"Name: A to Z", sortNameDesc:"Name: Z to A",
       endsInD:"Ends in {d}d {h}h", endsInH:"Ends in {h}h", isNew:"New", isBest:"Best seller", menu:"Menu", homeLbl:"Home", allProducts:"All products", resetSite:"Reset site",
-      saleTitle:"Discounts", catsHead:"Categories", chooseColor:"Choose color", chooseSize:"Choose size / capacity", chooseBoth:"Choose color and size first",
+      saleTitle:"Discounts", picksHead:"Picked for you", freshHead:"New arrivals", trendHead:"Trending categories", catsHead:"Categories", chooseColor:"Choose color", chooseSize:"Choose size / capacity", chooseBoth:"Choose color and size first",
       fromPrice:"From", adTag:"Selected offers", adTitle2:"Top categories: everything you need in one place", adSub2:"Kids, hair, toys, stationery and kitchen", adTitle3:"Deals every day", adSub3:"A wide range at prices that suit you", adTitle:"Seasonal offers: season sale is here", adSub:"Selected picks at lower prices, for a limited time", adBtn:"Shop now"
     }
   };
@@ -602,10 +642,9 @@
   document.addEventListener("scroll", wantMore, { capture: true, passive: true });
   window.addEventListener("resize", wantMore, { passive: true });
   let adGroups = null; // تصنيفات الإعلانات من لوحة التحكم (settings: home_ad_groups)
-  let homeLayout = null; // ترتيب أقسام الرئيسية من لوحة التحكم (settings: home_layout)
+  let homeV2 = null; // «مختارة لك» و«جديدنا» و«فئات دارجة» وصور الفئات من لوحة التحكم (settings: home_v2)
   // معاينة اللوحة: الصفحة داخل إطار في «الصفحة الرئيسية» باللوحة، والضغط على قسم يرسله للوحة
   const PREVIEW = new URLSearchParams(location.search).get("preview") === "1" && window.parent !== window;
-  let pvHold = false, pvSel = "";
   let heroAds = null; // صور الإعلانات الرئيسية (البانر) من لوحة التحكم (settings: home_hero_ads)
   let stripsCfg = null; // الشرائط المتحركة من لوحة التحكم (settings: home_strips)، وإذا فاضي شريط التوصيل المجاني
   // منتجات CJ للتجربة: قسم منفصل، والمنتجات الوهمية تبقى كما هي
@@ -825,14 +864,11 @@
   // تصنيفات الإعلانات: عدد الصور لكل تصنيف، والروابط https فقط. إذا ما فيه شي محفوظ نستخدم الافتراضي
   async function loadAdGroups() {
     try {
-      const { data, error } = await sb.from("settings").select("key,value").in("key", ["home_ad_groups", "home_hero_ads", "home_strips", "home_layout"]);
+      const { data, error } = await sb.from("settings").select("key,value").in("key", ["home_ad_groups", "home_hero_ads", "home_strips", "home_v2"]);
       if (error || !Array.isArray(data)) return;
       const val = (k) => (data.find(r => r.key === k) || {}).value;
-      // المعاينة في اللوحة: المسودة اللي ترسلها اللوحة أهم من المحفوظ
-      if (!pvHold) {
-        adGroups = cleanAdGroups(val("home_ad_groups"));
-        homeLayout = cleanLayout(val("home_layout"));
-      }
+      adGroups = cleanAdGroups(val("home_ad_groups"));
+      homeV2 = cleanHomeV2(val("home_v2"));
       heroAds = cleanHeroAds(val("home_hero_ads"));
       stripsCfg = ShowbizStrips.cleanConfig(val("home_strips"));
       renderTopStrips();
@@ -897,8 +933,7 @@
       // قبل ما نجيب التفاصيل: منتجات الخصومات وأول الأقسام تتقدّم، فتطلع أول شي
       cjPids = pids;
       await Promise.all([adP, catsP, discP].map(x => x && Promise.resolve(x).catch(() => {})));
-      const blocks = homeLayout || defaultLayout();
-      const list = blocksPids(blocks.slice(0, eagerEnd(blocks)));
+      const list = [...blockPids(SALE_BLK, 12), ...homePids()];
       pidsReady = true;
       // إذا تأخرت الفئات أو الخصومات أكثر من مهلة الجلب، الطلب هذا يقدّمها بعدين
       if (prodCtl.want) prodCtl.want(list);
@@ -1782,81 +1817,6 @@
   const CJ_CAT = "__cj__";
   let catsGrid = false;
   const saleList = () => products.filter(p => cmpUSD(p) > 0);
-  // إعلانات متعددة تتنقل تلقائياً كل 7 ثواني، مع أسهم ونقاط
-  let adIdx = 0;
-  let AD_N = 3;
-  function adHTML() {
-    const rtl = document.documentElement.dir === "rtl";
-    // الإعلانات الرئيسية: أول 3 لها تصميم افتراضي، والشرائح الزيادة تطلع بس إذا لها صورة. بدون رابط ما تودّي لأي مكان
-    const alts = [t("adTitle"), t("adTitle2"), t("adTitle3")];
-    const list = heroAds || [{}, {}, {}];
-    const slides = list.map((im, i) => ({ im, src: adSrc(im) || (i < 3 ? adDefault("hero-" + (i + 1)) : ""), alt: alts[i] || "" })).filter(x => x.src);
-    AD_N = Math.max(1, slides.length);
-    if (adIdx >= AD_N) adIdx = 0;
-    return `<div class="ad" id="adBox">
-      ${slides.map((s, i) => {
-        const img = `<img src="${esc(s.src)}" alt="${esc(s.alt)}" ${i ? 'loading="lazy"' : 'fetchpriority="high"'} referrerpolicy="no-referrer">`;
-        const vis = `data-ads="${i}" ${i === adIdx ? "" : "hidden"}`;
-        return s.im.link
-          ? `<a class="ad-s has-img" ${vis} ${adLinkAttrs(s.im.link)}>${img}</a>`
-          : `<div class="ad-s has-img no-link" ${vis}>${img}</div>`;
-      }).join("")}
-      <button class="ad-arr n" data-ad="next" aria-label="next" ${adIdx === AD_N - 1 ? "hidden" : ""}>${rtl ? "‹" : "›"}</button>
-      <button class="ad-arr p" data-ad="prev" aria-label="prev" ${adIdx === 0 ? "hidden" : ""}>${rtl ? "›" : "‹"}</button>
-    </div>
-    <div class="ad-dots"${AD_N < 2 ? " hidden" : ""}>${Array.from({ length: AD_N }, (_, i) => i).map(i => `<button class="ad-dot ${i === adIdx ? "on" : ""}" data-ad="go" data-i="${i}" aria-label="${i + 1}"></button>`).join("")}</div>`;
-  }
-  function syncAd() {
-    const box = document.getElementById("adBox");
-    if (!box) return;
-    box.querySelectorAll("[data-ads]").forEach(el => { el.hidden = Number(el.dataset.ads) !== adIdx; });
-    const nx = box.querySelector('[data-ad="next"]'), pv = box.querySelector('[data-ad="prev"]');
-    if (nx) nx.hidden = adIdx === AD_N - 1;
-    if (pv) pv.hidden = adIdx === 0;
-    document.querySelectorAll(".ad-dot").forEach((d, i) => d.classList.toggle("on", i === adIdx));
-  }
-  function adGo(i) { adIdx = (i + AD_N) % AD_N; syncAd(); }
-  setInterval(() => { if (document.getElementById("adBox")) adGo(adIdx + 1); }, 7000);
-  document.addEventListener("click", (e) => {
-    const b = e.target.closest("[data-ad]");
-    if (!b) return;
-    const k = b.dataset.ad;
-    if (k === "next") adGo(adIdx + 1);
-    else if (k === "prev") adGo(adIdx - 1);
-    else if (k === "go") adGo(Number(b.dataset.i));
-  });
-  // بانرات ترويجية: كل قسم ياخذ تصنيف الصور بالترتيب (4، 2، 3...) ويعيد من أول القائمة
-  const AD_DEFAULT_GROUPS = [4, 2, 3].map(n => ({ images: Array.from({ length: n }, () => ({ src: "", src_en: "", link: "" })) }));
-  // التصاميم الافتراضية في assets/ads/ar و assets/ads/en (الأسماء: hero-1..3، g1-1..4، g2-1..2، g3-1..3)
-  const AD_DEFAULT_N = [4, 2, 3];
-  function adDefault(name) { return "assets/ads/" + (state.lang === "en" ? "en" : "ar") + "/" + name + ".webp"; }
-  function adSrc(im) { return (state.lang === "en" && im.src_en) || im.src || ""; }
-  const BANNER_CLR = [["var(--sb-banner)", "var(--sb-banner)"], ["var(--sb-acc)", "var(--sb-acc)"], ["var(--sb-acc-d)", "var(--sb-acc-d)"]];
-  function bannersHTML(label, gi) {
-    const groups = adGroups || AD_DEFAULT_GROUPS;
-    const imgs = groups[gi].images;
-    const [c1, c2] = BANNER_CLR[gi % BANNER_CLR.length];
-    const subs = state.lang === "en" ? ["Selected offers", "Limited discounts", "New arrivals", "Best sellers"] : ["عروض مختارة", "خصومات محدودة", "وصل حديثاً", "الأكثر طلباً"];
-    const gid = String(groups[gi].id || "");
-    const tiles = imgs.map((im, j) => {
-      const src = adSrc(im) || (j < (AD_DEFAULT_N[gi] || 0) ? adDefault("g" + (gi + 1) + "-" + (j + 1)) : "");
-      if (PREVIEW) {
-        const body = src ? `<span class="pb-im"><img src="${esc(src)}" alt="" loading="lazy" referrerpolicy="no-referrer"></span>`
-          : `<span class="pb-n">${j + 1}</span><span class="pb-t">${esc(label)}</span><span class="pb-s">${subs[j % subs.length]}</span>`;
-        return `<div class="pb no-link pv-img${src ? " has-img" : ""}" style="--c1:${c1};--c2:${c2}" data-pg="${esc(gid)}" data-pi="${j}">${body}${PV_GRIP("pv-igrip")}${PV_DEL("pv-idel")}</div>`;
-      }
-      if (src) {
-        const img = `<span class="pb-im"><img src="${esc(src)}" alt="" loading="lazy" referrerpolicy="no-referrer"></span>`;
-        return im.link
-          ? `<a class="pb has-img" ${adLinkAttrs(im.link)}>${img}</a>`
-          : `<div class="pb has-img no-link">${img}</div>`;
-      }
-      // صورة فارغة: مكان مؤقت برقمها
-      return `<div class="pb no-link" style="--c1:${c1};--c2:${c2}"><span class="pb-n">${j + 1}</span><span class="pb-t">${esc(label)}</span><span class="pb-s">${subs[j % subs.length]}</span></div>`;
-    }).join("");
-    const cols = imgs.length === 4 ? 2 : Math.min(imgs.length, 3); // 4 صور = شبكة 2×2
-    return `<div class="pbanners${imgs.length === 3 ? " tall" : ""}" style="--cols:${cols}"${PREVIEW ? ` data-pgs="${esc(gid)}"` : ""}>${tiles}</div>`;
-  }
   function shopBodyHTML() {
     eagerLeft = 6;
     // الصفحة الرئيسية: بدون منتجات ولا تنتظر تحميلها (المنتجات في كل المنتجات والفئات)
@@ -1900,36 +1860,6 @@
   function phCardHTML() {
     return `<div class="card ph-card" aria-hidden="true"><div class="pimg"></div><div class="pbody"><div class="pname">&nbsp;</div><div class="price"><span class="now">&nbsp;</span></div><div class="row2"><button disabled>&nbsp;</button><button class="ghost" disabled>&nbsp;</button></div></div></div>`;
   }
-  // ===== ترتيب أقسام الرئيسية (من «الصفحة الرئيسية» في اللوحة) =====
-  // كل عنصر: منتجات (t:"p"، cat = الخصومات أو كل المنتجات أو مسار فئة، rows = سطر أو سطرين) أو صور إعلانية (t:"a"، g = رقم تصنيف الصور)
-  function cleanLayout(v) {
-    const bl = v && Array.isArray(v.blocks) ? v.blocks : null;
-    if (!bl) return null;
-    return bl.slice(0, 60).map(b => ({
-      id: String((b && b.id) || "").slice(0, 30),
-      t: b && b.t === "a" ? "a" : "p",
-      cat: String((b && b.cat) || "").slice(0, 300),
-      g: String((b && b.g) || "").slice(0, 30),
-      rows: b && Number(b.rows) === 2 ? 2 : 1,
-      hidden: !!(b && b.hidden)
-    })).filter(b => b.id && (b.t === "a" ? b.g : b.cat));
-  }
-  // بدون ترتيب محفوظ: أول قسم الخصومات، والباقي الفئات بالترتيب، وتحت كل قسم تصنيف صوره
-  function defaultLayout() {
-    const tops = shopCategories();
-    const out = [];
-    (adGroups || AD_DEFAULT_GROUPS).forEach((g, i) => {
-      out.push({ id: "p" + i, t: "p", cat: i === 0 ? SALE : (tops[i - 1] ? tops[i - 1].key : ALL), rows: 1, hidden: false });
-      out.push({ id: "a" + i, t: "a", g: g.id || "#" + i, hidden: false });
-    });
-    return out;
-  }
-  function groupIdx(ref) {
-    const gs = adGroups || AD_DEFAULT_GROUPS;
-    let i = gs.findIndex(g => g.id && g.id === ref);
-    if (i < 0 && /^#\d+$/.test(ref)) i = Number(ref.slice(1));
-    return i >= 0 && gs[i] ? i : -1;
-  }
   function blockTitle(b) {
     if (b.cat === SALE) return t("saleTitle");
     if (b.cat === ALL) return t("allProductsLbl");
@@ -1949,7 +1879,7 @@
   function prodBlockHTML(b) {
     const title = blockTitle(b);
     const list = blockReady(b) ? blockList(b) : null;
-    if (prodEmpty(b) && !PREVIEW) return "";
+    if (prodEmpty(b)) return "";
     // وقت ما الدفعات لسا توصل: بطاقات تلمع آخر الصف بدل ما يبين إنه آخر منتج
     // كل قسم يبدأ بأول 10 منتجات (20 إذا سطرين)، ويزيد لما يوصل الزائر آخر الصف لين 20، وآخر الصف دايماً بطاقة «عرض الكل» فيها عدد منتجات القسم (حتى لو أقل من 20)
     const step = b.rows === 2 ? 20 : 10, max = step * 2;
@@ -1965,9 +1895,6 @@
     const head = title ? esc(title) : (list ? "—" : '<span class="sk-l sk-t"></span>');
     return `<div class="sec-h"><h3>${head}</h3>${more}</div><div class="hs${b.rows === 2 ? " hs2" : ""}">${cards || skCardHTML()}</div>`;
   }
-  // أزرار المعاينة في لوحة التحكم: الست نقاط للسحب (يمين بالعربي)، والسلة للحذف (يسار بالعربي)
-  const PV_GRIP = (c) => `<span class="${c}" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18"><circle cx="9" cy="6" r="1.6"/><circle cx="15" cy="6" r="1.6"/><circle cx="9" cy="12" r="1.6"/><circle cx="15" cy="12" r="1.6"/><circle cx="9" cy="18" r="1.6"/><circle cx="15" cy="18" r="1.6"/></svg></span>`;
-  const PV_DEL = (c) => `<span class="${c}" role="button" aria-label="${t("pvDel")}"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M10 11v6M14 11v6M5 7l1 13h12l1-13M9 7V4h6v3"/></svg></span>`;
   // كم منتج ظاهر في كل قسم، ويزيد لما تقرب البطاقة اللي تلمع آخر الصف من الشاشة
   const blkN = new Map();
   let growT = 0;
@@ -1980,7 +1907,7 @@
       document.querySelectorAll("#shopBody [data-more]").forEach(el => {
         const r = el.getBoundingClientRect();
         if (r.top < H + 300 && r.bottom > -100 && r.left < W + 400 && r.right > -400) {
-          const id = el.dataset.more, b = (homeLayout || defaultLayout()).find(x => x.id === id);
+          const id = el.dataset.more, b = id === SALE_BLK.id ? SALE_BLK : null;
           const step = b && b.rows === 2 ? 20 : 10;
           blkN.set(id, (blkN.get(id) || step) + step); any = true;
           if (b && prodCtl.want) prodCtl.want(blockPids(b, blkN.get(id) + 2));
@@ -1990,19 +1917,6 @@
     });
   }
   document.addEventListener("scroll", growRows, { capture: true, passive: true });
-  // الأقسام تتحمّل من فوق لتحت: لين رابع قسم منتجات (الخصومات وأول 3 فئات) على طول،
-  // واللي تحته ما ينبني إلا لما يوصله الزائر، ويطلع 5 أقسام كل مرة
-  const hbShown = new Set();
-  const HB_EAGER = 4, HB_STEP = 5;
-  let hbObs = null;
-  function eagerEnd(blocks) {
-    let n = 0;
-    for (let i = 0; i < blocks.length; i++) {
-      if (blocks[i].hidden) continue;
-      if (blocks[i].t === "p" && ++n >= HB_EAGER) return i + 1;
-    }
-    return blocks.length;
-  }
   // أرقام أول منتجات كل قسم (بترتيب CJ)، عشان تنجلب قبل غيرها. كم واحد زيادة احتياط للمنتجات اللي ما لها خيارات
   function blockHas(b) {
     return b.cat === SALE ? (pid => { const p = { pid }; return pDiscs.some(d => discLive(d) && discCovers(d, p)); })
@@ -2023,78 +1937,150 @@
     return Math.max(list.length, cjPids.filter(pid => has(pid)).length);
   }
   function blockDone(b, cap) { return !streaming || (blockKnown(b) && blockPids(b, cap).every(pid => arrived.has(pid))); }
-  function blocksPids(blocks) {
-    const out = [];
-    blocks.forEach(b => { out.push(...blockPids(b, (b.rows === 2 ? 20 : 10) + 2)); });
-    return out;
+  // ===== الصفحة الرئيسية =====
+  // من فوق لتحت: إعلانات أعلى الصفحة، الفئات، الصور المتحركة، الخصومات، مختارة لك، جديدنا، الإعلان الثابت، فئات دارجة، ثم كل المنتجات تحت بعض
+  const SALE_BLK = { id: "sale", t: "p", cat: SALE, rows: 1, hidden: false };
+  function cleanHomeV2(v) {
+    const o = v && typeof v === "object" ? v : {};
+    const ids = (a, n) => (Array.isArray(a) ? a.map(String).filter(Boolean).slice(0, n) : null);
+    const imgs = {};
+    if (o.catImgs && typeof o.catImgs === "object") Object.keys(o.catImgs).forEach(k => { const u = safeHttps(o.catImgs[k]); if (u) imgs[String(k)] = u; });
+    return { picks: ids(o.picks, 30) || [], fresh: ids(o.fresh, 30), trend: ids(o.trend, 20), trendAuto: ids(o.trendAuto, 20) || [], catImgs: imgs };
   }
-  function observeLazy() {
-    const reveal = (id) => {
-      const blocks = homeLayout || defaultLayout();
-      let i = blocks.findIndex(b => b.id === id), n = 0;
-      const got = [];
-      for (; i >= 0 && i < blocks.length && n < HB_STEP; i++) {
-        if (blocks[i].hidden) continue;
-        hbShown.add(blocks[i].id); got.push(blocks[i]); n++;
-      }
-      if (prodCtl.want) prodCtl.want(blocksPids(got));
-    };
-    if (!("IntersectionObserver" in window)) { document.querySelectorAll("#shopBody [data-lazy]").forEach(el => reveal(el.dataset.lazy)); return; }
-    if (!hbObs) hbObs = new IntersectionObserver((ents) => {
-      let any = false;
-      ents.forEach(e => { if (e.isIntersecting && !hbShown.has(e.target.dataset.lazy)) { reveal(e.target.dataset.lazy); hbObs.unobserve(e.target); any = true; } });
-      if (any && view === "shop") refreshShop();
-    }, { rootMargin: "120px 0px" });
-    hbObs.disconnect();
-    document.querySelectorAll("#shopBody [data-lazy]").forEach(el => hbObs.observe(el));
+  // «جديدنا» التلقائي: أول منتجات قائمة CJ (آخر المضاف)
+  function freshIds() {
+    const v = homeV2 && homeV2.fresh;
+    if (Array.isArray(v)) return v;
+    return (cjPids.length ? cjPids : products.map(p => String(p.pid))).slice(0, 12);
   }
-  function homeBlocksHTML(slot) {
-    const blocks = homeLayout || defaultLayout();
-    let html = "", secN = 0, lastTitle = "", lazyOn = false;
-    const hbFirst = eagerEnd(blocks);
-    blocks.forEach((b, bi) => {
-      if (!PREVIEW && b.hidden) return;
-      // أول قسم ما انعرض بعد ينحجز مكانه، واللي بعده ما ينبني لين يوصله الزائر
-      if (!PREVIEW && bi >= hbFirst && !hbShown.has(b.id)) {
-        if (lazyOn) return;
-        lazyOn = true;
-        html += `<div class="hb hb-lazy" data-lazy="${esc(b.id)}" data-key="hbl-${esc(b.id)}" aria-hidden="true"><div class="sec-h"><h3><span class="sk-l sk-t"></span></h3></div><div class="hs">${'<div class="sk-ph"><div class="sk-img"></div><div class="sk-l w"></div><div class="sk-l s"></div></div>'.repeat(3)}</div></div>`;
-        return;
-      }
-      let inner = "";
-      if (b.t === "a") {
-        const gi = groupIdx(b.g);
-        inner = gi >= 0 ? bannersHTML(lastTitle, gi) : "";
-      } else {
-        inner = prodBlockHTML(b);
-        // الشريط المتحرك «تحت القسم N» يبقى بمكانه: قبل القسم اللي بعده
-        if (inner && !b.hidden && !prodEmpty(b)) { if (secN > 0) html += slot("sec-" + (secN - 1)); secN++; lastTitle = blockTitle(b); }
-      }
-      const off = b.hidden || !inner || (b.t === "p" && prodEmpty(b));
-      if (off && !PREVIEW) return;
-      if (PREVIEW && !inner) inner = `<div class="sec-h"><h3>${esc((b.t === "p" && blockTitle(b)) || "—")}</h3></div>`;
-      const bar = PREVIEW ? `<div class="pv-bar">${PV_GRIP("pv-grip")}${PV_DEL("pv-del")}</div>` : "";
-      html += `<div class="hb${PREVIEW ? " pv" : ""}${PREVIEW && off ? " hb-off" : ""}${PREVIEW && pvSel === b.id ? " sel" : ""}" data-blk="${esc(b.id)}" data-key="hb-${esc(b.id)}">${bar}${inner}</div>`;
+  // منتجات «مختارة لك» و«جديدنا» تنجلب مع أول الخصومات
+  function homePids() { return [...((homeV2 && homeV2.picks) || []), ...freshIds()]; }
+  const secHead = (title) => `<div class="sec-h"><h3>${esc(title)}</h3></div>`;
+  function adTile(im, src, cls, eager) {
+    const img = `<img src="${esc(src)}" alt="" ${eager ? 'fetchpriority="high"' : 'loading="lazy"'} decoding="async" referrerpolicy="no-referrer">`;
+    return im.link ? `<a class="${cls}" ${adLinkAttrs(im.link)}>${img}</a>` : `<div class="${cls}">${img}</div>`;
+  }
+  function topAdsHTML() {
+    if (!adsReady) return `<div class="hz-row hz-top" aria-hidden="true">${'<div class="hz-tc sk-box"></div>'.repeat(4)}</div>`;
+    const list = (heroAds || []).map(im => ({ im, src: adSrc(im) })).filter(x => x.src);
+    return list.length ? `<div class="hz-row hz-top" data-key="hz-top">${list.map((x, i) => adTile(x.im, x.src, "hz-tc", i < 4)).join("")}</div>` : "";
+  }
+  function adSrc(im) { return (state.lang === "en" && im.src_en) || im.src || ""; }
+  // صورة الفئة: اللي من اللوحة، وإذا ما فيه صورة أول منتج فيها (تثبت أول ما تنلقى)
+  const catPic = new Map();
+  function catImg(n) {
+    const u = homeV2 && homeV2.catImgs[n.id];
+    if (u) return u;
+    if (catPic.has(n.id)) return catPic.get(n.id);
+    const p = products.find(x => (x.image || x.images[0]) && inCat(x, n.key));
+    if (!p) return "";
+    catPic.set(n.id, p.image || p.images[0]);
+    return catPic.get(n.id);
+  }
+  function catSqHTML(n, cls) {
+    const img = catImg(n);
+    return `<button class="${cls}" data-cat="${esc(n.key)}" data-key="${cls}-${esc(n.key)}"><span class="hz-ci">${img ? `<img src="${esc(img)}" alt="" loading="lazy" decoding="async">` : catIcon(n.id)}</span><span class="hz-cl">${esc(catLabel(n.id))}</span></button>`;
+  }
+  function catsRowHTML() {
+    if (!catsReady) return `<div class="hz-row hz-cats" aria-hidden="true">${'<div class="hz-cat"><span class="hz-ci sk-box"></span><span class="hz-cl">&nbsp;</span></div>'.repeat(5)}</div>`;
+    const tops = shopCategories();
+    return tops.length ? `<div class="hz-row hz-cats" data-key="hz-cats">${tops.map(n => catSqHTML(n, "hz-cat")).join("")}</div>` : "";
+  }
+  // الصور المتحركة (anim) والإعلان الثابت (fixed): من «إعلانات الموقع»
+  function groupImgsHTML(id, cls) {
+    const g = (adGroups || []).find(x => x.id === id);
+    const list = g ? g.images.map(im => ({ im, src: adSrc(im) })).filter(x => x.src) : [];
+    return list.length ? `<div class="${cls}" data-key="${cls}">${list.map(x => adTile(x.im, x.src, cls + "-i", false)).join("")}</div>` : "";
+  }
+  function byPid() { const m = new Map(); products.forEach(p => m.set(String(p.pid), p)); return m; }
+  function discPct(p) {
+    const min = minUSD(p), cmp = cmpUSD(p);
+    if (!cmp || (p.disc && !p.disc.badge)) return 0;
+    return p.disc && p.disc.pct ? p.disc.pct : Math.round((1 - min / cmp) * 100);
+  }
+  function priceHTML(p) {
+    const cmp = cmpUSD(p), showOld = !p.disc || p.disc.old;
+    const now = p.choose ? `<small>${t("fromPrice")}</small> <b>${fmt(localPrice(cheapOf(p)))}</b>` : `<b>${priceRange(p)}</b>`;
+    return now + (cmp && showOld ? `<s>${fmt(localPrice(cmp))}</s>` : "");
+  }
+  function miniHTML(p) {
+    const img = p.images[0] || p.image || "", pct = discPct(p);
+    return `<button class="hz-mini" data-action="open" data-pid="${esc(p.pid)}" data-key="m${esc(p.pid)}"><span class="hz-mi">${img ? `<img src="${esc(img)}" alt="" loading="lazy" decoding="async">` : ""}${pct ? `<span class="hz-pct" dir="ltr">-${pct}%</span>` : ""}</span><span class="hz-mn">${esc(pName(p))}</span><span class="hz-mp">${priceHTML(p)}</span></button>`;
+  }
+  // قائمة منتجات بأرقامها: اللي وصل يطلع، واللي لسا جاي مكانه يلمع
+  function pidRow(ids, cls, tile, skel) {
+    if (!ids.length) return "";
+    const m = byPid(), list = ids.map(id => m.get(String(id))).filter(Boolean);
+    const wait = streaming ? Math.min(3, ids.length - list.length) : 0;
+    if (!list.length && !wait) return "";
+    return `<div class="hz-row ${cls}" data-key="${cls}">${list.map(tile).join("")}${skel.repeat(wait)}</div>`;
+  }
+  function picksHTML() {
+    const row = pidRow((homeV2 && homeV2.picks) || [], "hz-picks", miniHTML, '<div class="hz-mini" aria-hidden="true"><span class="hz-mi sk-box"></span></div>');
+    return row ? secHead(t("picksHead")) + row : "";
+  }
+  function freshHTML() {
+    const tile = (p) => { const img = p.images[0] || p.image || ""; return `<button class="hz-img" data-action="open" data-pid="${esc(p.pid)}" data-key="f${esc(p.pid)}" aria-label="${esc(pName(p))}">${img ? `<img src="${esc(img)}" alt="" loading="lazy" decoding="async">` : ""}</button>`; };
+    const row = pidRow(freshIds(), "hz-fresh", tile, '<div class="hz-img sk-box" aria-hidden="true"></div>');
+    return row ? secHead(t("freshHead")) + row : "";
+  }
+  function trendHTML() {
+    if (!catsReady || !homeV2) return "";
+    const ids = homeV2.trend || homeV2.trendAuto;
+    const nodes = ids.map(id => { const path = dbById && dbById.get(id) ? dbPath(id) : null; return path ? nodeByKey(path.join("/")) : null; }).filter(Boolean);
+    return nodes.length ? secHead(t("trendHead")) + `<div class="hz-row hz-trend" data-key="hz-trend">${nodes.map(n => catSqHTML(n, "hz-tr")).join("")}</div>` : "";
+  }
+  // كل المنتجات تحت بعض: كل منتج بسطر، و20 زيادة كل ما يقرب الزائر من آخرها
+  let listN = 20;
+  const skRow = '<div class="hz-r sk-r" aria-hidden="true"><span class="hz-ri sk-box"></span><span class="hz-rb"><span class="sk-l w"></span><span class="sk-l s"></span></span></div>';
+  function rowHTML(p) {
+    const img = p.images[0] || p.image || "", pct = discPct(p), c = catOf(p);
+    return `<button class="hz-r" data-action="open" data-pid="${esc(p.pid)}" data-key="r${esc(p.pid)}"><span class="hz-ri">${img ? `<img src="${esc(img)}" alt="" loading="lazy" decoding="async">` : ""}</span><span class="hz-rb"><span class="hz-rn">${esc(pName(p))}</span>${c ? `<span class="hz-rc">${esc(catLabel(c))}</span>` : ""}<span class="hz-rp">${priceHTML(p)}${pct ? `<span class="hz-pct" dir="ltr">-${pct}%</span>` : ""}</span></span></button>`;
+  }
+  function listHTML() {
+    if (!loaded) return secHead(t("allProductsLbl")) + `<div class="hz-list">${skRow.repeat(4)}</div>`;
+    if (!products.length) return "";
+    const more = products.length > listN || streaming;
+    return secHead(t("allProductsLbl")) + `<div class="hz-list" data-key="hz-list">${products.slice(0, listN).map(rowHTML).join("")}${more ? `<div data-lmore="1" data-key="lmore">${skRow.repeat(2)}</div>` : ""}</div>`;
+  }
+  let listT = 0;
+  function growList() {
+    if (listT || view !== "shop") return;
+    listT = requestAnimationFrame(() => {
+      listT = 0;
+      const el = document.querySelector("#shopBody [data-lmore]");
+      if (!el || el.getBoundingClientRect().top > innerHeight + 600) return;
+      if (products.length > listN) { listN += 20; refreshShop(); }
+      else if (streaming && prodCtl.more) prodCtl.more(2);
     });
-    if (secN > 0) html += slot("sec-" + (secN - 1));
-    return html;
   }
-  // الصفحة الرئيسية: الإعلان الرئيسي، ثم الفئات (ثابتة)، ثم الأقسام والصور بترتيب اللوحة
+  document.addEventListener("scroll", growList, { passive: true });
+  // «مختارة لك» تتقدّم منتج كل ثانيتين، وتوقف 4 ثواني إذا لمسها الزائر، وترجع لأولها بعد آخر منتج
+  let picksHold = 0;
+  ["pointerdown", "touchstart", "wheel"].forEach(ev => document.addEventListener(ev, (e) => {
+    if (e.target && e.target.closest && e.target.closest("#shopBody .hz-picks")) picksHold = Date.now() + 4000;
+  }, { capture: true, passive: true }));
+  setInterval(() => {
+    const r = document.querySelector("#shopBody .hz-picks");
+    if (!r || picksHold > Date.now() || document.hidden || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const first = r.firstElementChild;
+    if (!first) return;
+    const step = first.getBoundingClientRect().width + parseFloat(getComputedStyle(r).columnGap || "0");
+    const max = r.scrollWidth - r.clientWidth, cur = Math.abs(r.scrollLeft);
+    if (max <= 2) return;
+    const next = cur + 2 >= max ? 0 : Math.min(max, cur + step);
+    r.scrollTo({ left: getComputedStyle(r).direction === "rtl" ? -next : next, behavior: "smooth" });
+  }, 2000);
   function homeHTML() {
-    const homeTiles = shopTilesHTML();
     const slot = (k) => { const h = stripsSlot(k); return h ? `<div class="home-strip">${h}</div>` : ""; };
-    let html = (adsReady || PREVIEW ? adHTML() + slot("hero") : `<div class="ad" id="adBox"><div class="ad-s has-img sk-ad" aria-hidden="true"></div></div>`);
-    html += `<div class="sec-h"><h3>${t("catsHead")}</h3><button class="linkbtn" data-cats="all">${t("seeAll")}</button></div>`;
-    // الفئات تطلع كلها مرة وحدة: قبل ما توصل، مكانها محجوز بعددها آخر مرة
-    let tilesN = 8;
-    try { tilesN = Math.min(24, Math.max(4, Number(localStorage.getItem("showbiz_tiles_n")) || 8)); } catch (e) {}
-    if (catsReady && homeTiles) { try { localStorage.setItem("showbiz_tiles_n", String((homeTiles.match(/data-cat=/g) || []).length)); } catch (e) {} }
-    html += catsReady && homeTiles
-      ? `<div class="tiles">${homeTiles}</div>`
-      : `<div class="tiles" aria-hidden="true">${'<div class="tile ph-tile"></div>'.repeat(tilesN)}</div>`;
-    if (!adsReady && !PREVIEW) return html + `<div class="hb">${prodBlockHTML({ cat: SALE, rows: 1 })}</div><div class="hb">${prodBlockHTML({ cat: ALL, rows: 1 })}</div>`;
-    html += slot("cats");
-    return html + homeBlocksHTML(slot);
+    const sale = prodBlockHTML(SALE_BLK);
+    return topAdsHTML() + slot("hero") +
+      catsRowHTML() + slot("cats") +
+      groupImgsHTML("anim", "hz-anim") +
+      (sale ? `<div class="hb" data-key="hb-sale">${sale}</div>` + slot("sec-0") : "") +
+      picksHTML() + freshHTML() +
+      groupImgsHTML("fixed", "hz-fixed") +
+      trendHTML() + listHTML();
   }
   function viewShop() {
     setTimeout(startDrift, 0);
@@ -2105,7 +2091,6 @@
   // حركة بطيئة تلقائية لصف الخصومات بحركة CSS (تشتغل على الآيفون مثل شريط العروض): حوالي 6 بكسل بالثانية
   // تقف عند اللمس أو السحب أو التمرير، وترجع بعد ثلاث ثوانٍ، والسحب اليمين واليسار يشتغل عادي
   function startDrift() {
-    observeLazy();
     document.querySelectorAll("#shopBody .hs.drift").forEach(function (el) {
       const trk = el.querySelector(".trk");
       if (!trk) return;
@@ -2199,6 +2184,7 @@
     if (b) { morphInto(b, shopBodyHTML()); pinRows(); requestAnimationFrame(pinRows); }
     setTimeout(startDrift, 0);
     wantMore();
+    growList();
     syncFooter();
     syncNav();
     syncNav();
@@ -2993,84 +2979,6 @@
     await loadProfile();
     render();
   });
-
-  // ===== معاينة اللوحة: المسودة توصل من «الصفحة الرئيسية» في اللوحة، والضغط على قسم يرجع رقمه لها =====
-  if (PREVIEW) {
-    window.addEventListener("message", (e) => {
-      if (e.origin !== location.origin || e.source !== window.parent) return;
-      const d = e.data || {};
-      if (d.type !== "sb-home") return;
-      pvHold = true;
-      homeLayout = cleanLayout(d.layout);
-      if (Array.isArray(d.groups)) adGroups = cleanAdGroups(d.groups);
-      pvSel = String(d.sel || "");
-      if (view === "shop") refreshShop();
-    });
-    const toParent = (m) => window.parent.postMessage(m, location.origin);
-    document.addEventListener("click", (e) => {
-      if (!e.target.closest("#shopBody")) return;
-      e.preventDefault(); e.stopPropagation();
-      if (pvDragged) { pvDragged = false; return; }
-      const blk = e.target.closest("[data-blk]");
-      if (e.target.closest(".pv-grip,.pv-igrip")) return;
-      if (e.target.closest(".pv-idel")) { const t = e.target.closest("[data-pi]"); toParent({ type: "sb-idel", id: blk && blk.dataset.blk, i: Number(t.dataset.pi) }); return; }
-      if (e.target.closest(".pv-del")) { if (blk) toParent({ type: "sb-del", id: blk.dataset.blk }); return; }
-      if (blk) toParent({ type: "sb-pick", id: blk.dataset.blk });
-    }, true);
-    // السحب: الست نقاط فوق القسم تحرك القسم كله (ومجموعة الصور كاملة)، والست نقاط على الصورة تحركها لحالها لنفس المجموعة أو لغيرها
-    let pvDragged = false;
-    document.addEventListener("pointerdown", (e) => {
-      const g = e.target.closest(".pv-grip,.pv-igrip");
-      if (!g || !e.target.closest("#shopBody")) return;
-      e.preventDefault();
-      const isImg = g.classList.contains("pv-igrip");
-      const el = isImg ? g.closest("[data-pi]") : g.closest("[data-blk]");
-      const body = document.getElementById("shopBody");
-      el.classList.add("pv-drag");
-      let lastY = e.clientY, raf = 0;
-      const edge = () => {
-        const h = window.innerHeight, d = lastY < 60 ? -12 : lastY > h - 60 ? 12 : 0;
-        if (d) window.scrollBy(0, d);
-        raf = requestAnimationFrame(edge);
-      };
-      raf = requestAnimationFrame(edge);
-      const move = (ev) => {
-        lastY = ev.clientY;
-        pvDragged = true;
-        if (isImg) {
-          const hit = document.elementFromPoint(ev.clientX, ev.clientY);
-          const box = (hit && hit.closest("[data-pgs]")) || el.parentElement;
-          const over = hit && hit.closest("[data-pi]");
-          if (over && over !== el && over.parentElement === box) {
-            const kids = [...box.children];
-            if (el.parentElement === box && kids.indexOf(el) < kids.indexOf(over)) over.after(el); else box.insertBefore(el, over);
-          } else if (!over && el.parentElement !== box) box.appendChild(el);
-        } else {
-          const sibs = [...body.querySelectorAll(":scope > [data-blk]")].filter((x) => x !== el);
-          const before = sibs.find((x) => { const r = x.getBoundingClientRect(); return ev.clientY < r.top + r.height / 2; });
-          if (before) body.insertBefore(el, before); else if (sibs.length) sibs[sibs.length - 1].after(el);
-        }
-      };
-      const up = () => {
-        cancelAnimationFrame(raf);
-        window.removeEventListener("pointermove", move);
-        window.removeEventListener("pointerup", up);
-        window.removeEventListener("pointercancel", up);
-        el.classList.remove("pv-drag");
-        if (!pvDragged) return;
-        if (isImg) {
-          const groups = {};
-          body.querySelectorAll("[data-pgs]").forEach((b) => { groups[b.dataset.pgs] = [...b.querySelectorAll(":scope > [data-pi]")].map((x) => [x.dataset.pg, Number(x.dataset.pi)]); });
-          toParent({ type: "sb-imgs", groups });
-        } else toParent({ type: "sb-order", ids: [...body.querySelectorAll(":scope > [data-blk]")].map((x) => x.dataset.blk) });
-        setTimeout(() => { pvDragged = false; }, 0);
-      };
-      window.addEventListener("pointermove", move);
-      window.addEventListener("pointerup", up);
-      window.addEventListener("pointercancel", up);
-    });
-    window.parent.postMessage({ type: "sb-ready" }, location.origin);
-  }
 
   // ===== البدء =====
   render();
