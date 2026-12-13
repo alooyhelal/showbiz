@@ -5,9 +5,9 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
 <meta charset="utf-8">
-<!--sb-build--><script>window.SB_BUILD="v204";(function(){var h=document.documentElement,s=function(){h.style.visibility=""};try{h.style.visibility="hidden";setTimeout(s,1500);var u=new URL(location.href);if(u.searchParams.has("_v")){u.searchParams.delete("_v");history.replaceState(null,"",u.pathname+u.search+u.hash);}fetch("build.json?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.json():null}).then(function(j){var k="sb_build_reload";if(!j||!j.v||j.v===window.SB_BUILD||sessionStorage.getItem(k)===j.v)return s();sessionStorage.setItem(k,j.v);var n=new URL(location.href);n.searchParams.set("_v",j.v);location.replace(n.href);}).catch(s);}catch(e){s()}})();</script><!--/sb-build-->
+<!--sb-build--><script>window.SB_BUILD="v205";(function(){var h=document.documentElement,s=function(){h.style.visibility=""};try{h.style.visibility="hidden";setTimeout(s,1500);var u=new URL(location.href);if(u.searchParams.has("_v")){u.searchParams.delete("_v");history.replaceState(null,"",u.pathname+u.search+u.hash);}fetch("build.json?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.json():null}).then(function(j){var k="sb_build_reload";if(!j||!j.v||j.v===window.SB_BUILD||sessionStorage.getItem(k)===j.v)return s();sessionStorage.setItem(k,j.v);var n=new URL(location.href);n.searchParams.set("_v",j.v);location.replace(n.href);}).catch(s);}catch(e){s()}})();</script><!--/sb-build-->
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://unpkg.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; media-src 'self' blob: https:; connect-src 'self' https://fgfteqzwmtxiluqvtrak.supabase.co wss://fgfteqzwmtxiluqvtrak.supabase.co https://shrill-math-8abeshowbiz-api.alooyhelal.workers.dev; object-src 'none'; base-uri 'self'; form-action 'self'">
-<link rel="stylesheet" href="theme.css?v=v204">
+<link rel="stylesheet" href="theme.css?v=v205">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
 <title>لوحة التحكم | Showbiz</title>
@@ -493,6 +493,10 @@
   .adg-step{display:flex;align-items:center;gap:10px}
   .adg-step .btn{min-width:44px;min-height:44px;padding:0 12px;font-size:18px}
   .adg-step b{min-width:28px;text-align:center}
+  .hv-row{display:flex;align-items:center;gap:10px;width:100%;padding:8px 0;border:0;border-bottom:1px solid var(--line);background:none;color:inherit;font:inherit;text-align:start;min-width:0}
+  .hv-row img,.hv-ph{width:48px;height:48px;flex:0 0 48px;border-radius:10px;object-fit:cover;background:var(--card2)}
+  .hv-name{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .hv-pick{max-height:60vh;overflow:auto}.hv-pk{cursor:pointer}
   .adg-img{display:grid;gap:6px;padding:10px;border:1px solid var(--line);border-radius:12px;margin-bottom:10px}
   .adg-img .slot{font-size:12px;color:var(--mut)}
   .adg-langs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
@@ -523,6 +527,7 @@
   .hcp-g.open .hcp-chev{transform:rotate(180deg)}
   .hcp-kids{display:none}.hcp-g.open .hcp-kids{display:grid;gap:2px}
   .hcp-kids .hcp-pick{font-size:13px}
+  .hcp-pick:disabled{opacity:.4;cursor:default}
   .hl-phone{width:min(375px,100%);margin:0 auto;border:8px solid var(--card2);border-radius:30px;overflow:hidden;background:var(--bg)}
   .hl-phone iframe{display:block;width:100%;height:min(720px,72vh);border:0;background:var(--bg)}
   .s-layout{display:grid;gap:8px;margin-bottom:8px}
@@ -647,10 +652,10 @@
 <div class="toasts" id="toasts" aria-live="polite"></div>
 
 <!-- السكربتات بعد محتوى الصفحة: الصفحة تطلع قبل ما تخلص تنزل -->
-<script src="admin-i18n.js?v=v204"></script>
+<script src="admin-i18n.js?v=v205"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.50.0/dist/umd/supabase.js" integrity="sha384-K0oxqktRvaThvYgGL4G+OK2Ih6VS6Uyu7j3+7WJgp/uWM0Yv6Xi4YEiw0BB+mPfi" crossorigin="anonymous"></script>
-<script src="strips.js?v=v204"></script>
-<script src="cj-fetch.js?v=v204"></script>
+<script src="strips.js?v=v205"></script>
+<script src="cj-fetch.js?v=v205"></script>
 <script>
 (function () {
   "use strict";
@@ -774,6 +779,8 @@
     startIdle();
     route();
     setTimeout(monthReportPrompt, 1200);
+    // «فئات دارجة» بالمتجر تتحدّث من الطلبات (مرة كل 6 ساعات بالكثير)
+    setTimeout(() => refreshTrend(false), 4000);
   }
 
   function setupLink() { return /type=(invite|recovery)/.test(location.hash); }
@@ -2262,14 +2269,17 @@
   let adDirty = false;
   // التصميم الافتراضي اللي يطلع في المتجر إذا الصورة فاضية (assets/ads)
   const adDefaultSrc = (name, lang) => "assets/ads/" + (lang || "ar") + "/" + name + ".webp";
+  // أماكن الرئيسية الثابتة: الصور المتحركة (4) والإعلان الثابت (1)، محفوظة مع التصنيفات بأرقام ثابتة
+  const HOME_GROUPS = [["anim", "الصور المتحركة", 4], ["fixed", "الإعلان الثابت", 1]];
   const adDefaultName = (key) => {
     const [a, b] = key.split("-");
-    if (a === "h") return Number(b) < 3 ? "hero-" + (Number(b) + 1) : "";
+    if (a === "h") return "";
     const gi = Number(a), ii = Number(b);
+    if (adDraft[gi] && HOME_GROUPS.some((h) => h[0] === adDraft[gi].id)) return "";
     return gi < 3 && ii < [4, 2, 3][gi] ? "g" + (gi + 1) + "-" + (ii + 1) : "";
   };
-  // المقاس المطلوب لكل مكان: البانر 1200×500، صور الثلاث 600×800، الباقي 800×600
-  const adSize = (key, count) => key[0] === "h" ? "1200×500" : count === 3 ? "600×800" : "800×600";
+  // المقاس المطلوب لكل مكان: إعلانات أعلى الصفحة والصور المتحركة 600×800، والإعلان الثابت 1200×500
+  const adSize = (key, count, gid) => key[0] === "h" || gid === "anim" ? "600×800" : gid === "fixed" ? "1200×500" : count === 3 ? "600×800" : "800×600";
   const adSvg = (d) => '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + d + "</svg>";
   const AD_UP = adSvg('<path d="M6 15l6-6 6 6"/>'), AD_DOWN = adSvg('<path d="M6 9l6 6 6-6"/>');
   const AD_COPY = adSvg('<rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/>'), AD_DEL = I.trash;
@@ -2292,6 +2302,11 @@
     const val = (k) => ((data || []).find((r) => r.key === k) || {}).value;
     const g = val("home_ad_groups"), h = val("home_hero_ads");
     adDraft = normalizeGroups(Array.isArray(g) && g.length ? g : AD_DEFAULT);
+    HOME_GROUPS.forEach(([id, title, n]) => {
+      const cur = adDraft.find((x) => x.id === id);
+      if (!cur) adDraft.push({ id, title, images: Array.from({ length: n }, () => normalizeImg(null)) });
+      else { cur.title = title; while (cur.images.length < n) cur.images.push(normalizeImg(null)); cur.images.length = n; }
+    });
     heroDraft = Array.isArray(h) && h.length ? h.slice(0, HERO_MAX).map(normalizeImg) : Array.from({ length: 3 }, () => normalizeImg(null));
   }
   // تأكيد قبل الحذف: نعم / لا
@@ -2337,30 +2352,19 @@
         (extra || "") + "</div>" : "") + "</div>";
   }
   function drawAdGroups() {
-    const hero = '<div class="panel-card adg"><div class="adg-h"><h3 class="adg-t">الإعلانات الرئيسية</h3></div>' +
-      heroDraft.map((im, i) => adImgCard("h-" + i, im, "الشريحة رقم " + (i + 1), adSize("h"),
-        '<button class="btn sm danger" type="button" data-gact="hdel" data-g="' + i + '">' + AD_DEL + "حذف الشريحة</button>")).join("") +
-      '<button class="btn full" type="button" data-gact="hadd"' + (heroDraft.length >= HERO_MAX ? " disabled" : "") + ">+ إضافة شريحة</button></div>";
-    const groups = adDraft.map((g, gi) => {
-      const imgs = g.images.map((im, ii) => adImgCard(gi + "-" + ii, im, "الصورة " + (ii + 1), adSize("g", g.images.length))).join("");
-      return '<div class="panel-card adg">' +
-        '<div class="adg-h"><input class="input" data-gtitle="' + gi + '" value="' + esc(g.title) + '" aria-label="اسم التصنيف">' +
-          '<div class="adg-acts">' +
-            '<button class="btn sm" type="button" data-gact="up" data-g="' + gi + '" aria-label="تحريك للأعلى"' + (gi === 0 ? " disabled" : "") + ">" + AD_UP + "</button>" +
-            '<button class="btn sm" type="button" data-gact="down" data-g="' + gi + '" aria-label="تحريك للأسفل"' + (gi === adDraft.length - 1 ? " disabled" : "") + ">" + AD_DOWN + "</button>" +
-            '<button class="btn sm" type="button" data-gact="copy" data-g="' + gi + '" aria-label="نسخ التصنيف">' + AD_COPY + "</button>" +
-            '<button class="btn sm danger" type="button" data-gact="del" data-g="' + gi + '" aria-label="حذف التصنيف">' + AD_DEL + "</button>" +
-          "</div></div>" +
-        '<div class="adg-count"><span class="muted">عدد الصور</span><div class="adg-step">' +
-          '<button class="btn sm" type="button" data-gact="fewer" data-g="' + gi + '" aria-label="صورة أقل"' + (g.images.length <= 1 ? " disabled" : "") + ">−</button>" +
-          "<b>" + g.images.length + "</b>" +
-          '<button class="btn sm" type="button" data-gact="more" data-g="' + gi + '" aria-label="صورة أكثر"' + (g.images.length >= AD_MAX ? " disabled" : "") + ">+</button></div></div>" +
-        imgs + "</div>";
+    const hero = '<div class="panel-card adg"><div class="adg-h"><h3 class="adg-t">إعلانات أعلى الصفحة</h3></div>' +
+      heroDraft.map((im, i) => adImgCard("h-" + i, im, "الصورة " + (i + 1), adSize("h"),
+        '<button class="btn sm danger" type="button" data-gact="hdel" data-g="' + i + '">' + AD_DEL + "حذف الصورة</button>")).join("") +
+      '<button class="btn full" type="button" data-gact="hadd"' + (heroDraft.length >= HERO_MAX ? " disabled" : "") + ">+ إضافة صورة</button></div>";
+    // الرئيسية الجديدة تستخدم مكانين ثابتين بس، والتصنيفات القديمة تبقى محفوظة بدون ما تطلع هنا
+    const groups = HOME_GROUPS.map(([id]) => {
+      const gi = adDraft.findIndex((x) => x.id === id), g = adDraft[gi];
+      const imgs = g.images.map((im, ii) => adImgCard(gi + "-" + ii, im, g.images.length > 1 ? "الصورة " + (ii + 1) : "الصورة", adSize("g", g.images.length, id))).join("");
+      return '<div class="panel-card adg"><div class="adg-h"><h3 class="adg-t">' + esc(g.title) + "</h3></div>" + imgs + "</div>";
     }).join("");
     $("view").innerHTML =
       '<div class="head"><div class="grow"><h2>إعلانات الموقع</h2></div></div>' +
-      hero + '<h3 class="adg-sec">التصنيفات</h3>' + groups +
-      '<button class="btn full" type="button" data-gact="add" style="margin-bottom:10px">+ تصنيف جديد</button>' +
+      hero + groups +
       '<div class="save-bar"><span class="muted">' + (adDirty ? "فيه تعديلات ما انحفظت" : "") + '</span><button class="btn primary" type="button" data-gact="save">' + I.save + "حفظ التعديلات</button></div>";
     $("view").onclick = (e) => {
       const b = e.target.closest("[data-gact]");
@@ -2397,8 +2401,8 @@
     if (act === "toggle") { adOpen.has(key) ? adOpen.delete(key) : adOpen.add(key); return drawAdGroups(); }
     if (act === "hadd" && heroDraft.length < HERO_MAX) { heroDraft.push(normalizeImg(null)); adOpen.add("h-" + (heroDraft.length - 1)); }
     if (act === "hdel") {
-      if (heroDraft.length === 1) return toast("لازم تبقى شريحة وحدة على الأقل", "err");
-      return askConfirm("متأكد إنك تبي تحذف الشريحة رقم " + (gi + 1) + "؟", () => { heroDraft.splice(gi, 1); adOpen.clear(); adDirty = true; drawAdGroups(); });
+      if (heroDraft.length === 1) return toast("لازم تبقى صورة وحدة على الأقل", "err");
+      return askConfirm("متأكد إنك تبي تحذف الصورة " + (gi + 1) + "؟", () => { heroDraft.splice(gi, 1); adOpen.clear(); adDirty = true; drawAdGroups(); });
     }
     if (act === "add") G.push({ id: newGid(), title: "تصنيف رقم " + (G.length + 1), images: Array.from({ length: 4 }, () => normalizeImg(null)) });
     if (act === "up" && gi > 0) [G[gi - 1], G[gi]] = [G[gi], G[gi - 1]];
@@ -2431,19 +2435,17 @@
     adDraft = value; heroDraft = hero; adDirty = false; drawAdGroups();
   }
 
-  // ===== الصفحة الرئيسية: ترتيب الأقسام والصور تحت الفئات وعروض اليوم =====
-  // المعاينة هي المتجر نفسه داخل إطار تلفون (index.html?preview=1)، والضغط على قسم فيها يفتح خياراته.
-  // كل تعديل يطلع في المعاينة فوراً، وما ينحفظ شي إلا بزر «حفظ التعديلات» (settings: home_layout و home_ad_groups)
-  const HL_SALE = "__sale__", HL_ALL = "__all__";
-  let hlDraft = null, hlDirty = false, hlSel = "";
-  const newBid = () => "b" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
-  function cleanHL(v) {
-    const bl = v && Array.isArray(v.blocks) ? v.blocks : null;
-    if (!bl) return null;
-    return bl.slice(0, 60).map((b) => ({
-      id: String((b && b.id) || "").slice(0, 30), t: b && b.t === "a" ? "a" : "p",
-      cat: String((b && b.cat) || ""), g: String((b && b.g) || ""), rows: b && Number(b.rows) === 2 ? 2 : 1, hidden: !!(b && b.hidden)
-    })).filter((b) => b.id && (b.t === "a" ? b.g : b.cat));
+  // ===== الصفحة الرئيسية: «مختارة لك» و«جديدنا» و«فئات دارجة» وصور الفئات (settings: home_v2) =====
+  // fresh أو trend = null يعني تلقائي. trendAuto تنحسب من الطلبات وتتحدّث لحالها كل 6 ساعات لما تنفتح اللوحة
+  // المعاينة هي المتجر نفسه داخل إطار تلفون، وتتحدّث بعد الحفظ
+  const HV_KEY = "home_v2";
+  let hvDraft = null, hvDirty = false;
+  function cleanHV(v) {
+    const o = v && typeof v === "object" ? v : {};
+    const ids = (a, n) => (Array.isArray(a) ? [...new Set(a.map(String).filter(Boolean))].slice(0, n) : null);
+    const imgs = {};
+    if (o.catImgs && typeof o.catImgs === "object") Object.keys(o.catImgs).forEach((k) => { const u = safeUrl(o.catImgs[k]); if (u) imgs[String(k)] = u; });
+    return { picks: ids(o.picks, 30) || [], fresh: ids(o.fresh, 30), trend: ids(o.trend, 20), trendAuto: ids(o.trendAuto, 20) || [], trendAt: String(o.trendAt || ""), catImgs: imgs };
   }
   // الفئات اللي يشوفها المتجر (النسخة المنشورة)، بترتيب الشجرة: المفتاح مسار الأرقام والاسم مسار الأسماء
   function hlCats() {
@@ -2453,46 +2455,26 @@
     (function walk(pid, ids, names, depth) {
       if (depth > 10) return;
       kids(pid).forEach((r) => {
-        const i2 = ids.concat(String(r.id)), n2 = names.concat(r.name_ar || r.name_en || "");
+        const i2 = ids.concat(String(r.id)), n2 = names.concat((uiEn() ? r.name_en || r.name_ar : r.name_ar || r.name_en) || "");
         const inCat = r.in_categories === undefined || r.in_categories === null ? r.kind !== "section" : r.in_categories === true;
-        out.push({ key: i2.join("/"), label: n2.join(" › "), top: !pid, inCat });
+        out.push({ id: String(r.id), key: i2.join("/"), label: n2.join(" › "), top: !pid, inCat });
         walk(String(r.id), i2, n2, depth + 1);
       });
     })("", [], [], 0);
     return out;
   }
-  // بدون ترتيب محفوظ: نفس المتجر (الخصومات، ثم الفئات بالترتيب، وتحت كل قسم تصنيف صوره)
-  function defaultHL() {
-    const tops = hlCats().filter((c) => c.top && c.inCat);
-    const out = [];
-    adDraft.forEach((g, i) => {
-      out.push({ id: "p" + i, t: "p", cat: i === 0 ? HL_SALE : (tops[i - 1] ? tops[i - 1].key : HL_ALL), g: "", rows: 1, hidden: false });
-      out.push({ id: "a" + i, t: "a", cat: "", g: g.id, rows: 1, hidden: false });
-    });
-    return out;
-  }
-  function hlCatLabel(key) {
-    if (key === HL_SALE) return "الخصومات";
-    if (key === HL_ALL) return "كل المنتجات";
-    const c = hlCats().find((x) => x.key === key);
-    return c ? c.label : "—";
-  }
-  // اختيار الفئة: الفئات الأساسية بس، وسهم جنب كل وحدة يفتح فرعياتها. ما تنفتح إلا وحدة بكل مرة
-  function hlCatPickerHTML(cur) {
+  // اختيار الفئة: الفئات الأساسية، وسهم جنب كل وحدة يفتح فرعياتها. ما تنفتح إلا وحدة بكل مرة
+  function hlCatPickerHTML(skip) {
     const all = hlCats();
-    const tops = all.filter((c) => c.top);
-    const openTop = cur && cur.includes("/") ? cur.split("/")[0] : "";
-    const pick = (key, label, depth) => '<button type="button" class="hcp-pick' + (key === cur ? " on" : "") + '" data-hcp="' + esc(key) + '"' +
-      (depth ? ' style="padding-inline-start:' + (12 + depth * 16) + 'px"' : "") + ">" + esc(label) + "</button>";
-    let h = pick(HL_SALE, "الخصومات", 0) + pick(HL_ALL, "كل المنتجات", 0);
-    tops.forEach((t) => {
+    const pick = (c, depth) => '<button type="button" class="hcp-pick" data-hcp="' + esc(c.id) + '"' + (skip.has(c.id) ? " disabled" : "") +
+      (depth ? ' style="padding-inline-start:' + (12 + depth * 16) + 'px"' : "") + ">" + esc(depth ? c.label.split(" › ").slice(1).join(" › ") : c.label) + "</button>";
+    let h = "";
+    all.filter((c) => c.top).forEach((t) => {
       const kids = all.filter((c) => c.key.startsWith(t.key + "/"));
-      const name = t.label;
-      if (!kids.length) { h += pick(t.key, name, 0); return; }
-      const open = openTop === t.key;
-      h += '<div class="hcp-g' + (open ? " open" : "") + '"><div class="hcp-r">' + pick(t.key, name, 0) +
-        '<button type="button" class="hcp-chev" data-hcpo="' + esc(t.key) + '" aria-expanded="' + open + '" aria-label="الفروع">' + I.chev + "</button></div>" +
-        '<div class="hcp-kids">' + kids.map((k) => pick(k.key, k.label.split(" › ").slice(1).join(" › "), k.key.split("/").length - 1)).join("") + "</div></div>";
+      if (!kids.length) { h += pick(t, 0); return; }
+      h += '<div class="hcp-g"><div class="hcp-r">' + pick(t, 0) +
+        '<button type="button" class="hcp-chev" data-hcpo="1" aria-expanded="false" aria-label="الفروع">' + I.chev + "</button></div>" +
+        '<div class="hcp-kids">' + kids.map((k) => pick(k, k.key.split("/").length - 1)).join("") + "</div></div>";
     });
     return '<div class="hcp">' + h + "</div>";
   }
@@ -2506,193 +2488,171 @@
         return;
       }
       const p = e.target.closest("[data-hcp]");
-      if (!p) return;
-      box.querySelectorAll(".hcp-pick.on").forEach((x) => x.classList.remove("on"));
-      p.classList.add("on");
-      onPick(p.dataset.hcp);
+      if (p && !p.disabled) onPick(p.dataset.hcp);
     });
   }
-  const hlGroup = (ref) => adDraft.find((g) => g.id === ref) || (/^#\d+$/.test(ref) ? adDraft[Number(ref.slice(1))] : null);
-  function hlLabel(b) {
-    if (b.t === "p") return hlCatLabel(b.cat);
-    const g = hlGroup(b.g);
-    return "صور: " + (g ? g.title : "—");
+  // الفئات الأكثر طلباً في آخر 90 يوم: كل قطعة بطلب (غير ملغي) تزيد عدّاد فئاتها
+  async function computeTrend() {
+    if (!cache.cats) await loadDb();
+    const rows = await fetchOrders(new Date(Date.now() - 90 * 864e5), null);
+    const byPid = {};
+    (cache.pc || []).forEach((r) => { const k = String(r.product_id); (byPid[k] = byPid[k] || []).push(String(r.category_id)); });
+    const cnt = {};
+    rows.filter((o) => o.status !== "cancelled").forEach((o) => (Array.isArray(o.items) ? o.items : []).forEach((it) => {
+      (byPid[String(it.pid)] || []).forEach((c) => { cnt[c] = (cnt[c] || 0) + (Number(it.qty) || 1); });
+    }));
+    const live = new Set(hlCats().map((c) => c.id));
+    return Object.keys(cnt).filter((c) => live.has(c)).sort((a, b) => cnt[b] - cnt[a]).slice(0, 12);
+  }
+  async function refreshTrend(force) {
+    try {
+      const r = await sb.from("settings").select("value").eq("key", HV_KEY).maybeSingle();
+      if (r.error) return null;
+      const raw = (r.data && r.data.value) || {}, cur = cleanHV(raw);
+      if (!force && cur.trendAt && Date.now() - Date.parse(cur.trendAt) < 6 * 36e5) return cur.trendAuto;
+      const list = await computeTrend();
+      const now = new Date().toISOString();
+      const w = await sb.from("settings").upsert({ key: HV_KEY, value: { ...raw, trendAuto: list, trendAt: now }, updated_at: now }, { onConflict: "key" });
+      return w.error ? null : list;
+    } catch (e) { return null; }
+  }
+  const hvProd = (pid) => (cache.cj || []).find((p) => String(p.pid) === String(pid));
+  const hvImg = (p) => { const ov = cache.ov[String(p.pid)] || {}; return safeUrl(ov.image_url) || safeUrl(p.image); };
+  const hvCat = (id) => hlCats().find((c) => c.id === String(id));
+  function hvRow(kind, i, n, thumb, label) {
+    const acts = kind ? '<span class="adg-acts">' +
+      '<button class="btn sm" type="button" data-hv="up" data-k="' + kind + '" data-i="' + i + '" aria-label="تحريك للأعلى"' + (i === 0 ? " disabled" : "") + ">" + AD_UP + "</button>" +
+      '<button class="btn sm" type="button" data-hv="down" data-k="' + kind + '" data-i="' + i + '" aria-label="تحريك للأسفل"' + (i === n - 1 ? " disabled" : "") + ">" + AD_DOWN + "</button>" +
+      '<button class="btn sm danger" type="button" data-hv="del" data-k="' + kind + '" data-i="' + i + '" aria-label="حذف">' + AD_DEL + "</button></span>" : "";
+    return '<div class="hv-row">' + (thumb ? '<img src="' + esc(thumb) + '" alt="" loading="lazy">' : '<span class="hv-ph"></span>') + '<span class="hv-name">' + esc(label) + "</span>" + acts + "</div>";
+  }
+  const hvProdRow = (kind, list) => (pid, i) => { const p = hvProd(pid); return hvRow(kind, i, list.length, p ? hvImg(p) : "", p ? prodName(p) || String(pid) : String(pid)); };
+  const hvCatRow = (kind, list) => (id, i) => { const c = hvCat(id); return hvRow(kind, i, list.length, hvDraft.catImgs[id] || "", c ? c.label : "—"); };
+  const hvSeg = (k, auto, a, m) => '<div class="cp-seg two" data-hvseg="' + k + '" style="margin:0 0 12px"><button type="button" data-v="auto" aria-pressed="' + auto + '">' + a + '</button><button type="button" data-v="manual" aria-pressed="' + !auto + '">' + m + "</button></div>";
+  const hvFreshAuto = () => (cache.cj || []).filter((p) => !(cache.ov[String(p.pid)] || {}).hidden).slice(0, 12).map((p) => String(p.pid));
+  function drawHV() {
+    const d = hvDraft;
+    const card = (title, body) => '<div class="panel-card adg"><div class="adg-h"><h3 class="adg-t">' + title + "</h3></div>" + body + "</div>";
+    const add = (act, k, l) => '<button class="btn full" type="button" data-hv="' + act + '" data-k="' + k + '" style="margin-top:10px">' + l + "</button>";
+    const fa = hvFreshAuto();
+    const tops = hlCats().filter((c) => c.top && c.inCat);
+    const html =
+      card("مختارة لك", d.picks.map(hvProdRow("picks", d.picks)).join("") + add("addp", "picks", "+ إضافة منتج")) +
+      card("جديدنا", hvSeg("fresh", d.fresh === null, "آخر المضاف", "أختار بنفسي") +
+        (d.fresh === null ? fa.map(hvProdRow("", fa)).join("") : d.fresh.map(hvProdRow("fresh", d.fresh)).join("") + add("addp", "fresh", "+ إضافة منتج"))) +
+      card("فئات دارجة", hvSeg("trend", d.trend === null, "الأكثر طلباً", "أختار بنفسي") +
+        (d.trend === null ? (d.trendAuto.length ? d.trendAuto.map(hvCatRow("", d.trendAuto)).join("") : '<p class="muted" style="margin:0">ما فيه طلبات للحين</p>')
+          : d.trend.map(hvCatRow("trend", d.trend)).join("") + add("addc", "trend", "+ إضافة فئة"))) +
+      card("صور الفئات", tops.map((c) => {
+        const src = d.catImgs[c.id] || "";
+        const input = '<input type="file" hidden accept="image/png,image/jpeg,image/webp,image/gif" data-hvimg="' + esc(c.id) + '">';
+        return '<div class="hv-row">' + (src ? '<img src="' + esc(src) + '" alt="" loading="lazy">' : '<span class="hv-ph"></span>') + '<span class="hv-name">' + esc(c.label) + '</span><span class="adg-acts">' +
+          '<label class="btn sm" aria-label="' + (src ? "تغيير الصورة" : "رفع صورة") + '">' + (src ? AD_SWAP : AD_UPL) + input + "</label>" +
+          (src ? '<button class="btn sm danger" type="button" data-hv="imgdel" data-k="' + esc(c.id) + '" aria-label="حذف الصورة">' + AD_DEL + "</button>" : "") + "</span></div>";
+      }).join("")) +
+      '<div class="save-bar"><span class="muted" id="hlState">' + (hvDirty ? "فيه تعديلات ما انحفظت" : "") + '</span><button class="btn primary" type="button" data-hv="save">' + I.save + "حفظ التعديلات</button></div>";
+    // الإطار ما ينبني من جديد (عشان المعاينة ما تعيد التحميل)، بس اللي تحته
+    const box = document.getElementById("hvBody");
+    if (box) box.innerHTML = html;
+  }
+  function hvChanged() { hvDirty = true; drawHV(); }
+  function hvClick(e) {
+    const sg = e.target.closest("[data-hvseg] button[data-v]");
+    if (sg) {
+      const k = sg.closest("[data-hvseg]").dataset.hvseg, auto = sg.dataset.v === "auto";
+      if (auto === (hvDraft[k] === null)) return;
+      hvDraft[k] = auto ? null : (k === "fresh" ? hvFreshAuto() : hvDraft.trendAuto.slice());
+      return hvChanged();
+    }
+    const b = e.target.closest("[data-hv]");
+    if (!b || b.disabled) return;
+    const act = b.dataset.hv, k = b.dataset.k, i = Number(b.dataset.i), L = hvDraft[k];
+    if (act === "save") return saveHV();
+    if (act === "addp") return hvPickProd(k);
+    if (act === "addc") return hvPickCat(k);
+    if (act === "imgdel") { delete hvDraft.catImgs[k]; return hvChanged(); }
+    if (!Array.isArray(L)) return;
+    if (act === "up" && i > 0) [L[i - 1], L[i]] = [L[i], L[i - 1]];
+    if (act === "down" && i < L.length - 1) [L[i + 1], L[i]] = [L[i], L[i + 1]];
+    if (act === "del") L.splice(i, 1);
+    hvChanged();
+  }
+  function hvPickProd(kind) {
+    modal("إضافة منتج", '<input class="input" id="hvQ" placeholder="ابحث بالاسم أو الرقم" style="margin-bottom:10px"><div class="hv-pick" id="hvRes"></div>', (m) => {
+      const draw = () => {
+        const q = m.querySelector("#hvQ").value.trim().toLowerCase();
+        const have = new Set(hvDraft[kind] || []);
+        const res = (cache.cj || []).filter((p) => !(cache.ov[String(p.pid)] || {}).hidden && !have.has(String(p.pid)) &&
+          (!q || (prodName(p) + " " + (p.nameEn || "") + " " + p.pid).toLowerCase().includes(q))).slice(0, 60);
+        m.querySelector("#hvRes").innerHTML = res.length
+          ? res.map((p) => { const im = hvImg(p); return '<button type="button" class="hv-row hv-pk" data-pid="' + esc(p.pid) + '">' + (im ? '<img src="' + esc(im) + '" alt="" loading="lazy">' : '<span class="hv-ph"></span>') + '<span class="hv-name">' + esc(prodName(p) || p.pid) + "</span></button>"; }).join("")
+          : '<p class="muted" style="margin:0">' + (cache.cj ? "ما فيه نتائج" : "جاري تحميل المنتجات...") + "</p>";
+      };
+      draw();
+      if (!cache.cj) loadCJ().then(draw);
+      m.querySelector("#hvQ").oninput = draw;
+      m.querySelector("#hvRes").onclick = (e) => {
+        const b = e.target.closest("[data-pid]");
+        if (!b || !Array.isArray(hvDraft[kind])) return;
+        hvDraft[kind].push(String(b.dataset.pid));
+        b.remove();
+        hvChanged();
+      };
+    });
+  }
+  function hvPickCat(kind) {
+    modal("إضافة فئة", hlCatPickerHTML(new Set(hvDraft[kind] || [])), (m, close) => {
+      bindCatPicker(m.querySelector(".hcp"), (id) => {
+        if (!Array.isArray(hvDraft[kind])) return;
+        hvDraft[kind].push(String(id));
+        close();
+        hvChanged();
+      });
+    });
+  }
+  // صورة الفئة تنرفع لنفس مكان صور الإعلانات (bucket: ad-images)، وتنحفظ بعد «حفظ التعديلات»
+  async function uploadCatImg(id, file) {
+    if (!/^image\/(png|jpe?g|webp|gif)$/i.test(file.type)) return toast("اختر صورة PNG أو JPG أو WEBP أو GIF", "err");
+    if (file.size > 5 * 1024 * 1024) return toast("حجم الصورة لازم يكون أقل من 5MB", "err");
+    const ext = ((file.name.split(".").pop() || "jpg").toLowerCase().replace(/[^a-z0-9]/g, "")) || "jpg";
+    const path = "home/cat-" + String(id).replace(/[^\w-]/g, "") + "-" + Date.now() + "." + ext;
+    toast("جاري رفع الصورة...");
+    const up = await sb.storage.from("ad-images").upload(path, file, { contentType: file.type, cacheControl: "3600", upsert: false });
+    if (up.error) return toast("تعذر رفع الصورة: " + up.error.message, "err");
+    hvDraft.catImgs[String(id)] = sb.storage.from("ad-images").getPublicUrl(path).data.publicUrl;
+    hvChanged();
+    toast("تم رفع الصورة. اضغط حفظ التعديلات");
   }
   async function viewHomeLayout() {
-    const [r] = await Promise.all([sb.from("settings").select("value").eq("key", "home_layout").maybeSingle(), loadAdDraft(), loadDb()]);
+    const [r] = await Promise.all([sb.from("settings").select("value").eq("key", HV_KEY).maybeSingle(), loadDb()]);
     if (r.error) throw new Error(r.error.message);
-    hlDraft = cleanHL(r.data && r.data.value) || defaultHL();
-    hlDirty = false;
-    hlSel = "";
-    $("view").innerHTML =
-      '<div class="head"><div class="grow"><h2>الصفحة الرئيسية</h2></div></div>' +
-      '<div class="hl-phone"><iframe id="hlFrame" src="index.html?preview=1" title="معاينة الصفحة الرئيسية"></iframe></div>' +
-      '<button class="btn full" type="button" data-hact="add" style="margin:14px 0 4px">+ إضافة</button>' +
-      '<div class="save-bar"><span class="muted" id="hlState"></span><button class="btn primary" type="button" data-hact="save">' + I.save + "حفظ التعديلات</button></div>";
-    $("hlFrame").addEventListener("load", () => hlSend(false));
-    $("view").onclick = (e) => {
-      const b = e.target.closest("[data-hact]");
-      if (!b) return;
-      if (b.dataset.hact === "add") hlAddModal();
-      if (b.dataset.hact === "save") saveHomeLayout();
+    hvDraft = cleanHV(r.data && r.data.value);
+    hvDirty = false;
+    const v = $("view");
+    v.innerHTML = '<div class="head"><div class="grow"><h2>الصفحة الرئيسية</h2></div></div>' +
+      '<div class="hl-phone"><iframe id="hlFrame" src="index.html?preview=1" title="معاينة الصفحة الرئيسية"></iframe></div><div id="hvBody"></div>';
+    v.onclick = hvClick;
+    v.oninput = null; v.onpointerdown = null;
+    v.onchange = (e) => {
+      const f = e.target.closest ? e.target.closest("[data-hvimg]") : null;
+      if (f && f.files && f.files[0]) uploadCatImg(f.dataset.hvimg, f.files[0]);
     };
-    $("view").oninput = null; $("view").onchange = null; $("view").onpointerdown = null;
+    drawHV();
+    const here = () => location.hash === "#home-layout" && document.getElementById("hlFrame");
+    if (!cache.cj) loadCJ().then(() => { if (here()) drawHV(); });
+    refreshTrend(false).then((l) => { if (l && here()) { hvDraft.trendAuto = l; drawHV(); } });
   }
-  function hlSend(scroll) {
-    const f = document.getElementById("hlFrame");
-    if (!f || !f.contentWindow) return;
-    f.contentWindow.postMessage({ type: "sb-home", layout: { blocks: hlDraft }, groups: adDraft, sel: hlSel, scroll: !!scroll }, location.origin);
-  }
-  // أوامر المعاينة: السحب بالست نقاط والحذف يصير داخل الجوال، والتعديل ينحفظ هنا في المسودة
-  function hlMoved(ids) {
-    hlDraft.sort((a, b) => ids.indexOf(a.id) - ids.indexOf(b.id));
-    hlChanged(false);
-  }
-  // الصور بعد السحب: لكل مجموعة قائمة [مجموعة الأصل، رقم الصورة]
-  function hlImgsMoved(map) {
-    const old = {};
-    adDraft.forEach((g) => { old[g.id] = g.images.slice(); });
-    adDraft.forEach((g) => {
-      const list = map[g.id];
-      if (Array.isArray(list)) g.images = list.map(([gid, i]) => (old[gid] || [])[i]).filter(Boolean);
-    });
-    hlDraft.slice().forEach((b) => { if (b.t === "a") { const g = hlGroup(b.g); if (g && !g.images.length) hlDropBlock(b); } });
-    hlChanged(false);
-  }
-  function hlAskDel(id) {
-    const b = hlDraft.find((x) => x.id === id);
-    if (b) askConfirm("متأكد إنك تبي تحذف «" + hlLabel(b) + "»؟", () => { hlDropBlock(b); hlChanged(false); });
-  }
-  function hlAskImgDel(id, i) {
-    const b = hlDraft.find((x) => x.id === id);
-    const g = b && hlGroup(b.g);
-    if (!g || !g.images[i]) return;
-    choose("تحذف هذي الصورة بس، أو كل الصور اللي هنا؟", [["one", "هذي الصورة بس", "danger"], ["all", "كل الصور اللي هنا", "danger"]]).then((v) => {
-      if (!v) return;
-      if (v === "all") hlDropBlock(b);
-      else { g.images.splice(i, 1); if (!g.images.length) hlDropBlock(b); }
-      hlChanged(false);
-    });
-  }
-  // يحذف قسم الصور، ومجموعته إذا ما فيه قسم ثاني يستخدمها
-  function hlDropBlock(b) {
-    hlDraft.splice(hlDraft.indexOf(b), 1);
-    if (b.t === "a") {
-      const g = hlGroup(b.g);
-      if (g && !hlDraft.some((x) => x.t === "a" && hlGroup(x.g) === g)) adDraft.splice(adDraft.indexOf(g), 1);
-    }
-    if (hlSel === b.id) hlSel = "";
-  }
-  function hlChanged(scroll) {
-    hlDirty = true;
-    const s = document.getElementById("hlState");
-    if (s) s.textContent = "فيه تعديلات ما انحفظت";
-    hlSend(scroll);
-  }
-  window.addEventListener("message", (e) => {
-    const f = document.getElementById("hlFrame");
-    if (e.origin !== location.origin || !f || e.source !== f.contentWindow) return;
-    const d = e.data || {};
-    if (d.type === "sb-ready") hlSend(false);
-    if (d.type === "sb-pick") hlPick(String(d.id || ""));
-    if (d.type === "sb-order" && Array.isArray(d.ids)) hlMoved(d.ids.map(String));
-    if (d.type === "sb-imgs" && d.groups) hlImgsMoved(d.groups);
-    if (d.type === "sb-del") hlAskDel(String(d.id || ""));
-    if (d.type === "sb-idel") hlAskImgDel(String(d.id || ""), Number(d.i));
-  });
-  // خيارات القسم: طريقة العرض والاستبدال والتحريك والإخفاء والحذف
-  function hlPick(id) {
-    const i = hlDraft.findIndex((b) => b.id === id);
-    if (i < 0) return;
-    hlSel = id;
-    hlSend(false);
-    const b = hlDraft[i];
-    const opt = (v, l, cur) => '<option value="' + esc(v) + '"' + (v === cur ? " selected" : "") + ">" + esc(l) + "</option>";
-    const body = (b.t === "p"
-      ? '<label class="field"><span>طريقة العرض</span></label><div class="cp-seg two" data-hseg="rows" style="margin:-6px 0 14px">' +
-          [[1, "سطر واحد"], [2, "سطرين"]].map(([v, l]) => '<button type="button" data-v="' + v + '" aria-pressed="' + (b.rows === v) + '">' + l + "</button>").join("") + "</div>" +
-        '<div class="field"><span>استبدال</span>' + hlCatPickerHTML(b.cat) + "</div>"
-      : '<label class="field"><span>استبدال</span><select class="input" id="hlGrp">' + adDraft.map((g) => opt(g.id, g.title + " (" + g.images.length + ")", (hlGroup(b.g) || {}).id)).join("") + "</select></label>" +
-        '<a class="btn full" href="#banners" style="margin-bottom:12px">تعديل الصور</a>') +
-      '<div class="acts" style="justify-content:stretch">' +
-        '<button class="btn" type="button" data-h="up"' + (i === 0 ? " disabled" : "") + ">تحريك للأعلى</button>" +
-        '<button class="btn" type="button" data-h="down"' + (i === hlDraft.length - 1 ? " disabled" : "") + ">تحريك للأسفل</button>" +
-        '<button class="btn" type="button" data-h="hide">' + (b.hidden ? "إظهار" : "إخفاء") + "</button>" +
-        '<button class="btn danger" type="button" data-h="del">حذف</button></div>';
-    modal(hlLabel(b), body, (m, close) => {
-      m.addEventListener("click", (e) => {
-        const sg = e.target.closest('[data-hseg="rows"] button[data-v]');
-        if (sg) { b.rows = Number(sg.dataset.v) === 2 ? 2 : 1; m.querySelectorAll('[data-hseg="rows"] button').forEach((x) => x.setAttribute("aria-pressed", String(x === sg))); hlChanged(false); return; }
-        const a = e.target.closest("[data-h]");
-        if (!a || a.disabled) return;
-        const act = a.dataset.h;
-        if (act === "del") { close(); return askConfirm("متأكد إنك تبي تحذف «" + hlLabel(b) + "»؟", () => { hlDraft.splice(hlDraft.indexOf(b), 1); hlSel = ""; hlChanged(false); }); }
-        const j = hlDraft.indexOf(b);
-        if (act === "up" && j > 0) [hlDraft[j - 1], hlDraft[j]] = [hlDraft[j], hlDraft[j - 1]];
-        if (act === "down" && j < hlDraft.length - 1) [hlDraft[j + 1], hlDraft[j]] = [hlDraft[j], hlDraft[j + 1]];
-        if (act === "hide") b.hidden = !b.hidden;
-        close();
-        hlChanged(true);
-      });
-      const cs = m.querySelector(".hcp"), gs = m.querySelector("#hlGrp");
-      if (cs) bindCatPicker(cs, (key) => { b.cat = key; m.querySelector("h3").textContent = hlLabel(b); hlChanged(false); });
-      if (gs) gs.onchange = () => { b.g = gs.value; m.querySelector("h3").textContent = hlLabel(b); hlChanged(false); };
-    });
-  }
-  // إضافة تحت آخر عنصر: صور (تصنيف صور جديد ينضاف في «إعلانات الموقع») أو فئة
-  function hlAddModal() {
-    let kind = "a", n = 2;
-    const body = '<div class="cp-seg two" data-hseg="kind" style="margin-bottom:14px"><button type="button" data-v="a" aria-pressed="true">صور</button><button type="button" data-v="p" aria-pressed="false">فئة</button></div>' +
-      '<div id="hlAddA"><div class="adg-count"><span class="muted">عدد الصور</span><div class="adg-step">' +
-        '<button class="btn sm" type="button" data-n="-1" aria-label="صورة أقل">−</button><b id="hlN">' + n + "</b>" +
-        '<button class="btn sm" type="button" data-n="1" aria-label="صورة أكثر">+</button></div></div></div>' +
-      '<div id="hlAddP" hidden><div class="field"><span>الفئة</span>' + hlCatPickerHTML("") + "</div></div>" +
-      '<div class="acts"><button class="btn" type="button" data-x>إلغاء</button><button class="btn primary" type="button" data-hadd>إضافة</button></div>';
-    let newCat = "";
-    modal("إضافة", body, (m, close) => {
-      bindCatPicker(m.querySelector(".hcp"), (key) => { newCat = key; });
-      m.addEventListener("click", (e) => {
-        const sg = e.target.closest('[data-hseg="kind"] button[data-v]');
-        if (sg) {
-          kind = sg.dataset.v;
-          m.querySelectorAll('[data-hseg="kind"] button').forEach((x) => x.setAttribute("aria-pressed", String(x === sg)));
-          m.querySelector("#hlAddA").hidden = kind !== "a";
-          m.querySelector("#hlAddP").hidden = kind !== "p";
-          return;
-        }
-        const st = e.target.closest("[data-n]");
-        if (st) { n = Math.max(1, Math.min(AD_MAX, n + Number(st.dataset.n))); m.querySelector("#hlN").textContent = n; return; }
-        if (!e.target.closest("[data-hadd]")) return;
-        let blk;
-        if (kind === "a") {
-          const g = { id: newGid(), title: "صور الصفحة الرئيسية " + (adDraft.length + 1), images: Array.from({ length: n }, () => normalizeImg(null)) };
-          adDraft.push(g);
-          blk = { id: newBid(), t: "a", cat: "", g: g.id, rows: 1, hidden: false };
-        } else {
-          const cat = newCat;
-          if (!cat) return toast("اختر الفئة", "err");
-          blk = { id: newBid(), t: "p", cat, g: "", rows: 1, hidden: false };
-        }
-        hlDraft.push(blk);
-        hlSel = blk.id;
-        close();
-        hlChanged(true);
-      });
-    });
-  }
-  async function saveHomeLayout() {
-    const now = new Date().toISOString();
-    const groups = adDraft.map((g, gi) => ({ id: g.id || newGid(), title: g.title || "تصنيف رقم " + (gi + 1), images: g.images.map(normalizeImg) }));
-    const blocks = hlDraft.map((b) => (b.t === "a" ? { id: b.id, t: "a", g: b.g, hidden: b.hidden } : { id: b.id, t: "p", cat: b.cat, rows: b.rows, hidden: b.hidden }));
-    const { error } = await sb.from("settings").upsert([
-      { key: "home_layout", value: { blocks }, updated_at: now },
-      { key: "home_ad_groups", value: groups, updated_at: now }
-    ], { onConflict: "key" });
+  async function saveHV() {
+    const r = await sb.from("settings").select("value").eq("key", HV_KEY).maybeSingle();
+    if (r.error) return toast("تعذر الحفظ: " + r.error.message, "err");
+    const d = hvDraft, now = new Date().toISOString();
+    const value = { ...((r.data && r.data.value) || {}), picks: d.picks, fresh: d.fresh, trend: d.trend, catImgs: d.catImgs };
+    const { error } = await sb.from("settings").upsert({ key: HV_KEY, value, updated_at: now }, { onConflict: "key" });
     if (error) return toast("تعذر الحفظ: " + error.message, "err");
-    adDraft = groups;
-    hlDirty = false;
-    const s = document.getElementById("hlState");
-    if (s) s.textContent = "";
+    hvDirty = false;
+    drawHV();
+    const f = document.getElementById("hlFrame");
+    if (f) f.src = "index.html?preview=1&t=" + Date.now();
     toast("تم حفظ التعديلات");
   }
 
