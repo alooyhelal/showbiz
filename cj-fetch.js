@@ -44,6 +44,8 @@ window.ShowbizCJ = (function () {
     var waiters = [];
     var wake = function () { waiters.splice(0).forEach(function (f) { f(); }); };
     var queue = [], inQ = {}, sent = 0, ready = false, pending = [];
+    // المنتجات اللي انطلبت ورجع ردها (حتى لو ما رجع المنتج نفسه لأنه مخفي أو بدون خيارات)
+    var done = {};
     // يقدّم المنتجات المطلوبة (بنفس ترتيبها) قبل باقي الطابور، ويرجّع كم واحد تقدّم
     var front = function (list) {
       var pick = {}, a = [];
@@ -55,6 +57,7 @@ window.ShowbizCJ = (function () {
     if (opts.ctl) {
       opts.ctl.more = function (n) { allowed = Math.max(allowed, sent + (n || 2) * BATCH); wake(); };
       opts.ctl.all = function () { allowed = Infinity; wake(); };
+      opts.ctl.isDone = function (p) { return !!done[String(p)]; };
       opts.ctl.want = function (list) {
         if (!ready) { pending = pending.concat(list || []); return; }
         var n = front(list);
@@ -91,10 +94,11 @@ window.ShowbizCJ = (function () {
             return getJson(base + "?action=details&pids=" + encodeURIComponent(c.join(",")) + raw, 60000, opts.token);
           }, 3);
           got = got.concat(Array.isArray(d.products) ? d.products : []);
-          if (onBatch) onBatch(sorted());
         } catch (e) {
           error = String((e && e.message) || e);
         }
+        c.forEach(function (p) { done[p] = 1; });
+        if (onBatch) onBatch(sorted());
       }
     }
     var lanes = [];
