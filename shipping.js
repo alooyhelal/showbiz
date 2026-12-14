@@ -34,10 +34,23 @@
   function usdMode() {
     try { return JSON.parse(localStorage.getItem("showbiz_state") || "{}").cur === "USD"; } catch (e) { return false; }
   }
-  // السعر المعروض: بالدولار إذا اختاره المستخدم، وإلا بعملة الدولة (rate = وحدات العملة لكل دولار)
-  function shown(price, rate) {
-    return usdMode() && rate ? price / rate : price;
+  // سعر المتجر لكل دولة (نفس STORE_RATE بالوسيط): [السعر، الكسور، العملة]
+  var STORE = { BH: [0.377, 3, "BHD"], SA: [3.75, 2, "SAR"], AE: [3.6725, 2, "AED"], KW: [0.307, 3, "KWD"], QA: [3.64, 2, "QAR"], OM: [0.385, 3, "OMR"] };
+  function prefCountry() {
+    try { return JSON.parse(localStorage.getItem("showbiz_state") || "{}").country || null; } catch (e) { return null; }
   }
+  function ceilTo(n, dec) { var f = Math.pow(10, dec); return Math.ceil(n * f - 1e-9) / f; }
+  // سعر الشحن بعملة دولة العنوان → بعملة التفضيلات (نفس حساب الوسيط بالطلب)
+  function inPref(price, rate, country) {
+    var p = prefCountry(), t = STORE[p];
+    if (!t || !country || p === country || !rate) return price;
+    return ceilTo(price / rate * t[0], t[1]);
+  }
+  // السعر المعروض: بالدولار إذا اختاره المستخدم، وإلا بعملة التفضيلات (rate = وحدات عملة دولة العنوان لكل دولار)
+  function shown(price, rate, country) {
+    return usdMode() && rate ? price / rate : inPref(price, rate, country);
+  }
+  var pickCountry = function (p) { return p.country || String(p.k || "").split("|")[0]; };
 
   function esc(s) {
     return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) {
@@ -112,7 +125,7 @@
 
   function amount(country, lines) {
     var s = status(country, lines);
-    return s.pick ? shown(s.pick.price, s.pick.rate) : null;
+    return s.pick ? shown(s.pick.price, s.pick.rate, pickCountry(s.pick)) : null;
   }
 
   function choose(country, lines, index) {
@@ -120,7 +133,7 @@
     var m = s.methods[index];
     if (!m) return;
     writePick({
-      k: keyOf(country, lines),
+      k: keyOf(country, lines), country: country,
       carrier: m.carrier, aging: m.aging, price: m.price,
       currency: s.currency, decimals: s.decimals, rate: s.rate
     });
@@ -133,14 +146,15 @@
     if (s.state === "loading") return '<p class="shipnote">' + esc(tr("loading")) + "</p>";
     if (s.state === "err") return '<div class="shipbox"><p class="shipnote">' + esc(tr("err")) + '</p><button type="button" class="shipopt" data-ship-retry="1">' + esc(tr("retry")) + "</button></div>";
     if (s.state === "tax") return '<div class="shipbox"><p class="shipnote">' + esc(tr("taxUnknown")) + "</p></div>";
-    var dec = usdMode() ? 2 : s.decimals;
-    var label = usdMode() ? "$" : s.currency;
+    var pc = prefCountry(), other = !usdMode() && STORE[pc] && pc !== country;
+    var dec = usdMode() ? 2 : other ? STORE[pc][1] : s.decimals;
+    var label = usdMode() ? "$" : other ? STORE[pc][2] : s.currency;
     var list = s.methods.map(function (m, i) {
       var on = s.pick && s.pick.carrier === m.carrier && s.pick.price === m.price;
       return '<button type="button" class="shipopt' + (on ? " on" : "") + '" data-ship="' + i + '">' +
         '<span class="shipname">' + esc(m.carrier) + '</span>' +
         (m.aging ? '<span class="shipaging">' + esc(tr("aging")) + ": " + esc(m.aging) + "</span>" : "") +
-        '<strong class="shipprice">' + Number(shown(m.price, s.rate)).toFixed(dec) + " " + esc(label) + "</strong>" +
+        '<strong class="shipprice">' + Number(shown(m.price, s.rate, country)).toFixed(dec) + " " + esc(label) + "</strong>" +
         "</button>";
     }).join("");
     if (!s.methods.length) return '<div class="shipbox"><p class="shipnote">' + esc(tr("err")) + '</p><button type="button" class="shipopt" data-ship-retry="1">' + esc(tr("retry")) + "</button></div>";
@@ -216,6 +230,8 @@
 
   window.ShowbizShip = {
     available: available,
+    // السعر المختار بعملة التفضيلات (بدون الدولار): هذا اللي يقارنه الوسيط بالطلب
+    inPref: function (pick) { return pick ? inPref(pick.price, pick.rate, pickCountry(pick)) : null; },
     status: status,
     amount: amount,
     html: html,
