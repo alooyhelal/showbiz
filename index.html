@@ -3,9 +3,9 @@
 <head>
 <link rel="icon" type="image/jpeg" href="assets/showbiz-logo.jpg">
 <meta charset="UTF-8">
-<!--sb-build--><script>window.SB_BUILD="v219";(function(){var h=document.documentElement,s=function(){h.style.visibility=""};try{h.style.visibility="hidden";setTimeout(s,1500);var u=new URL(location.href);if(u.searchParams.has("_v")){u.searchParams.delete("_v");history.replaceState(null,"",u.pathname+u.search+u.hash);}fetch("build.json?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.json():null}).then(function(j){var k="sb_build_reload";if(!j||!j.v||j.v===window.SB_BUILD||sessionStorage.getItem(k)===j.v)return s();sessionStorage.setItem(k,j.v);var n=new URL(location.href);n.searchParams.set("_v",j.v);location.replace(n.href);}).catch(s);}catch(e){s()}})();</script><!--/sb-build-->
+<!--sb-build--><script>window.SB_BUILD="v220";(function(){var h=document.documentElement,s=function(){h.style.visibility=""};try{h.style.visibility="hidden";setTimeout(s,1500);var u=new URL(location.href);if(u.searchParams.has("_v")){u.searchParams.delete("_v");history.replaceState(null,"",u.pathname+u.search+u.hash);}fetch("build.json?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.json():null}).then(function(j){var k="sb_build_reload";if(!j||!j.v||j.v===window.SB_BUILD||sessionStorage.getItem(k)===j.v)return s();sessionStorage.setItem(k,j.v);var n=new URL(location.href);n.searchParams.set("_v",j.v);location.replace(n.href);}).catch(s);}catch(e){s()}})();</script><!--/sb-build-->
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://unpkg.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; media-src 'self' blob: https:; connect-src 'self' https://fgfteqzwmtxiluqvtrak.supabase.co wss://fgfteqzwmtxiluqvtrak.supabase.co https://shrill-math-8abeshowbiz-api.alooyhelal.workers.dev; object-src 'none'; base-uri 'self'; form-action 'self'">
-<link rel="stylesheet" href="theme.css?v=v219">
+<link rel="stylesheet" href="theme.css?v=v220">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <title>Showbiz | تسوّق أونلاين في الخليج</title>
 <meta name="description" content="Showbiz: سيارات وإلكترونيات وملابس وأحذية وساعات وعطور وألعاب ومنزل، بأسعار بعملتك المحلية، وتوصيل لدول الخليج.">
@@ -522,7 +522,7 @@
   .rv-star.on { color:var(--orange); }
   .stars { color:var(--orange); }
 </style>
-<link rel="stylesheet" href="polish.css?v=v219">
+<link rel="stylesheet" href="polish.css?v=v220">
 </head>
 <body>
 
@@ -605,18 +605,18 @@
 </div>
 
 <!-- السكربتات بعد محتوى الصفحة: الصفحة تطلع قبل ما تخلص تنزل -->
-<script src="version.js?v=v219"></script>
-<script src="shared.js?v=v219"></script>
-<script src="cj-fetch.js?v=v219"></script>
-<script src="auth-modal.js?v=v219"></script>
-<script src="popular.js?v=v219"></script>
-<script src="flags.js?v=v219"></script>
-<script src="currency-logos.js?v=v219"></script>
-<script src="shipping.js?v=v219"></script>
-<script src="coupon.js?v=v219"></script>
-<script src="ui.js?v=v219"></script>
-<script src="strips.js?v=v219"></script>
-<script src="locations.js?v=v219"></script>
+<script src="version.js?v=v220"></script>
+<script src="shared.js?v=v220"></script>
+<script src="cj-fetch.js?v=v220"></script>
+<script src="auth-modal.js?v=v220"></script>
+<script src="popular.js?v=v220"></script>
+<script src="flags.js?v=v220"></script>
+<script src="currency-logos.js?v=v220"></script>
+<script src="shipping.js?v=v220"></script>
+<script src="coupon.js?v=v220"></script>
+<script src="ui.js?v=v220"></script>
+<script src="strips.js?v=v220"></script>
+<script src="locations.js?v=v220"></script>
 <script>try { history.scrollRestoration = "manual"; } catch (e) {}</script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.50.0/dist/umd/supabase.js" integrity="sha384-K0oxqktRvaThvYgGL4G+OK2Ih6VS6Uyu7j3+7WJgp/uWM0Yv6Xi4YEiw0BB+mPfi" crossorigin="anonymous" onerror="document.write('<script src=\'https://unpkg.com/@supabase/supabase-js@2.50.0/dist/umd/supabase.js\' integrity=\'sha384-K0oxqktRvaThvYgGL4G+OK2Ih6VS6Uyu7j3+7WJgp/uWM0Yv6Xi4YEiw0BB+mPfi\' crossorigin=\'anonymous\'><\/script>')"></script>
 <script>
@@ -766,7 +766,7 @@
   } catch (e) { saleCached = []; }
   products = saleCached.slice();
   // adsReady: إعدادات الرئيسية وصلت، catsReady: الفئات وصلت، streaming: لسا فيه دفعات منتجات جاية
-  let adsReady = false, catsReady = false, streaming = true, eagerLeft = 0;
+  let adsReady = false, catsReady = false, streaming = true, eagerLeft = 0, loadFull = false;
   const prodCtl = {};
   // البطاقات اللي تلمع قريبة من الشاشة (طولاً وعرضاً): نطلب الدفعتين اللي بعد
   // البحث والترتيب والفئات (غير كل المنتجات) يحتاجون القائمة كاملة: نكمل التحميل كله
@@ -921,7 +921,27 @@
   const cartCount = () => state.cart.reduce((s, i) => s + i.qty, 0);
   // المنتجات غير المحددة في السلة تبقى فيها لكن ما تدخل في الحساب
   const isSelected = (l) => !(state.unsel || []).includes(l.vid);
-  const selLines = () => cartLines().filter(l => isSelected(l) && !l.v.unavailable);
+  // المنتجات اللي ما تتشحن (لدولة العنوان المختار، وقبل العنوان لدولة التفضيلات): نفس السلة الأساسية
+  let nsKey = "", nsDone = "", nsC = null, nsSet = new Set(), nsTry = 0;
+  const nsCountry = () => { const a = selectedAddr(); return a ? a.country : state.country; };
+  function syncNoShipSide() {
+    const c = nsCountry();
+    const vids = cartLines().filter(l => !l.v.unavailable).map(l => l.vid).sort();
+    const key = c && vids.length ? c + "|" + vids.join(",") : "";
+    if (key === nsKey) return;
+    nsKey = key; nsTry = 0;
+    if (!key) { nsC = null; nsSet = new Set(); nsDone = key; return; }
+    const ask = () => ShowbizShip.available(c, vids).then(map => {
+      if (nsKey !== key) return;
+      if (!map && nsTry < 2) { nsTry++; setTimeout(() => { if (nsKey === key) ask(); }, 1500 * nsTry); return; }
+      nsC = c; nsSet = new Set(map ? vids.filter(v => map[v] === false) : []); nsDone = key;
+      if (window.ShowbizUI && ShowbizUI.redraw) ShowbizUI.redraw();
+    });
+    ask();
+  }
+  const noShipPending = () => nsDone !== nsKey;
+  const isNoShip = (l) => !l.v.unavailable && !!nsC && nsC === nsCountry() && nsSet.has(l.vid);
+  const selLines = () => cartLines().filter(l => isSelected(l) && !l.v.unavailable && !isNoShip(l));
   const hasOutLines = () => cartLines().some(l => l.v.unavailable);
   const subtotalUSD = () => selLines().reduce((s, l) => s + l.v.price * l.qty, 0);
   // كوبون الخصم: الحساب في coupon.js (نفسه في السلة الجانبية وصفحة الدفع)
@@ -1107,6 +1127,8 @@
     job.then(async (res) => {
       await shipP;
       streaming = false;
+      // الأقسام تنشال حسب المنتجات اللي وصلت بس إذا وصلت كلها بدون خطأ
+      loadFull = !res.error && res.products.length > 0;
       // خلص الجلب: المحفوظ اللي ما وصل ما عاد موجود
       saleCached = [];
       products = products.filter(p => !p._c); if (Array.isArray(mainProducts)) mainProducts = mainProducts.filter(p => !p._c);
@@ -1639,7 +1661,15 @@
     }
     return { data: out, error: null };
   }
+  // الأقسام تنعاد لين 3 مرات لو فشل الجلب، عشان القائمة ما تطلع بدونها
   async function loadDbCategories() {
+    for (let i = 0; i < 3; i++) {
+      await loadDbCategoriesOnce();
+      if (dbById && dbMap) return;
+      await new Promise(r => setTimeout(r, 1200 * (i + 1)));
+    }
+  }
+  async function loadDbCategoriesOnce() {
     try {
       const COLS = "id,parent_id,name_ar,name_en,position,hidden,hide_products,kind,slug";
       const order = (q) => q.order("position", { ascending: true });
@@ -1755,7 +1785,8 @@
   // الفئة اللي ما فيها ولا منتج (لا فيها ولا في فرعياتها) ما تظهر للزوار. أثناء التحميل نعتمد على ربط المنتجات بالفئات عشان ما تختفي وترجع
   function pruneEmpty() {
     const have = new Set();
-    const live = !streaming ? new Set(products.map(p => String(p.pid))) : null;
+    // لو التحميل وقف بالنص (رفض أو انقطاع) نعتمد على ربط المنتجات بالفئات، فما تختفي الأقسام
+    const live = !streaming && loadFull ? new Set(products.map(p => String(p.pid))) : null;
     dbMap.forEach((ids, pid) => { if (!live || live.has(pid)) ids.forEach(id => have.add(String(id))); });
     const keep = (n) => { n.kids = n.kids.filter(keep); return n.kids.length > 0 || n.direct.length > 0 || have.has(String(n.id)); };
     catRoot.kids = catRoot.kids.filter(keep);
@@ -3516,6 +3547,6 @@ women: `<g class="mv hang"><path d="M28 44h44q4 0 4 4l-4 28q-1 5-6 5H34q-5 0-6-5
     recheckCoupon();
   }
 </script>
-<script src="row-arrows.js?v=v219"></script>
+<script src="row-arrows.js?v=v220"></script>
 </body>
 </html>
