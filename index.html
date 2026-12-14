@@ -3,9 +3,9 @@
 <head>
 <link rel="icon" type="image/jpeg" href="assets/showbiz-logo.jpg">
 <meta charset="UTF-8">
-<!--sb-build--><script>window.SB_BUILD="v225";(function(){var h=document.documentElement,s=function(){h.style.visibility=""};try{h.style.visibility="hidden";setTimeout(s,1500);var u=new URL(location.href);if(u.searchParams.has("_v")){u.searchParams.delete("_v");history.replaceState(null,"",u.pathname+u.search+u.hash);}fetch("build.json?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.json():null}).then(function(j){var k="sb_build_reload";if(!j||!j.v||j.v===window.SB_BUILD||sessionStorage.getItem(k)===j.v)return s();sessionStorage.setItem(k,j.v);var n=new URL(location.href);n.searchParams.set("_v",j.v);location.replace(n.href);}).catch(s);}catch(e){s()}})();</script><!--/sb-build-->
+<!--sb-build--><script>window.SB_BUILD="v226";(function(){var h=document.documentElement,s=function(){h.style.visibility=""};try{h.style.visibility="hidden";setTimeout(s,1500);var u=new URL(location.href);if(u.searchParams.has("_v")){u.searchParams.delete("_v");history.replaceState(null,"",u.pathname+u.search+u.hash);}fetch("build.json?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.json():null}).then(function(j){var k="sb_build_reload";if(!j||!j.v||j.v===window.SB_BUILD||sessionStorage.getItem(k)===j.v)return s();sessionStorage.setItem(k,j.v);var n=new URL(location.href);n.searchParams.set("_v",j.v);location.replace(n.href);}).catch(s);}catch(e){s()}})();</script><!--/sb-build-->
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://unpkg.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; media-src 'self' blob: https:; connect-src 'self' https://fgfteqzwmtxiluqvtrak.supabase.co wss://fgfteqzwmtxiluqvtrak.supabase.co https://shrill-math-8abeshowbiz-api.alooyhelal.workers.dev; object-src 'none'; base-uri 'self'; form-action 'self'">
-<link rel="stylesheet" href="theme.css?v=v225">
+<link rel="stylesheet" href="theme.css?v=v226">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <title>Showbiz | تسوّق أونلاين في الخليج</title>
 <meta name="description" content="Showbiz: سيارات وإلكترونيات وملابس وأحذية وساعات وعطور وألعاب ومنزل، بأسعار بعملتك المحلية، وتوصيل لدول الخليج.">
@@ -522,7 +522,7 @@
   .rv-star.on { color:var(--orange); }
   .stars { color:var(--orange); }
 </style>
-<link rel="stylesheet" href="polish.css?v=v225">
+<link rel="stylesheet" href="polish.css?v=v226">
 </head>
 <body>
 
@@ -605,18 +605,18 @@
 </div>
 
 <!-- السكربتات بعد محتوى الصفحة: الصفحة تطلع قبل ما تخلص تنزل -->
-<script src="version.js?v=v225"></script>
-<script src="shared.js?v=v225"></script>
-<script src="cj-fetch.js?v=v225"></script>
-<script src="auth-modal.js?v=v225"></script>
-<script src="popular.js?v=v225"></script>
-<script src="flags.js?v=v225"></script>
-<script src="currency-logos.js?v=v225"></script>
-<script src="shipping.js?v=v225"></script>
-<script src="coupon.js?v=v225"></script>
-<script src="ui.js?v=v225"></script>
-<script src="strips.js?v=v225"></script>
-<script src="locations.js?v=v225"></script>
+<script src="version.js?v=v226"></script>
+<script src="shared.js?v=v226"></script>
+<script src="cj-fetch.js?v=v226"></script>
+<script src="auth-modal.js?v=v226"></script>
+<script src="popular.js?v=v226"></script>
+<script src="flags.js?v=v226"></script>
+<script src="currency-logos.js?v=v226"></script>
+<script src="shipping.js?v=v226"></script>
+<script src="coupon.js?v=v226"></script>
+<script src="ui.js?v=v226"></script>
+<script src="strips.js?v=v226"></script>
+<script src="locations.js?v=v226"></script>
 <script>try { history.scrollRestoration = "manual"; } catch (e) {}</script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.50.0/dist/umd/supabase.js" integrity="sha384-K0oxqktRvaThvYgGL4G+OK2Ih6VS6Uyu7j3+7WJgp/uWM0Yv6Xi4YEiw0BB+mPfi" crossorigin="anonymous" onerror="document.write('<script src=\'https://unpkg.com/@supabase/supabase-js@2.50.0/dist/umd/supabase.js\' integrity=\'sha384-K0oxqktRvaThvYgGL4G+OK2Ih6VS6Uyu7j3+7WJgp/uWM0Yv6Xi4YEiw0BB+mPfi\' crossorigin=\'anonymous\'><\/script>')"></script>
 <script>
@@ -3509,9 +3509,18 @@ women: `<g class="mv hang"><path d="M28 44h44q4 0 4 4l-4 28q-1 5-6 5H34q-5 0-6-5
   // (مثلاً أضفت عنوان في عناويني ورجعت للسلة)
   window.addEventListener("storage", (e) => {
     if (e.key && e.key.startsWith("showbiz_addr2_")) render();
+    if (e.key === "showbiz_state") { syncCartState(); render(); }
   });
-  window.addEventListener("pageshow", () => render());
-  document.addEventListener("visibilitychange", () => { if (!document.hidden) render(); });
+  // الرجوع من صفحة السلة: ناخذ العنوان والسلة المحفوظة هناك (عشان يطلع سعر الشحن المختار)
+  function syncCartState() {
+    let s = null;
+    try { s = JSON.parse(localStorage.getItem("showbiz_state") || "null"); } catch (e) {}
+    if (!s || typeof s !== "object") return;
+    ["addrId", "cart", "unsel", "coupon", "cpn", "note"].forEach(k => { if (k in s) state[k] = s[k]; });
+    if (window.ShowbizUI && ShowbizUI.redraw) ShowbizUI.redraw();
+  }
+  window.addEventListener("pageshow", () => { syncCartState(); render(); });
+  document.addEventListener("visibilitychange", () => { if (!document.hidden) { syncCartState(); render(); } });
 
   // تغيّر الجلسة (دخول أو خروج من صفحة أخرى)
   sb.auth.onAuthStateChange(async (event) => {
@@ -3565,6 +3574,6 @@ women: `<g class="mv hang"><path d="M28 44h44q4 0 4 4l-4 28q-1 5-6 5H34q-5 0-6-5
     recheckCoupon();
   }
 </script>
-<script src="row-arrows.js?v=v225"></script>
+<script src="row-arrows.js?v=v226"></script>
 </body>
 </html>
