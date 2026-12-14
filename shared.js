@@ -417,8 +417,11 @@ window.ShowbizSbLock = (function () {
       g.classList.toggle("open", on);
       // تنزل القائمة لحالها لين تبين آخر فئة فرعية (وعنوان القسم يبقى ظاهر)
       if (on && side.scrollHeight > side.clientHeight) requestAnimationFrame(function () {
+        // وقسمين مسكّرين تحته، عشان يبين إن القائمة ما خلصت
+        var end = g;
+        for (var i = 0; i < 2 && end.nextElementSibling; i++) end = end.nextElementSibling;
         var br = side.getBoundingClientRect(), gr = g.getBoundingClientRect();
-        var d = Math.min(gr.bottom - (br.bottom - 16), gr.top - br.top - 8);
+        var d = Math.min(end.getBoundingClientRect().bottom - (br.bottom - 16), gr.top - br.top - 8);
         if (d > 0) side.scrollBy({ top: d, behavior: "smooth" });
       });
     });
