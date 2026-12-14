@@ -3,9 +3,9 @@
 <head>
 <link rel="icon" type="image/jpeg" href="assets/showbiz-logo.jpg">
 <meta charset="UTF-8">
-<!--sb-build--><script>window.SB_BUILD="v214";(function(){var h=document.documentElement,s=function(){h.style.visibility=""};try{h.style.visibility="hidden";setTimeout(s,1500);var u=new URL(location.href);if(u.searchParams.has("_v")){u.searchParams.delete("_v");history.replaceState(null,"",u.pathname+u.search+u.hash);}fetch("build.json?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.json():null}).then(function(j){var k="sb_build_reload";if(!j||!j.v||j.v===window.SB_BUILD||sessionStorage.getItem(k)===j.v)return s();sessionStorage.setItem(k,j.v);var n=new URL(location.href);n.searchParams.set("_v",j.v);location.replace(n.href);}).catch(s);}catch(e){s()}})();</script><!--/sb-build-->
+<!--sb-build--><script>window.SB_BUILD="v215";(function(){var h=document.documentElement,s=function(){h.style.visibility=""};try{h.style.visibility="hidden";setTimeout(s,1500);var u=new URL(location.href);if(u.searchParams.has("_v")){u.searchParams.delete("_v");history.replaceState(null,"",u.pathname+u.search+u.hash);}fetch("build.json?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.json():null}).then(function(j){var k="sb_build_reload";if(!j||!j.v||j.v===window.SB_BUILD||sessionStorage.getItem(k)===j.v)return s();sessionStorage.setItem(k,j.v);var n=new URL(location.href);n.searchParams.set("_v",j.v);location.replace(n.href);}).catch(s);}catch(e){s()}})();</script><!--/sb-build-->
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://unpkg.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; media-src 'self' blob: https:; connect-src 'self' https://fgfteqzwmtxiluqvtrak.supabase.co wss://fgfteqzwmtxiluqvtrak.supabase.co https://shrill-math-8abeshowbiz-api.alooyhelal.workers.dev; object-src 'none'; base-uri 'self'; form-action 'self'">
-<link rel="stylesheet" href="theme.css?v=v214">
+<link rel="stylesheet" href="theme.css?v=v215">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <title>Showbiz | تسوّق أونلاين في الخليج</title>
 <meta name="description" content="Showbiz: سيارات وإلكترونيات وملابس وأحذية وساعات وعطور وألعاب ومنزل، بأسعار بعملتك المحلية، وتوصيل لدول الخليج.">
@@ -522,7 +522,7 @@
   .rv-star.on { color:var(--orange); }
   .stars { color:var(--orange); }
 </style>
-<link rel="stylesheet" href="polish.css?v=v214">
+<link rel="stylesheet" href="polish.css?v=v215">
 </head>
 <body>
 
@@ -605,18 +605,18 @@
 </div>
 
 <!-- السكربتات بعد محتوى الصفحة: الصفحة تطلع قبل ما تخلص تنزل -->
-<script src="version.js?v=v214"></script>
-<script src="shared.js?v=v214"></script>
-<script src="cj-fetch.js?v=v214"></script>
-<script src="auth-modal.js?v=v214"></script>
-<script src="popular.js?v=v214"></script>
-<script src="flags.js?v=v214"></script>
-<script src="currency-logos.js?v=v214"></script>
-<script src="shipping.js?v=v214"></script>
-<script src="coupon.js?v=v214"></script>
-<script src="ui.js?v=v214"></script>
-<script src="strips.js?v=v214"></script>
-<script src="locations.js?v=v214"></script>
+<script src="version.js?v=v215"></script>
+<script src="shared.js?v=v215"></script>
+<script src="cj-fetch.js?v=v215"></script>
+<script src="auth-modal.js?v=v215"></script>
+<script src="popular.js?v=v215"></script>
+<script src="flags.js?v=v215"></script>
+<script src="currency-logos.js?v=v215"></script>
+<script src="shipping.js?v=v215"></script>
+<script src="coupon.js?v=v215"></script>
+<script src="ui.js?v=v215"></script>
+<script src="strips.js?v=v215"></script>
+<script src="locations.js?v=v215"></script>
 <script>try { history.scrollRestoration = "manual"; } catch (e) {}</script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.50.0/dist/umd/supabase.js" integrity="sha384-K0oxqktRvaThvYgGL4G+OK2Ih6VS6Uyu7j3+7WJgp/uWM0Yv6Xi4YEiw0BB+mPfi" crossorigin="anonymous" onerror="document.write('<script src=\'https://unpkg.com/@supabase/supabase-js@2.50.0/dist/umd/supabase.js\' integrity=\'sha384-K0oxqktRvaThvYgGL4G+OK2Ih6VS6Uyu7j3+7WJgp/uWM0Yv6Xi4YEiw0BB+mPfi\' crossorigin=\'anonymous\'><\/script>')"></script>
 <script>
@@ -705,6 +705,45 @@
     }
   };
 
+  // ===== المنتجات حسب الدولة: الخيارات اللي ما تتشحن لدولة الزائر تنشال (الوسيط يفحصها بالخلفية) =====
+  const NOSHIP_KEY = "showbiz_noship_";
+  let noShip = { c: null, set: new Set(), ready: false }, noShipWait = null, reShip = () => {};
+  function noShipCache(c) {
+    try { const x = JSON.parse(localStorage.getItem(NOSHIP_KEY + c) || "null"); return x && Array.isArray(x.no) && Date.now() - (x.t || 0) < 6 * 36e5 ? x : null; } catch (e) { return null; }
+  }
+  // أول مرة لدولة ننتظر القائمة (5 ثواني بالكثير، وبعدها تطلع كل المنتجات). المحفوظ بالجهاز يطلع على طول ويتحدّث بهدوء
+  const noShipMem = {}, noShipReq = {};
+  function useNoShip(c, list) { noShipMem[c] = new Set(list.map(String)); if (state.country === c) noShip = { c, set: noShipMem[c], ready: true }; }
+  function loadNoShip(c) {
+    if (noShipMem[c]) { useNoShip(c, [...noShipMem[c]]); return Promise.resolve(); }
+    if (noShipReq[c]) return noShipReq[c];
+    const cached = noShipCache(c);
+    if (cached) useNoShip(c, cached.no);
+    const req = fetch(WORKER_URL + "?action=availmap&country=" + encodeURIComponent(c))
+      .then(r => r.ok ? r.json() : null).catch(() => null)
+      .then(d => {
+        if (!d || !Array.isArray(d.no)) return;
+        try { localStorage.setItem(NOSHIP_KEY + c, JSON.stringify({ t: Date.now(), no: d.no })); } catch (e) {}
+        const was = noShipMem[c] ? [...noShipMem[c]].sort().join(",") : null;
+        useNoShip(c, d.no);
+        if (was !== null && was !== [...noShipMem[c]].sort().join(",") && state.country === c) reShip();
+      });
+    const p = (cached ? Promise.resolve() : Promise.race([req, new Promise(r => setTimeout(r, 5000))]))
+      .then(() => { if (!noShipMem[c]) useNoShip(c, []); });
+    noShipReq[c] = p;
+    return p;
+  }
+  // يشيل من المنتج الخيارات اللي ما تتشحن للدولة المختارة (المنتج اللي ما يبقى له خيار يختفي)
+  function shipCut(p) {
+    if (noShip.c !== state.country) {
+      const c = state.country;
+      if (noShipWait !== c) { noShipWait = c; loadNoShip(c).then(() => { noShipWait = null; reShip(); }); }
+      return p;
+    }
+    if (noShip.set.size) p.variants = p.variants.filter(v => !noShip.set.has(String(v.vid)));
+    return p;
+  }
+
   // ===== الحالة =====
   let state = { country:"BH", lang:"ar", cart:[], addrId:null, seen:false, coupon:null, cpn:null, unsel:[] };
   try { Object.assign(state, JSON.parse(localStorage.getItem("showbiz_state") || "{}")); } catch (e) {}
@@ -722,7 +761,8 @@
   let saleCached = [];
   try {
     const sc = JSON.parse(localStorage.getItem(SALE_CACHE) || "null");
-    if (sc && Array.isArray(sc.items) && Date.now() - (sc.t || 0) < 7 * 864e5) saleCached = sc.items.filter(p => p && p.pid && Array.isArray(p.variants) && p.variants.length).map(p => (p._c = 1, p));
+    let ctry0 = "BH"; try { ctry0 = JSON.parse(localStorage.getItem("showbiz_state") || "{}").country || "BH"; } catch (e) {}
+    if (sc && Array.isArray(sc.items) && (sc.c || "BH") === ctry0 && Date.now() - (sc.t || 0) < 7 * 864e5) saleCached = sc.items.filter(p => p && p.pid && Array.isArray(p.variants) && p.variants.length).map(p => (p._c = 1, p));
   } catch (e) { saleCached = []; }
   products = saleCached.slice();
   // adsReady: إعدادات الرئيسية وصلت، catsReady: الفئات وصلت، streaming: لسا فيه دفعات منتجات جاية
@@ -1024,23 +1064,34 @@
     const CACHE_KEY = "showbiz_products_v1";
     let firstDone;
     const first = new Promise((r) => { firstDone = r; });
+    // ننتظر قائمة الدولة قبل أول عرض، عشان ما يطلع منتج ما يتشحن ويختفي
+    const shipP = loadNoShip(state.country);
+    let lastList = null;
     const take = (list) => {
       arrived = new Set(list.map(x => String(x && x.pid)));
-      const ps = list.map(x => applyDisc(normalizeProduct(x))).filter(p => p.variants.length > 0);
+      const ps = list.map(x => applyDisc(shipCut(normalizeProduct(x)))).filter(p => p.variants.length > 0);
       if (!ps.length) return false;
       rawCount = list.length;
       // منتجات الخصم المحفوظة تبقى لين يوصل الجديد حقها (واللي انطلب ورجع بدونه ينشال)
-      const keep = saleCached.filter(p => !arrived.has(String(p.pid)) && !(prodCtl.isDone && prodCtl.isDone(p.pid)));
+      const keep = saleCached.filter(p => !arrived.has(String(p.pid)) && !(prodCtl.isDone && prodCtl.isDone(p.pid))).map(shipCut).filter(p => p.variants.length > 0);
       if (cjMode) mainProducts = ps.concat(keep); else products = ps.concat(keep);
       saveSaleCache();
       return true;
     };
     // أول دفعتين على طول، والباقي يتحمّل لما الزائر يوصل للبطاقات اللي تلمع (أو كله إذا بحث أو رتّب أو فتح فئة)
-    const job = ShowbizCJ.fetchAll(WORKER_URL, (list) => {
-      if (!take(list)) return;
+    const onList = (list) => {
+      lastList = list;
+      if (!noShip.ready || !take(list)) return;
       if (loaded) { if (!cjMode && view === "shop") { buildCatRoot(); refreshShop(); } }
       else firstDone();
-    }, { first: 2, ctl: prodCtl, prio: async (pids) => {
+    };
+    shipP.then(() => { if (lastList) onList(lastList); });
+    // تغيّرت الدولة (أو وصلت قائمتها الجديدة): نعيد بناء المنتجات من آخر قائمة وصلت
+    reShip = () => {
+      if (!lastList || !noShip.ready || !take(lastList)) return;
+      if (loaded && !cjMode) { buildCatRoot(); if (view === "shop") refreshShop(); else render(); }
+    };
+    const job = ShowbizCJ.fetchAll(WORKER_URL, onList, { first: 2, ctl: prodCtl, prio: async (pids) => {
       // قبل ما نجيب التفاصيل: منتجات الخصومات وأول الأقسام تتقدّم، فتطلع أول شي
       cjPids = pids;
       await Promise.all([adP, catsP, discP].map(x => x && Promise.resolve(x).catch(() => {})));
@@ -1051,7 +1102,8 @@
       if (prodCtl.want) prodCtl.want(list);
       return list;
     } }).catch((e) => ({ products: [], error: String((e && e.message) || e) }));
-    job.then((res) => {
+    job.then(async (res) => {
+      await shipP;
       streaming = false;
       // خلص الجلب: المحفوظ اللي ما وصل ما عاد موجود
       saleCached = [];
@@ -2014,7 +2066,7 @@
       saveT = 0;
       const items = products.filter(p => !p._c && cmpUSD(p) > 0).slice(0, 22);
       if (!items.length) return;
-      try { localStorage.setItem(SALE_CACHE, JSON.stringify({ t: Date.now(), items })); } catch (e) { /* التخزين ممتلئ */ }
+      try { localStorage.setItem(SALE_CACHE, JSON.stringify({ t: Date.now(), c: state.country, items })); } catch (e) { /* التخزين ممتلئ */ }
     }, 1500);
   }
   function prodEmpty(b) { return blockReady(b) && (!blockTitle(b) || (!blockList(b).length && (!streaming || (blockKnown(b) && !blockPids(b, 1).length)))); }
@@ -3201,6 +3253,7 @@ women: `<g class="mv hang"><path d="M28 44h44q4 0 4 4l-4 28q-1 5-6 5H34q-5 0-6-5
     if (code === "USD") { state.cur = "USD"; save(); render(); return; }
     state.cur = null;
     state.country = code; state.addrId = null; save();
+    loadNoShip(code).then(() => reShip());
     if (me) { try { await sb.auth.updateUser({ data: { preferred_country: code } }); } catch (e) {} }
     render();
   }
@@ -3453,6 +3506,6 @@ women: `<g class="mv hang"><path d="M28 44h44q4 0 4 4l-4 28q-1 5-6 5H34q-5 0-6-5
   loadProducts();
   recheckCoupon();
 </script>
-<script src="row-arrows.js?v=v214"></script>
+<script src="row-arrows.js?v=v215"></script>
 </body>
 </html>
