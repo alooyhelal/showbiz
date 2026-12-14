@@ -563,16 +563,14 @@ window.ShowbizSbLock = (function () {
     ];
     var onKey = page === "index.html" ? (dockOn || "home")
       : (/^(account|addresses|orders|delete-account|login|signup|forgot)\.html$/.test(page) ? "acct" : (page === "cart.html" ? "cart" : ""));
-    var st = readJSON("showbiz_state", {});
-    var n = Array.isArray(st.cart) ? st.cart.reduce(function (a, l) { return a + (Number(l.qty) || 0); }, 0) : 0;
+    // زر السلة بدون عدد (العدد بأيقونة السلة فوق)
     var nav = document.createElement("nav");
     nav.id = "sbDock"; nav.className = "sbdock"; nav.setAttribute("aria-label", "Navigation");
     nav.innerHTML = items.map(function (it) {
       var cls = it.key === onKey ? " on" : "";
-      var badge = it.key === "cart" && n > 0 ? '<span class="bd">' + n + "</span>" : "";
       return '<a href="' + it.href + '" data-dk="' + it.key + '" class="tab' + cls + '"' + (it.hide ? " hidden" : "") + ">" +
         '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + DOCK_SVG[it.ic] + "</svg>" +
-        badge + '<span class="tl">' + it.label + "</span></a>";
+        '<span class="tl">' + it.label + "</span></a>";
     }).join("");
     b.appendChild(nav);
     b.classList.add("has-dock");

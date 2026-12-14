@@ -2,9 +2,9 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
-<!--sb-build--><script>window.SB_BUILD="v217";(function(){var h=document.documentElement,s=function(){h.style.visibility=""};try{h.style.visibility="hidden";setTimeout(s,1500);var u=new URL(location.href);if(u.searchParams.has("_v")){u.searchParams.delete("_v");history.replaceState(null,"",u.pathname+u.search+u.hash);}fetch("build.json?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.json():null}).then(function(j){var k="sb_build_reload";if(!j||!j.v||j.v===window.SB_BUILD||sessionStorage.getItem(k)===j.v)return s();sessionStorage.setItem(k,j.v);var n=new URL(location.href);n.searchParams.set("_v",j.v);location.replace(n.href);}).catch(s);}catch(e){s()}})();</script><!--/sb-build-->
+<!--sb-build--><script>window.SB_BUILD="v218";(function(){var h=document.documentElement,s=function(){h.style.visibility=""};try{h.style.visibility="hidden";setTimeout(s,1500);var u=new URL(location.href);if(u.searchParams.has("_v")){u.searchParams.delete("_v");history.replaceState(null,"",u.pathname+u.search+u.hash);}fetch("build.json?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.json():null}).then(function(j){var k="sb_build_reload";if(!j||!j.v||j.v===window.SB_BUILD||sessionStorage.getItem(k)===j.v)return s();sessionStorage.setItem(k,j.v);var n=new URL(location.href);n.searchParams.set("_v",j.v);location.replace(n.href);}).catch(s);}catch(e){s()}})();</script><!--/sb-build-->
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://unpkg.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; media-src 'self' blob: https:; connect-src 'self' https://fgfteqzwmtxiluqvtrak.supabase.co wss://fgfteqzwmtxiluqvtrak.supabase.co https://shrill-math-8abeshowbiz-api.alooyhelal.workers.dev; object-src 'none'; base-uri 'self'; form-action 'self'">
-<link rel="stylesheet" href="theme.css?v=v217">
+<link rel="stylesheet" href="theme.css?v=v218">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover, maximum-scale=1, user-scalable=no">
 <title>Showbiz — السلة والدفع</title>
 <style>
@@ -44,6 +44,11 @@
   .step.done { color:var(--fg); }
   .step.done .sn { background:#2f6b4f; color:#fff; }
   .step.later { opacity:.45; }
+  .panel.noship { border-color:#ff5d6c; }
+  .panel.noship .sect-title { color:#ff5d6c; }
+  .noship-n { font-size:13px; margin:-4px 0 8px; }
+  button.step { font:inherit; font-size:12px; cursor:pointer; -webkit-tap-highlight-color:transparent; }
+  .step.open { color:var(--fg); }
 
   .panel { background:var(--card); border:1px solid var(--line); border-radius:18px; padding:14px; margin-bottom:12px; }
   .sect-title { font-size:15px; font-weight:800; margin:0 0 10px; }
@@ -132,9 +137,9 @@
   .applepay { background:#000 !important; color:#fff !important; display:inline-flex; align-items:center; justify-content:center; gap:6px; }
   .applepay svg { width:16px; height:18px; fill:#fff; }
   .terms a { color:var(--orange); }
-  .done { text-align:center; padding:34px 12px; }
-  .done .big { font-size:44px; }
-  .done h2 { margin:10px 0 6px; font-size:19px; }
+  .panel.done { text-align:center; padding:34px 12px; }
+  .panel.done .big { font-size:44px; }
+  .panel.done h2 { margin:10px 0 6px; font-size:19px; }
 
   /* حجب الخلفية ونافذة إضافة العنوان */
   .overlay { position:fixed; inset:0; background:color-mix(in srgb, var(--sb-bg-2) 55%, transparent); -webkit-backdrop-filter:blur(6px); backdrop-filter:blur(6px); display:flex; align-items:flex-end; justify-content:center; z-index:20; overflow:auto; }
@@ -189,16 +194,16 @@
 </div>
 
 <!-- السكربتات بعد محتوى الصفحة: الصفحة تطلع قبل ما تخلص تنزل -->
-<script src="version.js?v=v217"></script>
-<script src="shared.js?v=v217"></script>
-<script src="auth-modal.js?v=v217"></script>
-<script src="flags.js?v=v217"></script>
-<script src="currency-logos.js?v=v217"></script>
-<script src="shipping.js?v=v217"></script>
-<script src="coupon.js?v=v217"></script>
-<script src="ui.js?v=v217"></script>
-<script src="locations.js?v=v217"></script>
-<script src="addr-fields.js?v=v217"></script>
+<script src="version.js?v=v218"></script>
+<script src="shared.js?v=v218"></script>
+<script src="auth-modal.js?v=v218"></script>
+<script src="flags.js?v=v218"></script>
+<script src="currency-logos.js?v=v218"></script>
+<script src="shipping.js?v=v218"></script>
+<script src="coupon.js?v=v218"></script>
+<script src="ui.js?v=v218"></script>
+<script src="locations.js?v=v218"></script>
+<script src="addr-fields.js?v=v218"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.50.0/dist/umd/supabase.js" integrity="sha384-K0oxqktRvaThvYgGL4G+OK2Ih6VS6Uyu7j3+7WJgp/uWM0Yv6Xi4YEiw0BB+mPfi" crossorigin="anonymous" onerror="document.write('<script src=\'https://unpkg.com/@supabase/supabase-js@2.50.0/dist/umd/supabase.js\' integrity=\'sha384-K0oxqktRvaThvYgGL4G+OK2Ih6VS6Uyu7j3+7WJgp/uWM0Yv6Xi4YEiw0BB+mPfi\' crossorigin=\'anonymous\'><\/script>')"></script>
 <script>
   const SUPABASE_URL = "https://fgfteqzwmtxiluqvtrak.supabase.co";
@@ -221,7 +226,7 @@
     ar: {
       goLogin:"تسجيل الدخول", cartEmpty:"سلتك فارغة حالياً", snapMissing:"افتح الصفحة الرئيسية مرة وحدة عشان تتحدث السلة", emptyHint:"أضف منتجات من الموقع وترجع لها هنا", goStore:"تصفح المنتجات",
       s1:"السلة", s2:"العنوان", s3:"الدفع والتأكيد",
-      saved:"وفّرت", productsVal:"قيمة المنتجات", outOfStock:"غير متوفر", noShipAddr:"غير متوفر شحنه للعنوان المختار", someOut:"بعض المنتجات في سلتك غير متوفرة، أزلها للمتابعة إلى الدفع", discount:"الخصم", shipping:"الشحن", shipLater:"يُحسب بعد اختيار العنوان",
+      saved:"وفّرت", productsVal:"قيمة المنتجات", outOfStock:"غير متوفر", noShipAddr:"غير متوفر شحنه للعنوان المختار", noShipTitle:"بعض المنتجات اللي اخترتها غير متوفرة لعنوان الشحن المختار", noShipNote:"انشالت من الطلب وما انحسبت في الإجمالي، وتبقى في سلتك", shipWait:"جاري حساب الشحن...", someOut:"بعض المنتجات في سلتك غير متوفرة، أزلها للمتابعة إلى الدفع", discount:"الخصم", shipping:"الشحن", shipLater:"يُحسب بعد اختيار العنوان",
       freeMsg:"مبروك، شحنك مجاني لهذا الطلب", needShip:"اختر طريقة الشحن أولاً", unavail:"بعض المنتجات في سلتك غير متاحة للتوصيل إلى بلدك، احذفها أو غيّر البلد", availErr:"تعذر التحقق من توفر التوصيل، حاول مرة ثانية", grand:"الإجمالي", coupon:"عندي كود خصم", apply:"تطبيق", removeCoupon:"إزالة",
       badCoupon:"الكود غير صحيح", cpnBad:"الكود ( {c} ) غير صحيح", cpnExpired:"الكود ( {c} ) منتهي", cpnUsed:"الكود ( {c} ) مستخدم", cpnErr:"تعذر التحقق من الكود، جرّب مرة ثانية", cpnMin:"الكود ( {c} ) صالح للطلبات بمبلغ : {x} وما فوق", cpnLeft:"المتبقي للاستفادة من كود الخصم : {x}", cpnNoItems:"الكود ( {c} ) ما يشمل المنتجات اللي في سلتك", cpnPct:"الكود ( {c} ) تم تطبيق خصم بنسبة {p}%", cpnShip:"الكود ( {c} ) تم تطبيق الشحن المجاني لك",  toAddr:"متابعة للعنوان", toPay:"متابعة للدفع", keep:"متابعة التسوق", back2:"رجوع",
       addrTitle:"عنوان التوصيل", addrSelected:"دولة الطلب", addrOther:"عناوين دول أخرى",
@@ -243,7 +248,7 @@
     en: {
       goLogin:"Sign in", cartEmpty:"Your cart is empty", snapMissing:"Open the home page once so the cart can refresh", emptyHint:"Add products from the store and come back here", goStore:"Browse products",
       s1:"Cart", s2:"Address", s3:"Payment & confirm",
-      saved:"You saved", productsVal:"Products", outOfStock:"Out of stock", noShipAddr:"Not available for shipping to the selected address", someOut:"Some items in your cart are out of stock. Remove them to continue to checkout", discount:"Discount", shipping:"Shipping", shipLater:"Calculated after choosing an address",
+      saved:"You saved", productsVal:"Products", outOfStock:"Out of stock", noShipAddr:"Not available for shipping to the selected address", noShipTitle:"Some items you selected can't be shipped to the selected address", noShipNote:"They were removed from this order and not counted in the total. They stay in your cart.", shipWait:"Calculating shipping...", someOut:"Some items in your cart are out of stock. Remove them to continue to checkout", discount:"Discount", shipping:"Shipping", shipLater:"Calculated after choosing an address",
       freeMsg:"Congrats, your shipping is free on this order", needShip:"Choose a shipping method first", unavail:"Some items in your cart do not ship to your country. Remove them or change the country", availErr:"Could not verify delivery availability, please try again", grand:"Total", coupon:"Have a discount code?", apply:"Apply", removeCoupon:"Remove",
       badCoupon:"Invalid code", cpnBad:"Code ( {c} ) is invalid", cpnExpired:"Code ( {c} ) has expired", cpnUsed:"Code ( {c} ) has already been used", cpnErr:"Could not check the code. Try again.", cpnMin:"Code ( {c} ) is valid on orders of {x} or more", cpnLeft:"Add {x} more to use this discount code", cpnNoItems:"Code ( {c} ) does not cover the items in your cart", cpnPct:"Code ( {c} ) applied: {p}% off", cpnShip:"Code ( {c} ) applied: free shipping",  toAddr:"Continue to address", toPay:"Continue to payment", keep:"Keep shopping", back2:"Back",
       addrTitle:"Delivery address", addrSelected:"Order country", addrOther:"Other countries",
@@ -318,17 +323,23 @@
   // المنتجات غير المحددة تبقى في السلة لكن ما تدخل في الحساب والطلب
   const isSelected = (l) => !(state.unsel || []).includes(l.vid);
   // المنتجات اللي ما تتشحن لدولة العنوان المختار: تبقى بالسلة، بس ما تدخل بالطلب ولا بالحساب
-  let noShipC = null, noShipKey = "", noShipSet = new Set();
+  let noShipC = null, noShipKey = "", noShipSet = new Set(), noShipDone = "", noShipTry = 0;
   function syncNoShip() {
     const c = shipCountry();
     const vids = cartLines().filter(l => !l.v.unavailable).map(l => l.vid).sort();
     const key = c ? c + "|" + vids.join(",") : "";
     if (key === noShipKey) return;
     noShipKey = key;
-    if (!c || !vids.length) { noShipC = null; noShipSet = new Set(); return; }
+    noShipTry = 0;
+    if (!c || !vids.length) { noShipC = null; noShipSet = new Set(); noShipDone = key; return; }
+    askNoShip(c, vids, key);
+  }
+  function askNoShip(c, vids, key) {
     ShowbizShip.available(c, vids).then(map => {
       if (noShipKey !== key) return;
-      noShipC = c; noShipSet = new Set(map ? vids.filter(v => map[v] === false) : []);
+      // فشل الفحص: نعيد مرتين قبل ما نكمل بدونه
+      if (!map && noShipTry < 2) { noShipTry++; setTimeout(() => { if (noShipKey === key) askNoShip(c, vids, key); }, 1500 * noShipTry); return; }
+      noShipC = c; noShipSet = new Set(map ? vids.filter(v => map[v] === false) : []); noShipDone = key;
       render();
     });
   }
@@ -677,14 +688,21 @@
     render();
     window.scrollTo(0, 0);
   }
+  // أبعد خطوة وصلها الزائر: يقدر يرجع لها من الشريط، واللي بعدها مقفلة
+  const STEP_ORDER = ["cart", "address", "payment"];
+  let reached = 0;
+  try { reached = Number(sessionStorage.getItem("sb_cart_reached")) || 0; } catch (e) {}
   function stepsHTML() {
     if (step === "done") return "";
-    const order = ["cart", "address", "payment"];
-    const idx = order.indexOf(step);
+    const idx = STEP_ORDER.indexOf(step);
+    if (idx > reached) { reached = idx; try { sessionStorage.setItem("sb_cart_reached", String(reached)); } catch (e) {} }
     const labels = [t("s1"), t("s2"), t("s3")];
     return `<div class="steps">${labels.map((label, i) => {
-      const cls = i === idx ? "on" : i < idx ? "done" : "later";
-      return `<div class="step ${cls}"><span class="sn">${i < idx ? "✓" : i + 1}</span><span class="sl">${esc(label)}</span></div>`;
+      const cls = i === idx ? "on" : i < idx ? "done" : i <= reached ? "open" : "later";
+      const inner = `<span class="sn">${i < idx ? "✓" : i + 1}</span><span class="sl">${esc(label)}</span>`;
+      return i !== idx && i <= reached
+        ? `<button type="button" class="step ${cls}" data-a="goStep" data-s="${STEP_ORDER[i]}">${inner}</button>`
+        : `<div class="step ${cls}">${inner}</div>`;
     }).join("")}</div>`;
   }
 
@@ -709,13 +727,15 @@
     }
     // بدون عنوان ما نحسب الشحن: نعرض "يُحسب بعد اختيار العنوان"
     const ctry = (!free && withShip) ? shipCountry() : null;
+    // ما نطلب الشحن قبل ما يخلص فحص التوفر، عشان المنتجات اللي ما تتشحن ما تخرّب الحساب
+    const wait = !!ctry && noShipDone !== noShipKey;
     if (!free) {
-      const ship = ctry ? ShowbizShip.amount(ctry, shipLines()) : null;
-      rows += `<div class="row"><span>${t("shipping")}</span><span>${ship == null ? t("shipLater") : fmt(ship)}</span></div>`;
+      const ship = ctry && !wait ? ShowbizShip.amount(ctry, shipLines()) : null;
+      rows += `<div class="row"><span>${t("shipping")}</span><span>${wait ? t("shipWait") : ship == null ? t("shipLater") : fmt(ship)}</span></div>`;
       if (ship != null) total += ship;
     }
     rows += `<div class="row grand"><span>${t("grand")}</span><span>${fmt(total)}</span></div>`;
-    const methods = ctry ? ShowbizShip.html(ctry, shipLines()) : "";
+    const methods = ctry && !wait ? ShowbizShip.html(ctry, shipLines()) : "";
     return `<div class="totals">${rows}</div>${methods}`;
   }
 
@@ -760,7 +780,7 @@
   function noShipHTML() {
     const ls = cartLines().filter(l => isSelected(l) && isNoShip(l));
     if (!ls.length) return "";
-    return `<div class="panel"><div class="sect-title">${t("noShipAddr")}</div>` + ls.map(l => `
+    return `<div class="panel noship"><div class="sect-title">${t("noShipTitle")}</div><p class="muted noship-n">${t("noShipNote")}</p>` + ls.map(l => `
       <div class="line off out"><span class="chkoff" aria-hidden="true"></span><img src="${esc(l.v.image || l.p.image)}" alt="">
         <div class="info"><div class="name">${esc(pName(l.p))}</div>${l.v.key ? `<div class="var">${esc(variantLabel(l.v))}</div>` : ""}</div></div>`).join("") + `</div>`;
   }
@@ -906,7 +926,8 @@
     document.documentElement.dir = state.lang === "ar" ? "rtl" : "ltr";
     document.getElementById("backBtn").setAttribute("aria-label", t("back2"));
     const v = $("view");
-    if (step === "done") v.innerHTML = doneHTML();
+    // الطلب خلص: الطلب الجاي يبدأ من السلة
+    if (step === "done") { reached = 0; try { sessionStorage.removeItem("sb_cart_reached"); } catch (e) {} v.innerHTML = doneHTML(); }
     else if (step === "address") v.innerHTML = addressHTML();
     else if (step === "payment") v.innerHTML = payHTML();
     else v.innerHTML = cartHTML();
@@ -939,6 +960,12 @@
     if (a === "backCart") { setStep("cart"); return; }
     if (a === "toPay") { if (selectedAddr()) setStep("payment"); return; }
     if (a === "backAddr") { setStep("address"); return; }
+    if (a === "goStep") {
+      // الدفع يحتاج عنوان ومنتجات تتشحن، وإلا يوقف عند العنوان
+      const to = el.dataset.s;
+      setStep(to === "payment" && !(selectedAddr() && selLines().length) ? "address" : to);
+      return;
+    }
     if (a === "send") { sendOrder(); return; }
     if (a === "foldCpn") { folds.cpn = !folds.cpn; render(); return; }
     if (a === "foldNote") { folds.note = !folds.note; render(); return; }
