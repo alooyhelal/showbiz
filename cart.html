@@ -2,9 +2,9 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
-<!--sb-build--><script>window.SB_BUILD="v226";(function(){var h=document.documentElement,s=function(){h.style.visibility=""};try{h.style.visibility="hidden";setTimeout(s,1500);var u=new URL(location.href);if(u.searchParams.has("_v")){u.searchParams.delete("_v");history.replaceState(null,"",u.pathname+u.search+u.hash);}fetch("build.json?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.json():null}).then(function(j){var k="sb_build_reload";if(!j||!j.v||j.v===window.SB_BUILD||sessionStorage.getItem(k)===j.v)return s();sessionStorage.setItem(k,j.v);var n=new URL(location.href);n.searchParams.set("_v",j.v);location.replace(n.href);}).catch(s);}catch(e){s()}})();</script><!--/sb-build-->
+<!--sb-build--><script>window.SB_BUILD="v227";(function(){var h=document.documentElement,s=function(){h.style.visibility=""};try{h.style.visibility="hidden";setTimeout(s,1500);var u=new URL(location.href);if(u.searchParams.has("_v")){u.searchParams.delete("_v");history.replaceState(null,"",u.pathname+u.search+u.hash);}fetch("build.json?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.json():null}).then(function(j){var k="sb_build_reload";if(!j||!j.v||j.v===window.SB_BUILD||sessionStorage.getItem(k)===j.v)return s();sessionStorage.setItem(k,j.v);var n=new URL(location.href);n.searchParams.set("_v",j.v);location.replace(n.href);}).catch(s);}catch(e){s()}})();</script><!--/sb-build-->
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://unpkg.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; media-src 'self' blob: https:; connect-src 'self' https://fgfteqzwmtxiluqvtrak.supabase.co wss://fgfteqzwmtxiluqvtrak.supabase.co https://shrill-math-8abeshowbiz-api.alooyhelal.workers.dev; object-src 'none'; base-uri 'self'; form-action 'self'">
-<link rel="stylesheet" href="theme.css?v=v226">
+<link rel="stylesheet" href="theme.css?v=v227">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover, maximum-scale=1, user-scalable=no">
 <title>Showbiz — السلة والدفع</title>
 <style>
@@ -220,16 +220,16 @@
 </div>
 
 <!-- السكربتات بعد محتوى الصفحة: الصفحة تطلع قبل ما تخلص تنزل -->
-<script src="version.js?v=v226"></script>
-<script src="shared.js?v=v226"></script>
-<script src="auth-modal.js?v=v226"></script>
-<script src="flags.js?v=v226"></script>
-<script src="currency-logos.js?v=v226"></script>
-<script src="shipping.js?v=v226"></script>
-<script src="coupon.js?v=v226"></script>
-<script src="ui.js?v=v226"></script>
-<script src="locations.js?v=v226"></script>
-<script src="addr-fields.js?v=v226"></script>
+<script src="version.js?v=v227"></script>
+<script src="shared.js?v=v227"></script>
+<script src="auth-modal.js?v=v227"></script>
+<script src="flags.js?v=v227"></script>
+<script src="currency-logos.js?v=v227"></script>
+<script src="shipping.js?v=v227"></script>
+<script src="coupon.js?v=v227"></script>
+<script src="ui.js?v=v227"></script>
+<script src="locations.js?v=v227"></script>
+<script src="addr-fields.js?v=v227"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.50.0/dist/umd/supabase.js" integrity="sha384-K0oxqktRvaThvYgGL4G+OK2Ih6VS6Uyu7j3+7WJgp/uWM0Yv6Xi4YEiw0BB+mPfi" crossorigin="anonymous" onerror="document.write('<script src=\'https://unpkg.com/@supabase/supabase-js@2.50.0/dist/umd/supabase.js\' integrity=\'sha384-K0oxqktRvaThvYgGL4G+OK2Ih6VS6Uyu7j3+7WJgp/uWM0Yv6Xi4YEiw0BB+mPfi\' crossorigin=\'anonymous\'><\/script>')"></script>
 <script>
   const SUPABASE_URL = "https://fgfteqzwmtxiluqvtrak.supabase.co";
@@ -770,7 +770,7 @@
   ShowbizShip.setSource(shipCountry, shipLines);
   ShowbizShip.listen(() => render());
 
-  function summaryRows(withShip) {
+  function summaryRows(withShip, noMethods) {
     const sub = localPrice(subtotalUSD());
     const disc = localPrice(discountUSD());
     const free = ShowbizUI.isFree();
@@ -792,7 +792,7 @@
       if (ship != null) total += ship;
     }
     rows += `<div class="row grand"><span>${t("grand")}</span><span>${fmt(total)}</span></div>`;
-    const methods = ctry && !wait ? ShowbizShip.html(ctry, shipLines()) : "";
+    const methods = ctry && !wait && !noMethods ? ShowbizShip.html(ctry, shipLines()) : "";
     return `<div class="totals">${rows}</div>${methods}`;
   }
 
@@ -864,7 +864,10 @@
         (folds.cpn ? `<div class="couponrow"><input id="cpn" placeholder="${esc(t("coupon"))}"><button class="ghostbtn" data-a="applyCoupon">${t("apply")}</button></div><p id="cpnMsg" class="errmsg"></p>` : "") + `</div>`;
     const noteBox = `<div class="cbox"><button class="cfold" data-a="foldNote"><span>${t("note")}</span><span>${folds.note ? "▴" : "▾"}</span></button>` +
       (folds.note ? `<div class="notebox"><textarea id="noteTa" placeholder="${esc(t("notePh"))}">${esc(state.note || "")}</textarea></div>` : "") + `</div>`;
-    const grandNow = localPrice(subtotalUSD() - discountUSD());
+    // الشحن المختار (إذا فيه عنوان) يدخل في الإجمالي
+    const shC = !ShowbizUI.isFree() ? shipCountry() : null;
+    const shAmt = shC && noShipDone === noShipKey ? ShowbizShip.amount(shC, shipLines()) : null;
+    const grandNow = localPrice(subtotalUSD() - discountUSD()) + (shAmt || 0);
     const free = ShowbizUI.isFree();
     return stepsHTML() + `
       ${ShowbizUI.progressHTML()}
@@ -877,7 +880,7 @@
       <div class="panel">
         ${noteBox}
         ${cpnBox}
-        ${summaryRows(false)}
+        ${summaryRows(!!selectedAddr(), true)}
         ${free ? "" : `<p class="shipnote">${t("shipInfo")}</p>`}
       </div>
       ${ShowbizUI.suggestRow(catalogPool().slice(0, 12))}

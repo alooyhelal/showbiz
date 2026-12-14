@@ -463,7 +463,8 @@ window.ShowbizSbLock = (function () {
       var code = cb.getAttribute("data-cur");
       if (code === "USD") st.cur = "USD";
       else {
-        st.cur = null; st.country = code; st.addrId = null;
+        if (code !== st.country) st.addrId = null;
+        st.cur = null; st.country = code;
         // يتحفظ في الحساب أول ما تنفتح الرئيسية
         try { localStorage.setItem("showbiz_country_sync", code); } catch (e2) {}
       }
