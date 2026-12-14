@@ -385,7 +385,11 @@ window.ShowbizSbLock = (function () {
     side.querySelector(".xside-x").addEventListener("click", function () { sideOn(false); });
     side.addEventListener("click", function (e) {
       var tg = e.target.closest("[data-xtog]");
-      if (tg) tg.closest(".ct-grp").classList.toggle("open");
+      if (!tg) return;
+      // قسم واحد مفتوح بس: اللي ينفتح يسكّر غيره (إلا اللي هو داخله)
+      var g = tg.closest(".ct-grp"), on = !g.classList.contains("open");
+      if (on) side.querySelectorAll(".ct-grp.open").forEach(function (x) { if (!x.contains(g)) x.classList.remove("open"); });
+      g.classList.toggle("open", on);
     });
 
     // اللغة والعملة: نفس نافذة الرئيسية

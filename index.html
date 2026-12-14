@@ -3,9 +3,9 @@
 <head>
 <link rel="icon" type="image/jpeg" href="assets/showbiz-logo.jpg">
 <meta charset="UTF-8">
-<!--sb-build--><script>window.SB_BUILD="v212";(function(){var h=document.documentElement,s=function(){h.style.visibility=""};try{h.style.visibility="hidden";setTimeout(s,1500);var u=new URL(location.href);if(u.searchParams.has("_v")){u.searchParams.delete("_v");history.replaceState(null,"",u.pathname+u.search+u.hash);}fetch("build.json?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.json():null}).then(function(j){var k="sb_build_reload";if(!j||!j.v||j.v===window.SB_BUILD||sessionStorage.getItem(k)===j.v)return s();sessionStorage.setItem(k,j.v);var n=new URL(location.href);n.searchParams.set("_v",j.v);location.replace(n.href);}).catch(s);}catch(e){s()}})();</script><!--/sb-build-->
+<!--sb-build--><script>window.SB_BUILD="v213";(function(){var h=document.documentElement,s=function(){h.style.visibility=""};try{h.style.visibility="hidden";setTimeout(s,1500);var u=new URL(location.href);if(u.searchParams.has("_v")){u.searchParams.delete("_v");history.replaceState(null,"",u.pathname+u.search+u.hash);}fetch("build.json?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.json():null}).then(function(j){var k="sb_build_reload";if(!j||!j.v||j.v===window.SB_BUILD||sessionStorage.getItem(k)===j.v)return s();sessionStorage.setItem(k,j.v);var n=new URL(location.href);n.searchParams.set("_v",j.v);location.replace(n.href);}).catch(s);}catch(e){s()}})();</script><!--/sb-build-->
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://unpkg.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; media-src 'self' blob: https:; connect-src 'self' https://fgfteqzwmtxiluqvtrak.supabase.co wss://fgfteqzwmtxiluqvtrak.supabase.co https://shrill-math-8abeshowbiz-api.alooyhelal.workers.dev; object-src 'none'; base-uri 'self'; form-action 'self'">
-<link rel="stylesheet" href="theme.css?v=v212">
+<link rel="stylesheet" href="theme.css?v=v213">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <title>Showbiz | تسوّق أونلاين في الخليج</title>
 <meta name="description" content="Showbiz: سيارات وإلكترونيات وملابس وأحذية وساعات وعطور وألعاب ومنزل، بأسعار بعملتك المحلية، وتوصيل لدول الخليج.">
@@ -353,11 +353,18 @@
   @keyframes hzKb { 0%,42% { transform:translate(0,0); opacity:1; } 75% { transform:translate(12px,-14px); opacity:0; } 76% { transform:translate(-4px,0); opacity:0; } 100% { transform:translate(0,0); opacity:1; } }
   @keyframes hzTurn { 0%,100% { transform:scaleX(1); } 50% { transform:scaleX(.7); } }
   @keyframes hzGl { 0%,50%,100% { opacity:0; } 68% { opacity:1; } }
+  .hz-art .arm { transform-box:view-box; transform-origin:31px 47px; animation-name:hzArm; animation-duration:2.6s; }
+  .hz-art .place { animation-name:hzPlace; animation-duration:2.6s; }
+  .hz-art .tape { stroke-width:6; stroke-dasharray:34; animation-name:hzTape; animation-duration:2.8s; }
+  @keyframes hzArm { 0%,100% { transform:rotate(14deg); } 45% { transform:rotate(-10deg); } 60%,85% { transform:rotate(-4deg); } }
+  @keyframes hzPlace { 0% { transform:translate(-14px,8px); opacity:1; } 45% { transform:translate(0,-7px); opacity:1; } 60%,86% { transform:translate(0,0); opacity:1; } 94% { transform:translate(0,0); opacity:0; } 95% { transform:translate(-14px,8px); opacity:0; } 100% { transform:translate(-14px,8px); opacity:1; } }
+  @keyframes hzTape { 0% { stroke-dashoffset:34; opacity:1; } 50%,85% { stroke-dashoffset:0; opacity:1; } 95% { stroke-dashoffset:0; opacity:0; } 100% { stroke-dashoffset:34; opacity:0; } }
+  .hz-art.still .tape { stroke-dashoffset:0; }
   .hz-art.still .mv, .hz-art.still .spv { animation:none; } .hz-art.still .st, .hz-art.still .spk, .hz-art.still .gl { opacity:1; }
   .dart { display:block; width:30px; height:30px; flex-shrink:0; border-radius:9px; background:radial-gradient(120% 90% at 50% 0%,#2a2b30 0%,#18191c 70%); box-shadow:inset 0 0 0 1px rgba(255,255,255,.07); }
   .dart svg { display:block; width:100%; height:100%; padding:8%; box-sizing:border-box; overflow:visible; fill:none; stroke:#f2eee8; stroke-width:5.5; stroke-linecap:round; stroke-linejoin:round; }
   .dart .ac { stroke:var(--orange); } .dart .acf { fill:var(--orange); stroke:none; }
-  @media (prefers-reduced-motion: reduce) { .hz-art .mv, .hz-art .trace, .hz-art .spv { animation:none; } .hz-art .st, .hz-art .spk, .hz-art .gl { opacity:.7; } }
+  @media (prefers-reduced-motion: reduce) { .hz-art .mv, .hz-art .trace, .hz-art .spv { animation:none; } .hz-art .tape { stroke-dashoffset:0; } .hz-art .st, .hz-art .spk, .hz-art .gl { opacity:.7; } }
   .hz-cl { font-size:12px; font-weight:600; line-height:1.3; text-align:center; overflow:hidden; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; }
   .hz-anim { display:flex; gap:10px; overflow-x:auto; scrollbar-width:none; margin:12px 0 6px; }
   .hz-anim::-webkit-scrollbar { display:none; }
@@ -389,6 +396,16 @@
   .hz-rc { font-size:12px; color:var(--muted); }
   .hz-rp { font-size:13px; }
   .hz-rp .hz-pct { position:static; }
+  /* سطر «كل المنتجات»: نسبة الخصم يسار الصورة والقلب يمينها، وتحت «إضافة للسلة» زر «التفاصيل» */
+  .hz-ri { flex-basis:96px; width:96px; height:96px; }
+  .hz-ri .hz-pct { top:5px; inset-inline-start:auto; inset-inline-end:auto; left:5px; right:auto; }
+  .hz-ri .hz-fav { position:absolute; top:4px; right:4px; width:30px; height:30px; border:0; background:rgba(0,0,0,.55); color:#fff; }
+  .hz-ri .hz-fav svg { width:16px; height:16px; }
+  .hz-ri .hz-fav.on { color:#e11d48; }
+  .hz-ra { width:100px; gap:6px; }
+  .hz-ra .hz-add, .hz-det { width:100%; min-width:0; height:32px; padding:0 8px; border-radius:999px; font:inherit; font-size:12.5px; font-weight:800; cursor:pointer; white-space:nowrap; }
+  .hz-det { background:transparent; color:var(--fg); border:1px solid var(--line); }
+  .hz-r.is-sale .hz-rp b { color:var(--orange); }
   .sk-r .sk-l { margin:0; }
   .sk-r .sk-l.s { margin:0; }
   @media (min-width:860px) {
@@ -486,7 +503,7 @@
   .rv-star.on { color:var(--orange); }
   .stars { color:var(--orange); }
 </style>
-<link rel="stylesheet" href="polish.css?v=v212">
+<link rel="stylesheet" href="polish.css?v=v213">
 </head>
 <body>
 
@@ -569,18 +586,18 @@
 </div>
 
 <!-- السكربتات بعد محتوى الصفحة: الصفحة تطلع قبل ما تخلص تنزل -->
-<script src="version.js?v=v212"></script>
-<script src="shared.js?v=v212"></script>
-<script src="cj-fetch.js?v=v212"></script>
-<script src="auth-modal.js?v=v212"></script>
-<script src="popular.js?v=v212"></script>
-<script src="flags.js?v=v212"></script>
-<script src="currency-logos.js?v=v212"></script>
-<script src="shipping.js?v=v212"></script>
-<script src="coupon.js?v=v212"></script>
-<script src="ui.js?v=v212"></script>
-<script src="strips.js?v=v212"></script>
-<script src="locations.js?v=v212"></script>
+<script src="version.js?v=v213"></script>
+<script src="shared.js?v=v213"></script>
+<script src="cj-fetch.js?v=v213"></script>
+<script src="auth-modal.js?v=v213"></script>
+<script src="popular.js?v=v213"></script>
+<script src="flags.js?v=v213"></script>
+<script src="currency-logos.js?v=v213"></script>
+<script src="shipping.js?v=v213"></script>
+<script src="coupon.js?v=v213"></script>
+<script src="ui.js?v=v213"></script>
+<script src="strips.js?v=v213"></script>
+<script src="locations.js?v=v213"></script>
 <script>try { history.scrollRestoration = "manual"; } catch (e) {}</script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.50.0/dist/umd/supabase.js" integrity="sha384-K0oxqktRvaThvYgGL4G+OK2Ih6VS6Uyu7j3+7WJgp/uWM0Yv6Xi4YEiw0BB+mPfi" crossorigin="anonymous" onerror="document.write('<script src=\'https://unpkg.com/@supabase/supabase-js@2.50.0/dist/umd/supabase.js\' integrity=\'sha384-K0oxqktRvaThvYgGL4G+OK2Ih6VS6Uyu7j3+7WJgp/uWM0Yv6Xi4YEiw0BB+mPfi\' crossorigin=\'anonymous\'><\/script>')"></script>
 <script>
@@ -681,6 +698,14 @@
   function save() { try { localStorage.setItem("showbiz_state", JSON.stringify(state)); } catch (e) {} }
 
   let products = [], loaded = false, loadError = false, rawCount = 0, loadMsg = "";
+  // آخر منتجات خصم شافها الزائر محفوظة بجهازه: تطلع أول ما يفتح الموقع، وتتبدّل بالجديدة أول ما توصل
+  const SALE_CACHE = "showbiz_sale_v1";
+  let saleCached = [];
+  try {
+    const sc = JSON.parse(localStorage.getItem(SALE_CACHE) || "null");
+    if (sc && Array.isArray(sc.items) && Date.now() - (sc.t || 0) < 7 * 864e5) saleCached = sc.items.filter(p => p && p.pid && Array.isArray(p.variants) && p.variants.length).map(p => (p._c = 1, p));
+  } catch (e) { saleCached = []; }
+  products = saleCached.slice();
   // adsReady: إعدادات الرئيسية وصلت، catsReady: الفئات وصلت، streaming: لسا فيه دفعات منتجات جاية
   let adsReady = false, catsReady = false, streaming = true, eagerLeft = 0;
   const prodCtl = {};
@@ -985,7 +1010,10 @@
       const ps = list.map(x => applyDisc(normalizeProduct(x))).filter(p => p.variants.length > 0);
       if (!ps.length) return false;
       rawCount = list.length;
-      if (cjMode) mainProducts = ps; else products = ps;
+      // منتجات الخصم المحفوظة تبقى لين يوصل الجديد حقها (واللي انطلب ورجع بدونه ينشال)
+      const keep = saleCached.filter(p => !arrived.has(String(p.pid)) && !(prodCtl.isDone && prodCtl.isDone(p.pid)));
+      if (cjMode) mainProducts = ps.concat(keep); else products = ps.concat(keep);
+      saveSaleCache();
       return true;
     };
     // أول دفعتين على طول، والباقي يتحمّل لما الزائر يوصل للبطاقات اللي تلمع (أو كله إذا بحث أو رتّب أو فتح فئة)
@@ -999,12 +1027,16 @@
       await Promise.all([adP, catsP, discP].map(x => x && Promise.resolve(x).catch(() => {})));
       const list = [...blockPids(SALE_BLK, 22), ...homePids()];
       pidsReady = true;
+      syncDock();
       // إذا تأخرت الفئات أو الخصومات أكثر من مهلة الجلب، الطلب هذا يقدّمها بعدين
       if (prodCtl.want) prodCtl.want(list);
       return list;
     } }).catch((e) => ({ products: [], error: String((e && e.message) || e) }));
     job.then((res) => {
       streaming = false;
+      // خلص الجلب: المحفوظ اللي ما وصل ما عاد موجود
+      saleCached = [];
+      products = products.filter(p => !p._c); if (Array.isArray(mainProducts)) mainProducts = mainProducts.filter(p => !p._c);
       firstDone();
       if (loaded && !cjMode) buildCatRoot();
       if (loaded && !cjMode && view === "shop") refreshShop();
@@ -1522,13 +1554,25 @@
     while (cur) { const c = dbById.get(cur); if (!c || ++n > 10) return null; out.unshift(cur); cur = c.parent_id; }
     return out;
   }
+  // قاعدة البيانات ترجّع 1000 صف بالكثير: نكمل صفحة صفحة لين تخلص
+  async function allRows(mk) {
+    let out = [], from = 0;
+    for (let i = 0; i < 50; i++) {
+      const r = await mk().range(from, from + 999);
+      if (r.error) return i ? { data: out, error: null } : r;
+      out = out.concat(r.data || []);
+      if (!r.data || r.data.length < 1000) break;
+      from += 1000;
+    }
+    return { data: out, error: null };
+  }
   async function loadDbCategories() {
     try {
       const COLS = "id,parent_id,name_ar,name_en,position,hidden,hide_products,kind,slug";
       const order = (q) => q.order("position", { ascending: true });
       let [c, pc, st] = await Promise.all([
         order(sb.from("categories").select(COLS + ",in_sections,in_categories,section_position")),
-        sb.from("product_categories").select("product_id,category_id,position"),
+        allRows(() => sb.from("product_categories").select("product_id,category_id,position")),
         sb.from("settings").select("key,value").in("key", ["fixed_sections", "catalog_published"])
       ]);
       // قبل تشغيل سكربت الترحيل الأعمدة الجديدة ناقصة: نقرأ بالأعمدة القديمة
@@ -1713,14 +1757,15 @@
     });
     return p;
   }
-  function reapplyDisc() { [products, mainProducts, cjProducts].forEach(l => { if (Array.isArray(l)) l.forEach(applyDisc); }); }
+  // المحفوظ من الزيارة اللي قبل يبقى بسعره لين يوصل ربط الفئات (عشان ما يختفي ويرجع)
+  function reapplyDisc() { [products, mainProducts, cjProducts].forEach(l => { if (Array.isArray(l)) l.forEach(p => { if (!(p._c && !dbMap)) applyDisc(p); }); }); }
   async function loadDiscounts() {
     try {
       const r = await sb.from("product_discounts").select("*").eq("active", true).order("created_at", { ascending: false });
       if (!r.error) pDiscs = r.data || [];
     } catch (e) { /* بدون خصومات */ }
     discLoaded = true;
-    reapplyDisc(); render();
+    reapplyDisc(); render(); saveSaleCache();
   }
   // العد التنازلي لنهاية الخصم (نهاية يوم الانتهاء بتوقيت البحرين)
   function endsInText(ends) {
@@ -1941,7 +1986,18 @@
     if (b.cat === ALL) return products;
     return nodeByKey(b.cat) ? products.filter(p => inCat(p, b.cat)) : [];
   }
-  function blockReady(b) { return loaded && (b.cat !== SALE || discLoaded); }
+  function blockReady(b) { return b.cat === SALE && saleCached.length && !cjMode ? true : loaded && (b.cat !== SALE || discLoaded); }
+  // يحفظ أول منتجات الخصم (الجديدة بس) عشان تطلع على طول بالزيارة الجاية
+  let saveT = 0;
+  function saveSaleCache() {
+    if (saveT || !discLoaded || cjMode) return;
+    saveT = setTimeout(() => {
+      saveT = 0;
+      const items = products.filter(p => !p._c && cmpUSD(p) > 0).slice(0, 22);
+      if (!items.length) return;
+      try { localStorage.setItem(SALE_CACHE, JSON.stringify({ t: Date.now(), items })); } catch (e) { /* التخزين ممتلئ */ }
+    }, 1500);
+  }
   function prodEmpty(b) { return blockReady(b) && (!blockTitle(b) || (!blockList(b).length && (!streaming || (blockKnown(b) && !blockPids(b, 1).length)))); }
   // بطاقة تتحمّل بنفس مقاس بطاقة المنتج
   const skCardHTML = () => `<div class="sk-card" aria-hidden="true"><div class="sk-img"></div><div class="sk-l w"></div><div class="sk-l s"></div><div class="sk-l sk-b"></div></div>`;
@@ -2089,7 +2145,7 @@ women: `<g class="mv hang"><path d="M28 44h44q4 0 4 4l-4 28q-1 5-6 5H34q-5 0-6-5
     gift: `<g class="mv rock"><path d="M28 52h44v28H28zM50 52v28"/><g class="mv jump ac"><rect x="24" y="42" width="52" height="10" rx="2"/><path d="M50 42v10"/><path d="M50 42c-4-9-16-10-15-3 1 5 9 4 15 3zM50 42c4-9 16-10 15-3-1 5-9 4-15 3z"/></g></g>`,
     kitchen: `<g class="ac"><path class="mv st" d="M40 30q-3-4 0-8t0-8"/><path class="mv st s2" d="M50 28q-3-4 0-8t0-8"/><path class="mv st s3" d="M60 30q-3-4 0-8t0-8"/></g><path d="M26 50h48v18q0 12-12 12H38q-12 0-12-12z"/><path d="M26 56h-6M74 56h6"/><path d="M24 46h52"/><path d="M46 46v-4h8v4"/>`,
     car: `<circle cx="50" cy="50" r="28"/><circle cx="50" cy="50" r="17"/><g class="mv sp ac"><circle cx="50" cy="50" r="5"/><path d="M50 33v12M50 55v12M33 50h12M55 50h12"/></g>`,
-    toys: `<path d="M18 84h64"/><circle cx="38" cy="23" r="9"/><path d="M39 32l3 24"/><path d="M40 40l-12 9M40 40l14 3"/><path d="M42 56l-6 14-2 14"/><g class="mv kick"><path d="M42 56l10 12 8 4"/></g><g class="mv kball ac"><circle cx="70" cy="74" r="9"/><path d="M70 69l4.5 3-1.7 5h-5.6l-1.7-5z"/></g>`,
+    toys: `<path d="M12 82h76"/><circle cx="28" cy="30" r="9"/><path d="M29 39l3 25"/><path d="M32 64h16v16h5"/><path d="M30 49l-6 10"/><path class="mv arm" d="M31 47l25-5"/><rect x="58" y="66" width="18" height="16" rx="2"/><rect x="60" y="52" width="14" height="14" rx="2"/><g class="mv place ac"><rect x="61" y="38" width="12" height="12" rx="2"/><path d="M65 44h4"/></g>`,
     electronics: `<g class="mv rock"><rect x="34" y="30" width="32" height="40" rx="8"/><path d="M40 30l2-10h16l2 10M40 70l2 10h16l2-10M66 46h3"/><path class="trace ac" d="M38 52h7l3-7 4 14 3-7h7"/></g>`,
     mobile: `<g class="mv rock"><rect x="32" y="16" width="30" height="64" rx="7"/><path d="M43 22h8M44 72h6"/></g><g class="mv fl ac"><path d="M74 26v18"/><path d="M74 26l10-3v6l-10 3z"/><circle cx="70" cy="45" r="4"/></g>`,
     health: `<path d="M40 38v-6q0-3 3-3h14q3 0 3 3v6"/><rect x="22" y="38" width="56" height="42" rx="6"/><path d="M50 49v20M40 59h20"/><path class="mv pop ac" d="M78 32l-8-8a5 5 0 0 1 8-5.6 5 5 0 0 1 8 5.6z"/>`,
@@ -2101,7 +2157,7 @@ women: `<g class="mv hang"><path d="M28 44h44q4 0 4 4l-4 28q-1 5-6 5H34q-5 0-6-5
     party: `<path d="M22 82l14-38 24 24z"/><path d="M29 63l10 10M33 52l15 15"/><g class="ac"><path class="mv spk" d="M56 40q6-6 2-12"/><path class="mv spk k2" d="M64 50q8 0 10-8"/><path class="mv spk k3" d="M50 30q0-8 6-10"/></g><circle class="mv spk acf" cx="70" cy="30" r="2"/><circle class="mv spk k2 acf" cx="78" cy="58" r="2"/><circle class="mv spk k3 acf" cx="62" cy="22" r="1.6"/>`,
     fun: `<g class="mv rock"><path d="M22 46q2-10 14-10h28q12 0 14 10l6 24q2 12-7 12-6 0-10-7l-3-5H40l-3 5q-4 7-10 7-9 0-7-12z"/><path d="M34 50v12M28 56h12"/><g class="mv pop acf"><circle cx="64" cy="50" r="2.8"/><circle cx="71" cy="56" r="2.8"/><circle cx="57" cy="56" r="2.8"/><circle cx="64" cy="62" r="2.8"/></g></g>`,
     home: `<rect x="24" y="56" width="52" height="28" rx="3"/><path d="M24 70h52M45 63h10M45 77h10"/><path d="M40 44h20l-3 12H43z"/><g class="mv bal ac"><path d="M50 44q-15-6-17-21 13 2 17 21zM50 44q15-7 19-22-13 0-19 22zM50 44q-2-19 0-28 4 11 0 28z"/></g>`,
-    wrap: `<g transform="translate(6 0)"><path d="M24 46h38a7 9 0 0 1 0 18H24"/><ellipse cx="24" cy="55" rx="7" ry="9"/><ellipse cx="24" cy="55" rx="2.5" ry="3.5"/><path d="M28 64l-8 18h44l8-18"/><path class="ac" d="M34 70l-3 7M44 70l-3 7M54 70l-3 7M44 46v18"/><g class="mv pop ac"><path d="M44 46c-6-10-18-10-16-3 2 5 10 4 16 3zM44 46c6-10 18-10 16-3-2 5-10 4-16 3z"/></g></g>`,
+    wrap: `<path d="M22 38l10-12h36l-10 12z"/><rect x="22" y="38" width="56" height="42" rx="3"/><path d="M58 38l10-12"/><path class="ac" d="M30 66h14M30 72h8"/><path class="mv tape ac" d="M55 26L45 38v18"/>`,
     sports: `<g class="mv jump"><path class="ac" d="M30 48h40"/><rect x="22" y="34" width="8" height="28" rx="2"/><rect x="15" y="40" width="7" height="16" rx="2"/><rect x="70" y="34" width="8" height="28" rx="2"/><rect x="78" y="40" width="7" height="16" rx="2"/></g><path d="M34 80h32"/>`,
     watches: `<path d="M41 34l2-16h14l2 16M41 66l2 16h14l2-16"/><circle cx="50" cy="50" r="18"/><path d="M68 50h4M50 36v3M50 61v3M36 50h3M61 50h3"/><path d="M50 50v-8"/><path class="mv spv ac" d="M50 50h11"/><circle class="acf" cx="50" cy="50" r="2.4"/>`,
     bags: `<g class="mv hang"><path d="M42 30q0-10 8-10t8 10"/><rect x="28" y="30" width="44" height="52" rx="12"/><rect x="36" y="56" width="28" height="18" rx="4"/><path class="ac" d="M40 62h20"/><path d="M36 42h28"/></g>`,
@@ -2169,10 +2225,42 @@ women: `<g class="mv hang"><path d="M28 44h44q4 0 4 4l-4 28q-1 5-6 5H34q-5 0-6-5
     penholder: `<path d="M30 46h40l-4 36H34z"/><path d="M40 46l-6-28M50 46V16M60 46l8-26"/><path class="ac" d="M36 60h28"/>`,
     clip: `<path d="M38 72V30a10 10 0 0 1 20 0v40a16 16 0 0 1-32 0V36"/><path class="ac" d="M46 32v34"/>`,
     umbrella: `<path d="M16 48q4-30 34-30t34 30q-6-6-11 0-6-6-12 0-5-6-11 0-6-6-12 0-6-6-11 0-5-6-11 0z"/><path d="M50 48v28q0 6 6 6t6-6"/><path class="ac" d="M50 18q-12 12-11 30M50 18q12 12 11 30"/>`,
+    fishing: `<path d="M20 82L68 20"/><circle cx="32" cy="66" r="4"/><path d="M68 20v36"/><path class="ac" d="M60 64q8-8 16 0-8 8-16 0zM76 64l7-5v10z"/>`,
+    keychain: `<circle cx="34" cy="32" r="12"/><path d="M43 41l8 8"/><circle class="ac" cx="58" cy="56" r="9"/><path d="M64 62l16 16M74 72l-4 4M78 76l-3 3"/>`,
+    hairdryer: `<rect x="16" y="28" width="50" height="24" rx="12"/><path d="M66 34h10v12H66"/><path d="M32 52l-4 28h12l2-28"/><path class="ac" d="M82 32h6M84 40h6M82 48h6"/>`,
+    nail: `<rect x="34" y="48" width="32" height="34" rx="6"/><path d="M44 48v-6h12v6"/><rect x="42" y="16" width="16" height="26" rx="3"/><path class="ac" d="M42 64h16"/>`,
+    giftbag: `<path d="M26 38h48l-4 44H30z"/><path d="M38 38q0-12 12-12t12 12"/><path class="ac" d="M50 54c-5-7-13-7-12-2 1 4 7 3 12 2zM50 54c5-7 13-7 12-2-1 4-7 3-12 2z"/>`,
+    card: `<rect x="16" y="30" width="68" height="42" rx="6"/><path class="ac" d="M38 30v42M16 48h68"/><path class="ac" d="M38 48c-6-7-13-6-11-1 2 3 7 2 11 1zM38 48c6-7 13-6 11-1-2 3-7 2-11 1z"/>`,
+    sticker: `<path d="M24 24h52v34L58 76H24z"/><path d="M76 58H62q-4 0-4 4v14"/><circle class="acf" cx="40" cy="42" r="2.6"/><circle class="acf" cx="56" cy="42" r="2.6"/><path class="ac" d="M38 52q10 8 20 0"/>`,
+    cardholder: `<rect x="18" y="34" width="64" height="42" rx="7"/><path d="M18 48h64"/><path class="ac" d="M28 34v-8h34v8"/><circle class="acf" cx="70" cy="60" r="3"/>`,
+    earring: `<path d="M40 14q-8 0-8 8v6"/><path d="M32 30v8"/><path class="ac" d="M32 38l8 10-8 14-8-14z"/><path d="M66 20q-8 0-8 8v6"/><path d="M58 36v8"/><path d="M58 44l8 10-8 14-8-14z"/>`,
+    necklace: `<path d="M20 22q30 50 60 0"/><path d="M50 47v8"/><path class="ac" d="M50 55l8 9-8 12-8-12z"/>`,
+    glasses: `<circle cx="32" cy="54" r="13"/><circle cx="68" cy="54" r="13"/><path d="M45 52q5-4 10 0M19 50l-5-12M81 50l5-12"/><path class="ac" d="M26 48l5-4M62 48l5-4"/>`,
+    beads: `<path d="M16 62q34-34 68 0"/><circle cx="24" cy="54" r="5"/><circle class="ac" cx="36" cy="46" r="5"/><circle cx="50" cy="43" r="5"/><circle class="ac" cx="64" cy="46" r="5"/><circle cx="76" cy="54" r="5"/>`,
+    sewing: `<path d="M28 80L74 20"/><path d="M68 24l4 4"/><path class="ac" d="M72 24q-34 8-22 28t-30 26"/>`,
+    button: `<circle cx="50" cy="50" r="28"/><circle cx="50" cy="50" r="20"/><circle class="acf" cx="44" cy="44" r="3"/><circle class="acf" cx="56" cy="44" r="3"/><circle class="acf" cx="44" cy="56" r="3"/><circle class="acf" cx="56" cy="56" r="3"/>`,
+    ziplock: `<rect x="24" y="22" width="52" height="60" rx="4"/><path class="ac" d="M24 36h52"/><rect class="ac" x="60" y="31" width="8" height="10" rx="1.5"/><path d="M36 52h28M36 62h20"/>`,
+    packbag: `<rect x="22" y="28" width="56" height="54" rx="3"/><path d="M22 28l28 18 28-18"/><rect class="ac" x="36" y="58" width="28" height="14" rx="2"/>`,
+    furnguard: `<path d="M12 60q0-5 5-5t5 5v6h30v-6q0-5 5-5t5 5v16H12z"/><path d="M18 54v-8q0-5 5-5h24q5 0 5 5v8"/><path class="ac" d="M76 32l12 4v10q0 10-12 16-12-6-12-16V36z"/>`,
+    hook: `<rect x="38" y="14" width="24" height="38" rx="4"/><circle class="acf" cx="50" cy="23" r="2.6"/><circle class="acf" cx="50" cy="43" r="2.6"/><path d="M50 52v10q0 12 12 12t12-12v-4"/>`,
+    washer: `<rect x="24" y="14" width="52" height="70" rx="6"/><path d="M24 30h52"/><circle cx="50" cy="57" r="17"/><path class="ac" d="M38 59q6-5 12 0t12 0"/><circle class="acf" cx="33" cy="22" r="2.6"/><circle cx="42" cy="22" r="2"/>`,
+    water: `<path d="M50 16q22 28 22 42a22 22 0 0 1-44 0q0-14 22-42z"/><path class="ac" d="M36 62q7 6 14 0t14 0"/>`,
+    brush: `<rect x="42" y="42" width="16" height="10" rx="2"/><path d="M44 52l2 32h8l2-32"/><path class="ac" d="M42 42q-4-16 8-28 12 12 8 28z"/>`,
+    serum: `<rect x="32" y="46" width="36" height="36" rx="8"/><rect x="42" y="38" width="16" height="8" rx="2"/><path class="ac" d="M44 38V28q6-9 12 0v10"/><path d="M40 62h20"/><path class="ac" d="M50 68q-4 5 0 8 4-3 0-8z"/>`,
+    teddy: `<circle cx="36" cy="24" r="6"/><circle cx="64" cy="24" r="6"/><circle cx="50" cy="38" r="16"/><ellipse cx="50" cy="70" rx="17" ry="13"/><circle class="ac" cx="50" cy="44" r="5"/><circle class="acf" cx="44" cy="34" r="2"/><circle class="acf" cx="56" cy="34" r="2"/>`,
+    clip: `<path d="M42 72V36a7 7 0 0 1 14 0v38a12 12 0 0 1-24 0V30a17 17 0 0 1 34 0v36"/>`,
     compass: `<circle cx="50" cy="50" r="30"/><path class="ac" d="M50 30l8 20H42z"/><path d="M42 50h16l-8 20z"/>`
   };
   // الفرعيات تاخذ رسمتها من اسمها، والترتيب مهم (الأدق أول)
   const SUB_BY_NAME = [
+    [/صيد/, "fishing"], [/(إكسسوار|اكسسوار).*سيار/, "car"], [/ميدالي/, "keychain"], [/مدرس/, "pencil"], [/أشغال|اشغال|يدوي/, "crafts"],
+    [/شعر/, "hairdryer"], [/أظافر|اظافر/, "nail"], [/أكياس ال?هدايا|اكياس ال?هدايا/, "giftbag"], [/تحف/, "vase"],
+    [/حافظ.*بطاق|محفظ/, "cardholder"], [/ملصق|ستيكر/, "sticker"], [/بطاق/, "card"], [/أزرار|ازرار/, "button"],
+    [/مشابك ال?ورق|مشبك ال?ورق/, "clip"], [/مثبت/, "stand"], [/إصلاح|اصلاح/, "wrench"],
+    [/ألعاب ال?أطفال|العاب ال?اطفال/, "teddy"], [/حفل/, "party"], [/(إكسسوار|اكسسوار).*(موبايل|جوال|هاتف|هواتف)/, "phonecase"],
+    [/مياه|ماء/, "water"], [/فرش/, "brush"], [/بشرة/, "serum"], [/أقراط|اقراط|حلق/, "earring"], [/سلاسل|سلسل|قلاد|قلائد/, "necklace"],
+    [/شمسي/, "sunglasses"], [/نظار/, "glasses"], [/خرز|حبات/, "beads"], [/خياط|تطريز/, "sewing"], [/مساك/, "penholder"],
+    [/زيب|سحاب/, "ziplock"], [/حماية ال?أثاث|حماية ال?اثاث/, "furnguard"], [/أكياس|اكياس/, "packbag"], [/تعليق|تثبيت/, "hook"], [/غسيل/, "washer"],
     [/الساعات الذكية|ساعات ذكية|ساعة ذكية/, "smartwatch"], [/ساعات|الساعات|ساعة/, "watches"], [/نظار/, "sunglasses"],
     [/ألعاب السيارات|العاب السيارات/, "toycar"], [/أجهزة الألعاب|الألعاب الإلكترونية|الالعاب الالكترونية/, "fun"],
     [/إكسسوارات السيارات|اكسسوارات السيارات/, "car"], [/إضاءة السيارات|اضاءة السيارات/, "bulb"], [/إلكترونيات السيارات|الكترونيات السيارات/, "electronics"],
@@ -2220,14 +2308,34 @@ women: `<g class="mv hang"><path d="M28 44h44q4 0 4 4l-4 28q-1 5-6 5H34q-5 0-6-5
     while (c && c.parent_id && ++n < 10) { const up = dbById.get(c.parent_id); if (!up) break; c = up; }
     return c ? c.id : null;
   }
+  // الفرعيات: من الاسم، وبعدين من رابط الفئة، وإذا ما لقت رسمة القسم. وما تتكرر رسمة بين فرعيات نفس القسم
+  const SLUG_ART = { fish: "fishing", key: "keychain", nail: "nail", earring: "earring", chain: "necklace", card: "cardholder", beads: "beads", thread: "sewing",
+    button: "button", sticker: "sticker", bagz: "ziplock", hook: "hook", laundry: "washer", glasses: "glasses", comb: "hairdryer", brush: "brush", clip: "clip" };
+  const ALT_ART = { toys: ["teddy", "abc", "puzzle", "dice"], gift: ["giftbag", "card", "crown", "cake"], jewelry: ["earring", "necklace", "button"], women: ["giftbag", "packbag"] };
+  function rawSubKey(c) {
+    const name = c.ar || "";
+    const hit = SUB_BY_NAME.find(([re]) => re.test(name));
+    if (hit) return hit[1];
+    const slug = String(c.slug || "").toLowerCase();
+    const sh = slug && ICON_BY_SLUG.find(([re]) => re.test(slug));
+    if (sh && SLUG_ART[sh[1]]) return SLUG_ART[sh[1]];
+    const top = topIdOf(c.id);
+    return artKey(top, top ? catLabel(top) : "");
+  }
+  const subKeyMemo = new Map();
   function nodeArtKey(id, label) {
     const c = dbById && dbById.get(String(id));
     if (!c || !c.parent_id) return artKey(id, label);
-    const name = (c && c.ar) || label || "";
-    const hit = SUB_BY_NAME.find(([re]) => re.test(name));
-    if (hit) return hit[1];
-    const top = topIdOf(id);
-    return artKey(top, top ? catLabel(top) : "");
+    const memoKey = c.id + "|" + dbById.size;
+    if (subKeyMemo.has(memoKey)) return subKeyMemo.get(memoKey);
+    const sibs = [...dbById.values()].filter(x => x.parent_id === c.parent_id).sort((a, b) => (a.position || 0) - (b.position || 0));
+    const used = new Set();
+    sibs.forEach(x => {
+      let k = rawSubKey(x);
+      if (used.has(k)) k = (ALT_ART[k] || []).find(a => !used.has(a)) || k;
+      used.add(k); subKeyMemo.set(x.id + "|" + dbById.size, k);
+    });
+    return subKeyMemo.get(memoKey) || rawSubKey(c);
   }
   const FIXED_ART = { home: "homeS", grid: "grid", chat: "chat", box: "all", percent: "sale" };
   function sideArt(id) {
@@ -2302,10 +2410,11 @@ women: `<g class="mv hang"><path d="M28 44h44q4 0 4 4l-4 28q-1 5-6 5H34q-5 0-6-5
     const img = p.images[0] || p.image || "", pct = discPct(p), c = catOf(p), pid = esc(p.pid);
     const wished = ShowbizUI.wishedPids().includes(String(p.pid));
     return `<div class="hz-r${pct ? " is-sale" : ""}" data-action="open" data-pid="${pid}" data-key="r${pid}">` +
-      `<span class="hz-ri">${img ? `<img src="${esc(img)}" alt="" loading="lazy" decoding="async">` : ""}${pct ? `<span class="hz-pct" dir="ltr">-${pct}%</span>` : ""}</span>` +
+      `<span class="hz-ri">${img ? `<img src="${esc(img)}" alt="" loading="lazy" decoding="async">` : ""}${pct ? `<span class="hz-pct" dir="ltr">-${pct}%</span>` : ""}` +
+      `<button class="hz-fav${wished ? " on" : ""}" data-action="wish" data-pid="${pid}" aria-label="wishlist" aria-pressed="${wished}">${ShowbizCore.icon("heart")}</button></span>` +
       `<span class="hz-rb"><button class="hz-rn" data-action="open" data-pid="${pid}">${esc(pName(p))}</button>${c ? `<span class="hz-rc">${esc(catLabel(c))}</span>` : ""}<span class="hz-rp">${priceHTML(p)}</span></span>` +
-      `<span class="hz-ra"><button class="hz-fav${wished ? " on" : ""}" data-action="wish" data-pid="${pid}" aria-label="wishlist" aria-pressed="${wished}">${ShowbizCore.icon("heart")}</button>` +
-      `<button class="hz-add" data-action="quickAdd" data-pid="${pid}">${t("add")}</button></span></div>`;
+      `<span class="hz-ra"><button class="hz-add" data-action="quickAdd" data-pid="${pid}">${t("add")}</button>` +
+      `<button class="hz-det" data-action="open" data-pid="${pid}">${t("details")}</button></span></div>`;
   }
   function listHTML() {
     if (!loaded) return secHead(t("allProductsLbl")) + `<div class="hz-list">${skRow.repeat(4)}</div>`;
@@ -2413,7 +2522,11 @@ women: `<g class="mv hang"><path d="M28 44h44q4 0 4 4l-4 28q-1 5-6 5H34q-5 0-6-5
       : (view === "shop" && filt.cat === SALE) ? "offers"
       : "home";
     ShowbizCore.setDockOn(k);
-    if (ShowbizCore.setDockOffers && loaded && discLoaded && !cjMode) ShowbizCore.setDockOffers(saleList().length > 0);
+    // زر «العروض»: يطلع أول ما نعرف إن فيه منتج عليه خصم، ما ينتظر المنتجات نفسها توصل
+    if (!ShowbizCore.setDockOffers || cjMode) return;
+    const known = pidsReady && discLoaded && dbMap && blockPids(SALE_BLK, 1).length > 0;
+    if (saleList().length > 0 || known) ShowbizCore.setDockOffers(true);
+    else if (loaded && discLoaded && !streaming) ShowbizCore.setDockOffers(false);
   }
   // تحديث بدون إعادة رسم: العناصر الموجودة تبقى (الصور ما تعيد التحميل، والصفحة ما تقفز)، وبس الجديد ينضاف
   function morphKey(n) { return n.nodeType === 1 ? (n.getAttribute("data-key") || n.id || "") : ""; }
@@ -2610,7 +2723,7 @@ women: `<g class="mv hang"><path d="M28 44h44q4 0 4 4l-4 28q-1 5-6 5H34q-5 0-6-5
       }
       // القسم الأب ما يتلون (التمييز للي فتحته فعلاً)، عشان ما يصير أكثر من تمييز واحد
       return `<div class="ct-row" style="${pad}"><button class="ct-name" data-tog="${esc(n.key)}">${ico}<span>${esc(catLabel(n.id))}</span><span class="ct-arrow">${open ? "▾" : "▸"}</span></button></div>` +
-        (open ? `<div class="ct-row" style="padding-inline-start:${(depth + 1) * 14}px"><button class="ct-name sub ${sh && filt.cat === n.key ? "on" : ""}" data-cat="${esc(n.key)}">${t("allProducts")}</button></div>` + catTreeHTML(n.kids, depth + 1) : "");
+        (open ? `<div class="ct-row" style="padding-inline-start:${(depth + 1) * 14}px"><button class="ct-name sub ${sh && filt.cat === n.key ? "on" : ""}" data-cat="${esc(n.key)}">${sideArt("box")}<span>${t("allProducts")}</span></button></div>` + catTreeHTML(n.kids, depth + 1) : "");
     }).join("");
   }
   // القائمة الجانبية: الأقسام (الثابتة وأقسامك) بالترتيب اللي في لوحة التحكم، ثم الفئات (كل المنتجات أول شي فيها)
@@ -2623,7 +2736,7 @@ women: `<g class="mv hang"><path d="M28 44h44q4 0 4 4l-4 28q-1 5-6 5H34q-5 0-6-5
       const href = "index.html#" + encodeURIComponent(slugOf(n.key));
       if (!n.kids.length) return `<div class="ct-row" style="${pad}"><a class="ct-name" href="${href}">${ico}<span>${esc(catLabel(n.id))}</span></a></div>`;
       return `<div class="ct-grp"><div class="ct-row" style="${pad}"><button class="ct-name" type="button" data-xtog="1">${ico}<span>${esc(catLabel(n.id))}</span><span class="ct-arrow"></span></button></div>` +
-        `<div class="ct-kids"><div class="ct-row" style="padding-inline-start:${(depth + 1) * 14}px"><a class="ct-name sub" href="${href}">${t("allProducts")}</a></div>${catTreeExt(n.kids, depth + 1)}</div></div>`;
+        `<div class="ct-kids"><div class="ct-row" style="padding-inline-start:${(depth + 1) * 14}px"><a class="ct-name sub" href="${href}">${sideArt("box")}<span>${t("allProducts")}</span></a></div>${catTreeExt(n.kids, depth + 1)}</div></div>`;
     }).join("");
   }
   function catLinksHTML(ext) {
@@ -2914,15 +3027,20 @@ women: `<g class="mv hang"><path d="M28 44h44q4 0 4 4l-4 28q-1 5-6 5H34q-5 0-6-5
   }
 
   // ===== الأحداث =====
-  async function handleAction(a, ds) {
-    if (a === "open") { openFromCard(ds.pid); return; }
+  // صورة المنتج من نفس البطاقة أو السطر اللي انضغط (عشان الحركة تطلع من مكانها الصح)
+  function imgFor(pid, el) {
+    const box = el && el.closest && el.closest(".card, .hz-r");
+    return (box && box.querySelector("img")) || document.getElementById("c-" + pid);
+  }
+  async function handleAction(a, ds, el) {
+    if (a === "open") { const im = imgFor(ds.pid, el); if (im && !reduceMotion()) heroOpen(ds.pid, im); else openProduct(ds.pid); return; }
     if (a === "quickAdd") {
       const p = products.find(x => x.pid === ds.pid);
       if (!p) return;
       if (p.variants.length === 1) {
-        const btn = document.querySelector(`[data-action="quickAdd"][data-pid="${CSS.escape(String(p.pid))}"]`);
+        const btn = el || document.querySelector(`[data-action="quickAdd"][data-pid="${CSS.escape(String(p.pid))}"]`);
         bounceEl(btn, "jump");
-        const img = document.getElementById("c-" + p.pid);
+        const img = imgFor(p.pid, el);
         const vid = p.variants[0].vid;
         flyToCart(img, img ? img.src : "", () => { addLine(vid, 1); render(); });
       }
@@ -2942,7 +3060,7 @@ women: `<g class="mv hang"><path d="M28 44h44q4 0 4 4l-4 28q-1 5-6 5H34q-5 0-6-5
       if (!p) return;
       const toggle = () => ShowbizUI.toggleWish(p.pid, ShowbizUI.entryOf(p, p.variants[0]));
       const wasWished = ShowbizUI.wishedPids().includes(String(p.pid));
-      const img = document.getElementById("c-" + p.pid);
+      const img = imgFor(p.pid, el);
       const fav = document.getElementById("favBtn");
       if (!img || !fav) { toggle(); return; }
       if (!wasWished) flyTo(img, img.src, fav, toggle, false);      // إضافة: الصورة تطير لأيقونة المفضلة
@@ -3023,7 +3141,7 @@ women: `<g class="mv hang"><path d="M28 44h44q4 0 4 4l-4 28q-1 5-6 5H34q-5 0-6-5
 
   document.getElementById("view").addEventListener("click", (e) => {
     const b = e.target.closest("[data-action]");
-    if (b && !b.disabled) handleAction(b.dataset.action, b.dataset);
+    if (b && !b.disabled) handleAction(b.dataset.action, b.dataset, b);
   });
   document.getElementById("view").addEventListener("change", (e) => {
     if (e.target.name === "addr") {
@@ -3115,7 +3233,9 @@ women: `<g class="mv hang"><path d="M28 44h44q4 0 4 4l-4 28q-1 5-6 5H34q-5 0-6-5
     const tg = e.target.closest("[data-tog]");
     if (tg) {
       const k = tg.dataset.tog;
-      if (openCats.has(k)) openCats.delete(k); else openCats.add(k);
+      // قسم واحد مفتوح بس: اللي ينفتح يسكّر غيره (إلا أبوه)
+      if (openCats.has(k)) openCats.delete(k);
+      else { [...openCats].forEach(o => { if (!(k === o || k.startsWith(o + "/"))) openCats.delete(o); }); openCats.add(k); }
       document.getElementById("catPanel").innerHTML = catLinksHTML();
       document.getElementById("sideCats").innerHTML = catLinksHTML();
       return;
@@ -3301,6 +3421,6 @@ women: `<g class="mv hang"><path d="M28 44h44q4 0 4 4l-4 28q-1 5-6 5H34q-5 0-6-5
   loadProducts();
   recheckCoupon();
 </script>
-<script src="row-arrows.js?v=v212"></script>
+<script src="row-arrows.js?v=v213"></script>
 </body>
 </html>
