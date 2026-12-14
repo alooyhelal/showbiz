@@ -377,6 +377,10 @@ window.ShowbizSbLock = (function () {
       '<div class="xside-cats">' + (sc.h || '<a class="ct-name" href="index.html">' + T.mStore + "</a>") + "</div>" +
       (sc.b ? '<div class="xside-build"></div>' : "") + '<div class="xside-foot"></div>';
     if (sc.b) side.querySelector(".xside-build").textContent = sc.b;
+    // «أنت في»: اسم الصفحة الحالية
+    var cats = side.querySelector(".xside-cats"), here = cats.querySelector(".ct-here");
+    if (!here && sc.h) { cats.insertAdjacentHTML("afterbegin", '<div class="ct-crumb">' + (en ? "You are in" : "أنت في") + ': <span class="ct-here"></span></div>'); here = cats.querySelector(".ct-here"); }
+    if (here) { var h1 = document.querySelector("main h1, h1"), pg = (h1 && h1.textContent.trim()) || document.title.replace(/^Showbiz\s*[—|-]?\s*/, "").trim(); var bb = document.createElement("b"); bb.textContent = pg; here.textContent = ""; here.appendChild(bb); }
     side.querySelector(".xside-foot").textContent = copyright(lang);
     b.appendChild(ov); b.appendChild(side);
     var sideOn = function (on) { side.classList.toggle("hidden", !on); ov.classList.toggle("hidden", !on); };
@@ -458,6 +462,24 @@ window.ShowbizSbLock = (function () {
       ".xside .ct-arrow{margin-inline-start:auto;color:var(--sb-muted)}.xside .ct-arrow::after{content:'▸'}.xside .ct-grp.open>.ct-row .ct-arrow::after{content:'▾'}" +
       ".xside .ct-kids{display:none}.xside .ct-grp.open>.ct-kids{display:block}" +
       ".xside .ct-sep{height:1px;background:var(--sb-line);margin:10px 6px}" +
+      ".xside .ct-crumb{margin:0 0 8px;padding:9px 12px;background:var(--sb-card2);border-radius:10px;font-size:12px;color:var(--sb-muted);}" +
+      ".xside .ct-crumb b{color:var(--sb-acc);}" +
+      ".xside .ct-lbl{font-size:11px;color:var(--sb-muted);padding:6px 6px 4px;}" +
+      ".xside .ct-secs > *{transition:opacity .2s;}" +
+      ".xside .ct-secs:has(> .ct-grp.open) > :not(.open){opacity:.5;}" +
+      ".xside .ct-secs > .ct-grp.open{margin:4px 0;background:color-mix(in srgb, var(--sb-acc) 7%, transparent);border:1px solid color-mix(in srgb, var(--sb-acc) 24%, transparent);border-radius:14px;}" +
+      ".xside .ct-secs > .ct-grp.open > .ct-row{position:sticky;top:-14px;z-index:2;padding:2px 6px;border-radius:13px 13px 0 0;background:color-mix(in srgb, var(--sb-acc) 14%, var(--sb-bg));}" +
+      ".xside .ct-secs > .ct-grp.open > .ct-row .ct-name{font-weight:800;}" +
+      ".xside .ct-secs > .ct-grp.open > .ct-row .ct-arrow{color:var(--sb-acc);}" +
+      ".xside .ct-secs > .ct-grp.open > .ct-row .dart{background:var(--sb-acc);box-shadow:none;}" +
+      ".xside .ct-secs > .ct-grp.open > .ct-row .dart svg, .xside .ct-secs > .ct-grp.open > .ct-row .dart .ac{stroke:#fff;}" +
+      ".xside .ct-secs > .ct-grp.open > .ct-row .dart .acf{fill:#fff;}" +
+      ".xside .ct-secs > .ct-grp.open > .ct-kids{padding:4px 8px 8px;}" +
+      ".xside .ct-secs > .ct-grp.open > .ct-kids .ct-row{padding-inline-start:8px !important;margin-inline-start:12px;border-inline-start:2px solid color-mix(in srgb, var(--sb-acc) 24%, transparent);}" +
+      ".xside .ct-secs > .ct-grp.open > .ct-kids .ct-row:has(> .ct-name.on){border-inline-start-color:var(--sb-acc);background:color-mix(in srgb, var(--sb-acc) 12%, transparent);}" +
+      ".xside .ct-secs > .ct-grp.open > .ct-kids .ct-name.on{font-weight:800;}" +
+      ".xside .ct-secs > .ct-grp.open > .ct-kids .ct-name.on::after{content:\"\";width:7px;height:7px;border-radius:50%;background:var(--sb-acc);margin-inline-start:auto;flex-shrink:0;}" +
+      ".xside .ct-secs > .ct-grp.open > .ct-kids .dart{width:25px;height:25px;border-radius:8px;}" +
       ".xside .dart{display:block;width:30px;height:30px;flex-shrink:0;border-radius:9px;background:radial-gradient(120% 90% at 50% 0%,#2a2b30 0%,#18191c 70%);box-shadow:inset 0 0 0 1px rgba(255,255,255,.07)}" +
       ".xside .dart svg{display:block;width:100%;height:100%;padding:8%;box-sizing:border-box;overflow:visible;fill:none;stroke:#f2eee8;stroke-width:5.5;stroke-linecap:round;stroke-linejoin:round}" +
       ".xside .dart .ac{stroke:var(--sb-acc)}.xside .dart .acf{fill:var(--sb-acc);stroke:none}" +
