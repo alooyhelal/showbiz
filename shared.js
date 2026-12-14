@@ -373,14 +373,35 @@ window.ShowbizSbLock = (function () {
     var ov = document.createElement("div"); ov.className = "xside-ov hidden";
     var side = document.createElement("nav"); side.className = "xside hidden"; side.dir = en ? "ltr" : "rtl";
     var sc = xCache("showbiz_side_", lang) || {};
-    side.innerHTML = '<div class="xside-head"><strong>' + (sc.t || T.cats) + '</strong><button type="button" class="xside-x" aria-label="' + T.close + '">✕</button></div>' +
-      '<div class="xside-cats">' + (sc.h || '<a class="ct-name" href="index.html">' + T.mStore + "</a>") + "</div>" +
-      (sc.b ? '<div class="xside-build"></div>' : "") + '<div class="xside-foot"></div>';
-    if (sc.b) side.querySelector(".xside-build").textContent = sc.b;
-    // «أنت في»: اسم الصفحة الحالية
-    var cats = side.querySelector(".xside-cats"), here = cats.querySelector(".ct-here");
-    if (!here && sc.h) { cats.insertAdjacentHTML("afterbegin", '<div class="ct-crumb">' + (en ? "You are in" : "أنت في") + ': <span class="ct-here"></span></div>'); here = cats.querySelector(".ct-here"); }
-    if (here) { var h1 = document.querySelector("main h1, h1"), pg = (h1 && h1.textContent.trim()) || document.title.replace(/^Showbiz\s*[—|-]?\s*/, "").trim(); var bb = document.createElement("b"); bb.textContent = pg; here.textContent = ""; here.appendChild(bb); }
+    side.innerHTML = '<div class="xside-head"><strong></strong><button type="button" class="xside-x" aria-label="' + T.close + '">✕</button></div>' +
+      '<div class="xside-cats"></div><div class="xside-build"></div><div class="xside-foot"></div>';
+    var fillSide = function (sc) {
+      side.querySelector(".xside-head strong").textContent = sc.t || T.cats;
+      var cats = side.querySelector(".xside-cats");
+      cats.innerHTML = sc.h || '<a class="ct-name" href="index.html">' + T.mStore + "</a>";
+      var bd = side.querySelector(".xside-build"); bd.textContent = sc.b || ""; bd.style.display = sc.b ? "" : "none";
+      // «أنت في»: اسم الصفحة الحالية
+      var here = cats.querySelector(".ct-here");
+      if (!here && sc.h) { cats.insertAdjacentHTML("afterbegin", '<div class="ct-crumb">' + (en ? "You are in" : "أنت في") + ': <span class="ct-here"></span></div>'); here = cats.querySelector(".ct-here"); }
+      if (here) { var h1 = document.querySelector("main h1, h1"), pg = (h1 && h1.textContent.trim()) || document.title.replace(/^Showbiz\s*[—|-]?\s*/, "").trim(); var bb = document.createElement("b"); bb.textContent = pg; here.textContent = ""; here.appendChild(bb); }
+    };
+    fillSide(sc);
+    // ما فيه نسخة بهاللغة أو عمرها أكثر من 10 دقايق: الرئيسية تبنيها مخفية (الأقسام بس)، ونعرضها أول ما توصل
+    var own = readJSON("showbiz_side_" + lang, null);
+    if (!own || !own.at || Date.now() - own.at > 10 * 60 * 1000) {
+      var fr = document.createElement("iframe");
+      fr.src = "index.html?menu=1"; fr.setAttribute("aria-hidden", "true"); fr.tabIndex = -1;
+      fr.style.cssText = "position:absolute;width:1px;height:1px;border:0;opacity:0;pointer-events:none;inset-inline-start:-9999px";
+      var gotMenu = function (e) {
+        if (e.source !== fr.contentWindow || !e.data || !e.data.sbMenu) return;
+        window.removeEventListener("message", gotMenu);
+        var fresh = xCache("showbiz_side_", lang);
+        if (fresh) fillSide(fresh);
+        setTimeout(function () { fr.remove(); }, 0);
+      };
+      window.addEventListener("message", gotMenu);
+      b.appendChild(fr);
+    }
     side.querySelector(".xside-foot").textContent = copyright(lang);
     b.appendChild(ov); b.appendChild(side);
     var sideOn = function (on) { side.classList.toggle("hidden", !on); ov.classList.toggle("hidden", !on); };
