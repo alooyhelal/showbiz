@@ -388,7 +388,7 @@ window.ShowbizSbLock = (function () {
     fillSide(sc);
     // ما فيه نسخة بهاللغة أو عمرها أكثر من 10 دقايق: الرئيسية تبنيها مخفية (الأقسام بس)، ونعرضها أول ما توصل
     var own = readJSON("showbiz_side_" + lang, null);
-    if (!own || !own.at || Date.now() - own.at > 10 * 60 * 1000) {
+    if (!own || !own.at || Date.now() - own.at > 10 * 60 * 1000 || String(own.h || "").indexOf("ct-secs") < 0) {
       var fr = document.createElement("iframe");
       fr.src = "index.html?menu=1"; fr.setAttribute("aria-hidden", "true"); fr.tabIndex = -1;
       fr.style.cssText = "position:absolute;width:1px;height:1px;border:0;opacity:0;pointer-events:none;inset-inline-start:-9999px";
