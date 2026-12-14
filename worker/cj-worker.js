@@ -189,13 +189,48 @@ function normalize(item, detail) {
   };
 }
 
-// تفاصيل المنتج: من Cache API إذا موجودة (ساعة)، وإلا من CJ
+// النسخة المحفوظة تبقى يوم كامل: الزائر ياخذها على طول، وإذا عمرها أكثر من وقتها تتحدّث من CJ بالخلفية
+// (الطلب والدفع ما ياخذون إلا نسخة عمرها أقل من ساعة، عشان السعر)
+const KEEP_S = 24 * 60 * 60;
+const LIST_FRESH_MS = 2 * 60 * 1000;
+const refreshing = new Set(); // اللي قاعد يتحدّث الحين، عشان ما نطلبه من CJ مرتين
+const detailKey = (pid) => new Request("https://detail.internal/" + encodeURIComponent(pid));
+async function putDetail(pid, detail) {
+  await caches.default.put(detailKey(pid), new Response(JSON.stringify({ __at: Date.now(), d: detail }), {
+    headers: { "Content-Type": "application/json", "Cache-Control": "max-age=" + KEEP_S },
+  }));
+}
+// { d, stale }: d = التفاصيل المحفوظة (أو null)، stale = عمرها أكثر من ساعة
+async function cachedDetail(pid) {
+  const hit = await caches.default.match(detailKey(pid));
+  if (!hit) return { d: null, stale: false };
+  const j = await hit.json().catch(() => null);
+  if (j && j.__at && j.d) return { d: j.d, stale: Date.now() - j.__at >= DETAIL_TTL };
+  return { d: j, stale: false }; // نسخة قديمة الشكل (تنتهي خلال ساعة)
+}
+// يحدّث منتجات من CJ بالخلفية، واحد ورا الثاني
+function refreshDetails(env, ctx, pids) {
+  const todo = pids.filter((pid) => !refreshing.has(pid));
+  if (!todo.length || !ctx || !ctx.waitUntil) return;
+  todo.forEach((pid) => refreshing.add(pid));
+  ctx.waitUntil((async () => {
+    for (const pid of todo) {
+      try { const d = await cjDetail(env, pid); if (d) await putDetail(pid, d); } catch (e) { /* المرة الجاية */ }
+      refreshing.delete(pid);
+    }
+  })());
+}
+
+// تفاصيل المنتج: من Cache API إذا عمرها أقل من ساعة، وإلا من CJ
 // CJ يحدد عدد الطلبات بالثانية، فنستنى بين الطلبات، ونعيد المحاولة بوقت أطول
 async function getDetail(env, pid) {
-  const key = new Request("https://detail.internal/" + encodeURIComponent(pid));
-  const cache = caches.default;
-  const hit = await cache.match(key);
-  if (hit) return hit.json();
+  const c = await cachedDetail(pid);
+  if (c.d && !c.stale) return c.d;
+  const detail = await cjDetail(env, pid);
+  if (detail) await putDetail(pid, detail);
+  return detail || c.d;
+}
+async function cjDetail(env, pid) {
   let detail = null;
   for (let attempt = 0; attempt < 3 && !detail; attempt++) {
     await sleep(CJ_GAP_MS * (attempt + 1));
@@ -205,11 +240,6 @@ async function getDetail(env, pid) {
     } catch (e) {
       // نعيد المحاولة
     }
-  }
-  if (detail) {
-    await cache.put(key, new Response(JSON.stringify(detail), {
-      headers: { "Content-Type": "application/json", "Cache-Control": "max-age=" + DETAIL_CACHE_S },
-    }));
   }
   return detail;
 }
@@ -346,37 +376,52 @@ export async function fetchMyAll(env) {
   const seen = new Set();
   return all.filter((it) => { const k = String(it.productId || it.pid || ""); if (!k || seen.has(k)) return false; seen.add(k); return true; });
 }
-async function getMyList(env) {
-  const key = new Request("https://list.internal/raw");
-  const hit = await caches.default.match(key);
-  if (hit) return hit.json();
-  const list = await fetchMyAll(env);
-  await caches.default.put(key, new Response(JSON.stringify(list), {
-    headers: { "Content-Type": "application/json", "Cache-Control": "max-age=60" },
+const LIST_KEY = "https://list.internal/raw2";
+async function putList(list) {
+  await caches.default.put(new Request(LIST_KEY), new Response(JSON.stringify({ __at: Date.now(), list }), {
+    headers: { "Content-Type": "application/json", "Cache-Control": "max-age=" + KEEP_S },
   }));
+}
+async function getMyList(env, ctx) {
+  const hit = await caches.default.match(new Request(LIST_KEY));
+  const j = hit ? await hit.json().catch(() => null) : null;
+  if (j && Array.isArray(j.list)) {
+    if (Date.now() - j.__at >= LIST_FRESH_MS && ctx && ctx.waitUntil && !refreshing.has("__list")) {
+      refreshing.add("__list");
+      ctx.waitUntil(fetchMyAll(env).then(putList).catch(() => {}).finally(() => refreshing.delete("__list")));
+    }
+    return j.list;
+  }
+  const list = await fetchMyAll(env);
+  await putList(list);
   return list;
 }
 
-async function handleIds(env) {
-  const list = await getMyList(env);
+async function handleIds(env, ctx) {
+  const list = await getMyList(env, ctx);
   const pids = list.map((it) => it.productId || it.pid).filter(Boolean).map(String);
   return jsonResponse({ pids, count: pids.length });
 }
 
-async function handleDetails(env, pidsParam, raw = false) {
+async function handleDetails(env, pidsParam, raw = false, ctx = null) {
   const want = String(pidsParam || "").split(",").map((x) => x.trim()).filter(Boolean).slice(0, DETAILS_MAX);
   if (!want.length) return jsonResponse({ error: "missing pids" }, 400);
-  const list = await getMyList(env);
+  const list = await getMyList(env, ctx);
   const byPid = Object.fromEntries(list.map((it) => [String(it.productId || it.pid), it]));
   const ovs = raw ? {} : await loadOvMap(env);
   const products = [];
+  const stale = [];
   for (const pid of want) {
     const item = byPid[pid] || { pid };
-    const detail = await getDetail(env, pid);
+    // الأدمن ياخذ من CJ لو النسخة قديمة، والزائر ياخذ المحفوظ على طول وتتحدّث بالخلفية
+    const c = raw ? { d: null } : await cachedDetail(pid);
+    if (c.stale) stale.push(pid);
+    const detail = c.d || await getDetail(env, pid);
     const base = normalize(item, detail);
     const p = raw ? base : applyOv(base, ovs[pid]);
     if (p && p.variants.length > 0) products.push(p);
   }
+  refreshDetails(env, ctx, stale);
   return jsonResponse({ products, count: products.length });
 }
 
@@ -1040,13 +1085,13 @@ export default {
       }
 
       const action = url.searchParams.get("action");
-      if (action === "ids") return await handleIds(env);
+      if (action === "ids") return await handleIds(env, ctx);
       if (action === "availmap") return await handleAvailMap(env, url.searchParams.get("country"), ctx);
       if (action === "details") {
         // بيانات CJ الأصلية (ومعها المخفية) للأدمن بس
         const raw = url.searchParams.get("raw") === "1";
         if (raw && !(await adminFromRequest(request, env))) return jsonResponse({ error: "admin only" }, 403);
-        return await handleDetails(env, url.searchParams.get("pids"), raw);
+        return await handleDetails(env, url.searchParams.get("pids"), raw, ctx);
       }
       if (action === "list") {
         // قائمة المنتجات تنحفظ 5 دقايق في Cache API: التحميل الثاني يكون فوري بدل ما يعيد كل طلبات التفاصيل من CJ
