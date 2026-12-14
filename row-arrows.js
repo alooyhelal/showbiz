@@ -41,6 +41,9 @@
       var sl = el.scrollLeft, rtl = cs.direction === "rtl";
       var leftRoom = rtl ? max + sl : sl, rightRoom = rtl ? -sl : max - sl;
       var y = sy + r.top + r.height / 2;
+      // صف فيه أيقونة وتحتها اسم (الفئات): السهم بنص الأيقونة مو بنص الصف
+      var f = el.classList.contains("hz-row") && el.firstElementChild, ic = f && f.querySelector("img, svg");
+      if (ic) { while (ic.parentElement && ic.parentElement !== f) ic = ic.parentElement; var ir = ic.getBoundingClientRect(), fr = f.getBoundingClientRect(); if (ic !== f && ir.height > 20 && ir.height < fr.height - 8) y = sy + ir.top + ir.height / 2; }
       if (leftRoom > 4) { var a = btn(n++); a._row = el; if (a._side !== "l") a.innerHTML = CH.l; a._side = "l"; a.style.left = (sx + r.left - 6) + "px"; a.style.top = y + "px"; a.style.display = "flex"; }
       if (rightRoom > 4) { var c = btn(n++); c._row = el; if (c._side !== "r") c.innerHTML = CH.r; c._side = "r"; c.style.left = (sx + r.right - 32) + "px"; c.style.top = y + "px"; c.style.display = "flex"; }
     });
