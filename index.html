@@ -3,9 +3,9 @@
 <head>
 <link rel="icon" type="image/jpeg" href="assets/showbiz-logo.jpg">
 <meta charset="UTF-8">
-<!--sb-build--><script>window.SB_BUILD="v213";(function(){var h=document.documentElement,s=function(){h.style.visibility=""};try{h.style.visibility="hidden";setTimeout(s,1500);var u=new URL(location.href);if(u.searchParams.has("_v")){u.searchParams.delete("_v");history.replaceState(null,"",u.pathname+u.search+u.hash);}fetch("build.json?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.json():null}).then(function(j){var k="sb_build_reload";if(!j||!j.v||j.v===window.SB_BUILD||sessionStorage.getItem(k)===j.v)return s();sessionStorage.setItem(k,j.v);var n=new URL(location.href);n.searchParams.set("_v",j.v);location.replace(n.href);}).catch(s);}catch(e){s()}})();</script><!--/sb-build-->
+<!--sb-build--><script>window.SB_BUILD="v214";(function(){var h=document.documentElement,s=function(){h.style.visibility=""};try{h.style.visibility="hidden";setTimeout(s,1500);var u=new URL(location.href);if(u.searchParams.has("_v")){u.searchParams.delete("_v");history.replaceState(null,"",u.pathname+u.search+u.hash);}fetch("build.json?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.json():null}).then(function(j){var k="sb_build_reload";if(!j||!j.v||j.v===window.SB_BUILD||sessionStorage.getItem(k)===j.v)return s();sessionStorage.setItem(k,j.v);var n=new URL(location.href);n.searchParams.set("_v",j.v);location.replace(n.href);}).catch(s);}catch(e){s()}})();</script><!--/sb-build-->
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://unpkg.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; media-src 'self' blob: https:; connect-src 'self' https://fgfteqzwmtxiluqvtrak.supabase.co wss://fgfteqzwmtxiluqvtrak.supabase.co https://shrill-math-8abeshowbiz-api.alooyhelal.workers.dev; object-src 'none'; base-uri 'self'; form-action 'self'">
-<link rel="stylesheet" href="theme.css?v=v213">
+<link rel="stylesheet" href="theme.css?v=v214">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <title>Showbiz | تسوّق أونلاين في الخليج</title>
 <meta name="description" content="Showbiz: سيارات وإلكترونيات وملابس وأحذية وساعات وعطور وألعاب ومنزل، بأسعار بعملتك المحلية، وتوصيل لدول الخليج.">
@@ -213,6 +213,25 @@
   .ct-name { display:flex; align-items:center; gap:11px; }
   .ct-name.sub { font-weight:400; font-size:13px; }
   .ct-arrow { margin-inline-start:auto; color:var(--muted); }
+  /* القائمة الجانبية: وين أنت، والقسم المفتوح بصندوق، والباقي باهت */
+  .ct-crumb { margin:0 0 8px; padding:9px 12px; background:var(--sb-card2); border-radius:10px; font-size:12px; color:var(--muted); }
+  .ct-crumb b { color:var(--sb-acc); }
+  .ct-lbl { font-size:11px; color:var(--muted); padding:6px 6px 4px; }
+  .ct-secs > * { transition:opacity .2s; }
+  .ct-secs:has(> .ct-grp.open) > :not(.open) { opacity:.5; }
+  .ct-secs > .ct-grp.open { margin:4px 0; background:color-mix(in srgb, var(--sb-acc) 7%, transparent); border:1px solid color-mix(in srgb, var(--sb-acc) 24%, transparent); border-radius:14px; }
+  .ct-secs > .ct-grp.open > .ct-row { position:sticky; top:-14px; z-index:2; padding:2px 6px; border-radius:13px 13px 0 0; background:color-mix(in srgb, var(--sb-acc) 14%, var(--sb-bg)); }
+  .ct-secs > .ct-grp.open > .ct-row .ct-name { font-weight:800; }
+  .ct-secs > .ct-grp.open > .ct-row .ct-arrow { color:var(--sb-acc); }
+  .ct-secs > .ct-grp.open > .ct-row .dart { background:var(--sb-acc); box-shadow:none; }
+  .ct-secs > .ct-grp.open > .ct-row .dart svg, .ct-secs > .ct-grp.open > .ct-row .dart .ac { stroke:#fff; }
+  .ct-secs > .ct-grp.open > .ct-row .dart .acf { fill:#fff; }
+  .ct-secs > .ct-grp.open > .ct-kids { padding:4px 8px 8px; }
+  .ct-secs > .ct-grp.open > .ct-kids .ct-row { padding-inline-start:8px !important; margin-inline-start:12px; border-inline-start:2px solid color-mix(in srgb, var(--sb-acc) 24%, transparent); }
+  .ct-secs > .ct-grp.open > .ct-kids .ct-row:has(> .ct-name.on) { border-inline-start-color:var(--sb-acc); background:color-mix(in srgb, var(--sb-acc) 12%, transparent); }
+  .ct-secs > .ct-grp.open > .ct-kids .ct-name.on { font-weight:800; }
+  .ct-secs > .ct-grp.open > .ct-kids .ct-name.on::after { content:""; width:7px; height:7px; border-radius:50%; background:var(--sb-acc); margin-inline-start:auto; flex-shrink:0; }
+  .ct-secs > .ct-grp.open > .ct-kids .dart { width:25px; height:25px; border-radius:8px; }
   .logo { text-decoration:none; cursor:default; user-select:none; }
   .logo-img { display:block; height:44px; width:auto; }
   .logo-a { color:var(--orange); }
@@ -503,7 +522,7 @@
   .rv-star.on { color:var(--orange); }
   .stars { color:var(--orange); }
 </style>
-<link rel="stylesheet" href="polish.css?v=v213">
+<link rel="stylesheet" href="polish.css?v=v214">
 </head>
 <body>
 
@@ -586,18 +605,18 @@
 </div>
 
 <!-- السكربتات بعد محتوى الصفحة: الصفحة تطلع قبل ما تخلص تنزل -->
-<script src="version.js?v=v213"></script>
-<script src="shared.js?v=v213"></script>
-<script src="cj-fetch.js?v=v213"></script>
-<script src="auth-modal.js?v=v213"></script>
-<script src="popular.js?v=v213"></script>
-<script src="flags.js?v=v213"></script>
-<script src="currency-logos.js?v=v213"></script>
-<script src="shipping.js?v=v213"></script>
-<script src="coupon.js?v=v213"></script>
-<script src="ui.js?v=v213"></script>
-<script src="strips.js?v=v213"></script>
-<script src="locations.js?v=v213"></script>
+<script src="version.js?v=v214"></script>
+<script src="shared.js?v=v214"></script>
+<script src="cj-fetch.js?v=v214"></script>
+<script src="auth-modal.js?v=v214"></script>
+<script src="popular.js?v=v214"></script>
+<script src="flags.js?v=v214"></script>
+<script src="currency-logos.js?v=v214"></script>
+<script src="shipping.js?v=v214"></script>
+<script src="coupon.js?v=v214"></script>
+<script src="ui.js?v=v214"></script>
+<script src="strips.js?v=v214"></script>
+<script src="locations.js?v=v214"></script>
 <script>try { history.scrollRestoration = "manual"; } catch (e) {}</script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.50.0/dist/umd/supabase.js" integrity="sha384-K0oxqktRvaThvYgGL4G+OK2Ih6VS6Uyu7j3+7WJgp/uWM0Yv6Xi4YEiw0BB+mPfi" crossorigin="anonymous" onerror="document.write('<script src=\'https://unpkg.com/@supabase/supabase-js@2.50.0/dist/umd/supabase.js\' integrity=\'sha384-K0oxqktRvaThvYgGL4G+OK2Ih6VS6Uyu7j3+7WJgp/uWM0Yv6Xi4YEiw0BB+mPfi\' crossorigin=\'anonymous\'><\/script>')"></script>
 <script>
@@ -649,7 +668,7 @@
       needLogin:"سجّل دخولك لإتمام الطلب", goLogin:"تسجيل الدخول",
       buildLabel:"النسخة", updatedLabel:"آخر تحديث",
       menuInfo:"معلومات حسابي", menuOrders:"طلباتي", menuAddr:"عناويني", menuDel:"حذف الحساب",
-      cats:"الأقسام", allCats:"كل الفئات", allProductsLbl:"كل المنتجات", contactLbl:"تواصل معنا", shareBtn:"مشاركة", shareDone:"تم نسخ الرابط", other:"منتجات أخرى", seeAll:"عرض الكل", nProducts:"{n} منتج", pvDel:"حذف", clearFilter:"مسح الفلاتر",
+      cats:"الأقسام", youAreIn:"أنت في", allCats:"كل الفئات", allProductsLbl:"كل المنتجات", contactLbl:"تواصل معنا", shareBtn:"مشاركة", shareDone:"تم نسخ الرابط", other:"منتجات أخرى", seeAll:"عرض الكل", nProducts:"{n} منتج", pvDel:"حذف", clearFilter:"مسح الفلاتر",
       noResults:"ما لقينا نتائج", searchPh:"بحث", recentSearch:"آخر البحوث", recentlyHead:"شفتها مؤخراً", historyLink:"عرض الكل", popularHead:"الأكثر بحثاً", 
       sortDef:"الترتيب الافتراضي", sortAsc:"السعر: من الأقل إلى الأعلى", sortDesc:"السعر: من الأعلى إلى الأقل", sortName:"الاسم: من A إلى Z", sortNameDesc:"الاسم: من Z إلى A",
       endsInD:"ينتهي بعد {d} يوم و{h} ساعة", endsInH:"ينتهي بعد {h} ساعة", isNew:"جديد", isBest:"الأكثر مبيعاً", menu:"القائمة", homeLbl:"الصفحة الرئيسية", allProducts:"كل المنتجات", resetSite:"تصفير الموقع",
@@ -677,7 +696,7 @@
       needLogin:"Log in to complete your order", goLogin:"Log in",
       buildLabel:"Build", updatedLabel:"Last update",
       menuInfo:"My details", menuOrders:"My orders", menuAddr:"My addresses", menuDel:"Delete account",
-      cats:"Categories", allCats:"All categories", allProductsLbl:"All products", contactLbl:"Contact us", shareBtn:"Share", shareDone:"Link copied", other:"Other products", seeAll:"See all", nProducts:"{n} products", pvDel:"Delete", clearFilter:"Clear filters",
+      cats:"Categories", youAreIn:"You are in", allCats:"All categories", allProductsLbl:"All products", contactLbl:"Contact us", shareBtn:"Share", shareDone:"Link copied", other:"Other products", seeAll:"See all", nProducts:"{n} products", pvDel:"Delete", clearFilter:"Clear filters",
       noResults:"No results", searchPh:"Search", recentSearch:"Recent searches", recentlyHead:"Viewed recently", historyLink:"View all", popularHead:"Most searched", 
       sortDef:"Default order", sortAsc:"Price: low to high", sortDesc:"Price: high to low", sortName:"Name: A to Z", sortNameDesc:"Name: Z to A",
       endsInD:"Ends in {d}d {h}h", endsInH:"Ends in {h}h", isNew:"New", isBest:"Best seller", menu:"Menu", homeLbl:"Home", allProducts:"All products", resetSite:"Reset site",
@@ -2722,8 +2741,8 @@ women: `<g class="mv hang"><path d="M28 44h44q4 0 4 4l-4 28q-1 5-6 5H34q-5 0-6-5
         return `<div class="ct-row" style="${pad}"><button class="ct-name ${sh && filt.cat === n.key ? "on" : ""}" data-cat="${esc(n.key)}">${ico}<span>${esc(catLabel(n.id))}</span></button></div>`;
       }
       // القسم الأب ما يتلون (التمييز للي فتحته فعلاً)، عشان ما يصير أكثر من تمييز واحد
-      return `<div class="ct-row" style="${pad}"><button class="ct-name" data-tog="${esc(n.key)}">${ico}<span>${esc(catLabel(n.id))}</span><span class="ct-arrow">${open ? "▾" : "▸"}</span></button></div>` +
-        (open ? `<div class="ct-row" style="padding-inline-start:${(depth + 1) * 14}px"><button class="ct-name sub ${sh && filt.cat === n.key ? "on" : ""}" data-cat="${esc(n.key)}">${sideArt("box")}<span>${t("allProducts")}</span></button></div>` + catTreeHTML(n.kids, depth + 1) : "");
+      return `<div class="ct-grp${open ? " open" : ""}" data-grp="${esc(n.key)}"><div class="ct-row" style="${pad}"><button class="ct-name" data-tog="${esc(n.key)}">${ico}<span>${esc(catLabel(n.id))}</span><span class="ct-arrow">${open ? "▾" : "▸"}</span></button></div>` +
+        (open ? `<div class="ct-kids"><div class="ct-row" style="padding-inline-start:${(depth + 1) * 14}px"><button class="ct-name sub ${sh && filt.cat === n.key ? "on" : ""}" data-cat="${esc(n.key)}">${sideArt("box")}<span>${t("allProducts")}</span></button></div>` + catTreeHTML(n.kids, depth + 1) + `</div>` : "") + `</div>`;
     }).join("");
   }
   // القائمة الجانبية: الأقسام (الثابتة وأقسامك) بالترتيب اللي في لوحة التحكم، ثم الفئات (كل المنتجات أول شي فيها)
@@ -2739,35 +2758,40 @@ women: `<g class="mv hang"><path d="M28 44h44q4 0 4 4l-4 28q-1 5-6 5H34q-5 0-6-5
         `<div class="ct-kids"><div class="ct-row" style="padding-inline-start:${(depth + 1) * 14}px"><a class="ct-name sub" href="${href}">${sideArt("box")}<span>${t("allProducts")}</span></a></div>${catTreeExt(n.kids, depth + 1)}</div></div>`;
     }).join("");
   }
+  // وين الزائر الحين: يطلع بسطر فوق القائمة
+  function crumbHTML() {
+    if (view === "cart" || view === "done") return `<b>${esc(t("cartTitle"))}</b>`;
+    if (view === "checkout") return `<b>${esc(t("checkout"))}</b>`;
+    if (view === "account") return `<b>${esc(t("account"))}</b>`;
+    if (catsGrid) return `<b>${esc(t("allCats"))}</b>`;
+    if (filt.cat === SALE) { const sa = dbFixed && dbFixed.sale; return `<b>${esc((sa && sa.label) || t("saleTitle"))}</b>`; }
+    if (filt.cat === ALL) return `<b>${esc(t("allProductsLbl"))}</b>`;
+    if (filt.cat && filt.cat !== CJ_CAT) {
+      const ids = String(filt.cat).split("/"), first = catLabel(ids[0]), last = catLabel(ids[ids.length - 1]);
+      return ids.length > 1 ? `${esc(first)} ‹ <b>${esc(last)}</b>` : `<b>${esc(first)}</b>`;
+    }
+    return `<b>${esc(t("homeLbl"))}</b>`;
+  }
+  // القائمة الجانبية: سطر «أنت في»، بعده الروابط العامة بترتيبها في لوحة التحكم، وبعدها «الأقسام» وتحتها الأقسام
   function catLinksHTML(ext) {
     const sh = !ext && view === "shop";
-    const FIXED_KEYS = ["home", "all_categories", "divider", "contact"];
     const fixedPos = (k) => { const f = dbFixed && dbFixed[k]; return f && Number.isFinite(f.position) ? f.position : ["home", "all_categories", "divider", "contact", "all_products", "sale"].indexOf(k); };
-    const fixedBtn = (k) => {
-      if (k === "divider") return `<div class="ct-sep"></div>`;
-      if (ext && k === "home") return `<a class="ct-name" href="index.html">${catIcon("home")}<span>${t("homeLbl")}</span></a>`;
-      if (ext && k === "all_categories") return `<a class="ct-name" href="index.html#all">${catIcon("grid")}<span>${t("allCats")}</span></a>`;
-      if (k === "home") return `<button class="ct-name ${sh && !filt.cat && !catsGrid ? "on" : ""}" data-home="1">${catIcon("home")}<span>${t("homeLbl")}</span></button>`;
-      if (k === "all_categories") return `<button class="ct-name ${sh && catsGrid ? "on" : ""}" data-cats="all">${catIcon("grid")}<span>${t("allCats")}</span></button>`;
-      return `<a class="ct-name ct-contact" href="contact.html">${catIcon("chat")}<span>${t("contactLbl")}</span></a>`;
-    };
-    const secs = sideSections();
-    const items = FIXED_KEYS.map((k) => ({ p: fixedPos(k), html: fixedBtn(k) }))
-      .concat(secs.map((n) => ({ p: Number.isFinite(n.sectionPos) ? n.sectionPos : 0, html: catTreeHTML([n], 0, ext) })))
-      .sort((x, y) => x.p - y.p);
-    // العروض: المنتجات اللي عليها خصم، يظهر مرة وحدة في القائمة الجانبية بموضعه
-    const sa = dbFixed && dbFixed.sale;
+    const sa = dbFixed && dbFixed.sale, ap = dbFixed && dbFixed.all_products;
+    const top = [];
     if (ext) {
-      if (!(sa && sa.hidden)) items.push({ p: fixedPos("sale"), html: `<a class="ct-name" href="index.html#discounts">${catIcon("percent")}<span>${esc((sa && sa.label) || t("saleTitle"))}</span></a>` });
-      const ap0 = dbFixed && dbFixed.all_products;
-      if (!(ap0 && ap0.hidden)) items.push({ p: fixedPos("all_products"), html: `<a class="ct-name" href="index.html#products">${catIcon("box")}<span>${t("allProductsLbl")}</span></a>` });
-      return items.sort((x, y) => x.p - y.p).map((x) => x.html).join("");
+      top.push({ p: fixedPos("home"), html: `<a class="ct-name" href="index.html">${catIcon("home")}<span>${t("homeLbl")}</span></a>` });
+      if (!(sa && sa.hidden)) top.push({ p: fixedPos("sale"), html: `<a class="ct-name" href="index.html#discounts">${catIcon("percent")}<span>${esc((sa && sa.label) || t("saleTitle"))}</span></a>` });
+      if (!(ap && ap.hidden)) top.push({ p: fixedPos("all_products"), html: `<a class="ct-name" href="index.html#products">${catIcon("box")}<span>${t("allProductsLbl")}</span></a>` });
+    } else {
+      top.push({ p: fixedPos("home"), html: `<button class="ct-name ${sh && !filt.cat && !catsGrid ? "on" : ""}" data-home="1">${catIcon("home")}<span>${t("homeLbl")}</span></button>` });
+      if (!(sa && sa.hidden)) top.push({ p: fixedPos("sale"), html: `<button class="ct-name ${sh && filt.cat === SALE ? "on" : ""}" data-cat="${SALE}">${catIcon("percent")}<span>${esc((sa && sa.label) || t("saleTitle"))}</span></button>` });
+      if (!(ap && ap.hidden)) top.push({ p: fixedPos("all_products"), html: `<button class="ct-name ${sh && filt.cat === ALL ? "on" : ""}" data-cat="${ALL}">${catIcon("box")}<span>${t("allProductsLbl")}</span></button>` });
     }
-    if (!(sa && sa.hidden)) items.push({ p: fixedPos("sale"), html: `<button class="ct-name ${sh && filt.cat === SALE ? "on" : ""}" data-cat="${SALE}">${catIcon("percent")}<span>${esc((sa && sa.label) || t("saleTitle"))}</span></button>` });
-    // كل المنتجات يظهر مرة وحدة في القائمة الجانبية، بموضعه في الأقسام
-    const ap = dbFixed && dbFixed.all_products;
-    if (!(ap && ap.hidden)) items.push({ p: fixedPos("all_products"), html: `<button class="ct-name ${sh && filt.cat === ALL ? "on" : ""}" data-cat="${ALL}">${catIcon("box")}<span>${t("allProductsLbl")}</span></button>` });
-    return items.sort((x, y) => x.p - y.p).map((x) => x.html).join("");
+    top.push({ p: fixedPos("contact"), html: `<a class="ct-name ct-contact" href="contact.html">${catIcon("chat")}<span>${t("contactLbl")}</span></a>` });
+    const secs = sideSections().map((n) => catTreeHTML([n], 0, ext)).join("");
+    return `<div class="ct-crumb">${t("youAreIn")}: <span class="ct-here">${ext ? "" : crumbHTML()}</span></div>` +
+      top.sort((x, y) => x.p - y.p).map((x) => x.html).join("") +
+      (secs ? `<div class="ct-sep"></div><div class="ct-lbl">${t("cats")}</div><div class="ct-secs">${secs}</div>` : "");
   }
   function fillFilters() {
     const s = document.getElementById("sortSel");
@@ -2926,8 +2950,8 @@ women: `<g class="mv hang"><path d="M28 44h44q4 0 4 4l-4 28q-1 5-6 5H34q-5 0-6-5
     document.getElementById("catBtn").textContent = t("cats");
     document.getElementById("catPanel").innerHTML = catLinksHTML();
     document.getElementById("sideCats").innerHTML = catLinksHTML();
-    if (loaded && !PREVIEW) { try { localStorage.setItem("showbiz_side_" + state.lang, JSON.stringify({ t: t("cats"), h: catLinksHTML(true), b: `${t("buildLabel")}: ${BUILD.version} · ${t("updatedLabel")}: ${BUILD.updated}` })); } catch (e) {} }
-    document.getElementById("sideTitle").textContent = t("cats");
+    if (loaded && !PREVIEW) { try { localStorage.setItem("showbiz_side_" + state.lang, JSON.stringify({ t: t("menu"), h: catLinksHTML(true), b: `${t("buildLabel")}: ${BUILD.version} · ${t("updatedLabel")}: ${BUILD.updated}` })); } catch (e) {} }
+    document.getElementById("sideTitle").textContent = t("menu");
     document.getElementById("sideX").textContent = "✕";
     document.getElementById("menuBtn").setAttribute("aria-label", t("menu"));
     document.getElementById("q").placeholder = t("searchPh");
@@ -3267,7 +3291,15 @@ women: `<g class="mv hang"><path d="M28 44h44q4 0 4 4l-4 28q-1 5-6 5H34q-5 0-6-5
     document.getElementById("catDd").classList.toggle("open");
   });
   document.getElementById("menuBtn").addEventListener("click", () => {
-    document.getElementById("side").classList.remove("hidden");
+    // تنفتح على القسم اللي الزائر فيه (والباقي مسكّر)
+    const cur = view === "shop" && filt.cat && filt.cat !== SALE && filt.cat !== ALL && filt.cat !== CJ_CAT ? String(filt.cat).split("/") : null;
+    openCats = new Set();
+    if (cur) cur.forEach((_, i) => { if (i < cur.length - 1 || (nodeByKey(filt.cat) || {}).kids?.length) openCats.add(cur.slice(0, i + 1).join("/")); });
+    const sd = document.getElementById("side"), sc = document.getElementById("sideCats");
+    sc.innerHTML = catLinksHTML();
+    sd.classList.remove("hidden");
+    const g = cur && sc.querySelector(".ct-secs > .ct-grp.open");
+    sd.scrollTop = g ? Math.max(0, g.offsetTop - sd.offsetTop - 70) : 0;
     document.getElementById("sideOv").classList.remove("hidden");
   });
   document.getElementById("sideX").addEventListener("click", closeMenus);
@@ -3421,6 +3453,6 @@ women: `<g class="mv hang"><path d="M28 44h44q4 0 4 4l-4 28q-1 5-6 5H34q-5 0-6-5
   loadProducts();
   recheckCoupon();
 </script>
-<script src="row-arrows.js?v=v213"></script>
+<script src="row-arrows.js?v=v214"></script>
 </body>
 </html>
