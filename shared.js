@@ -384,6 +384,12 @@ window.ShowbizSbLock = (function () {
       var here = cats.querySelector(".ct-here");
       if (!here && sc.h) { cats.insertAdjacentHTML("afterbegin", '<div class="ct-crumb">' + (en ? "You are in" : "أنت في") + ': <span class="ct-here"></span></div>'); here = cats.querySelector(".ct-here"); }
       if (here) { var h1 = document.querySelector("main h1, h1"), pg = (h1 && h1.textContent.trim()) || document.title.replace(/^Showbiz\s*[—|-]?\s*/, "").trim(); var bb = document.createElement("b"); bb.textContent = pg; here.textContent = ""; here.appendChild(bb); }
+      // الرابط اللي يودّي لهالصفحة (الشروط، تواصل معنا...) يتلون مثل الرئيسية
+      var file = (location.pathname.split("/").pop() || "index.html").toLowerCase();
+      cats.querySelectorAll("a.ct-name[href]").forEach(function (a) {
+        var f = String(a.getAttribute("href") || "").split(/[?#]/)[0].split("/").pop().toLowerCase();
+        a.classList.toggle("here", !!f && f === file && file !== "index.html");
+      });
     };
     fillSide(sc);
     // ما فيه نسخة بهاللغة أو عمرها أكثر من 10 دقايق: الرئيسية تبنيها مخفية (الأقسام بس)، ونعرضها أول ما توصل
@@ -489,6 +495,7 @@ window.ShowbizSbLock = (function () {
       ".xside .ct-row{display:flex;align-items:center;gap:4px}" +
       ".xside .ct-name{flex:1;display:flex;align-items:center;gap:11px;text-align:start;background:transparent;color:var(--sb-fg);border:0;padding:8px 4px;font:inherit;font-size:14px;font-weight:600;border-radius:8px;text-decoration:none;cursor:pointer}" +
       ".xside .ct-name.sub{font-weight:400;font-size:13px}" +
+      ".xside .ct-name.here{color:var(--sb-acc)}" +
       ".xside .ct-arrow{margin-inline-start:auto;color:var(--sb-muted)}.xside .ct-arrow::after{content:'▸'}.xside .ct-grp.open>.ct-row .ct-arrow::after{content:'▾'}" +
       ".xside .ct-kids{display:none}.xside .ct-grp.open>.ct-kids{display:block}" +
       ".xside .ct-sep{height:1px;background:var(--sb-line);margin:10px 6px}" +
