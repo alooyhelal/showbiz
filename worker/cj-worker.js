@@ -189,13 +189,48 @@ function normalize(item, detail) {
   };
 }
 
-// تفاصيل المنتج: من Cache API إذا موجودة (ساعة)، وإلا من CJ
+// النسخة المحفوظة تبقى يوم كامل: الزائر ياخذها على طول، وإذا عمرها أكثر من وقتها تتحدّث من CJ بالخلفية
+// (الطلب والدفع ما ياخذون إلا نسخة عمرها أقل من ساعة، عشان السعر)
+const KEEP_S = 24 * 60 * 60;
+const LIST_FRESH_MS = 2 * 60 * 1000;
+const refreshing = new Set(); // اللي قاعد يتحدّث الحين، عشان ما نطلبه من CJ مرتين
+const detailKey = (pid) => new Request("https://detail.internal/" + encodeURIComponent(pid));
+async function putDetail(pid, detail) {
+  await caches.default.put(detailKey(pid), new Response(JSON.stringify({ __at: Date.now(), d: detail }), {
+    headers: { "Content-Type": "application/json", "Cache-Control": "max-age=" + KEEP_S },
+  }));
+}
+// { d, stale }: d = التفاصيل المحفوظة (أو null)، stale = عمرها أكثر من ساعة
+async function cachedDetail(pid) {
+  const hit = await caches.default.match(detailKey(pid));
+  if (!hit) return { d: null, stale: false };
+  const j = await hit.json().catch(() => null);
+  if (j && j.__at && j.d) return { d: j.d, stale: Date.now() - j.__at >= DETAIL_TTL };
+  return { d: j, stale: false }; // نسخة قديمة الشكل (تنتهي خلال ساعة)
+}
+// يحدّث منتجات من CJ بالخلفية، واحد ورا الثاني
+function refreshDetails(env, ctx, pids) {
+  const todo = pids.filter((pid) => !refreshing.has(pid));
+  if (!todo.length || !ctx || !ctx.waitUntil) return;
+  todo.forEach((pid) => refreshing.add(pid));
+  ctx.waitUntil((async () => {
+    for (const pid of todo) {
+      try { const d = await cjDetail(env, pid); if (d) await putDetail(pid, d); } catch (e) { /* المرة الجاية */ }
+      refreshing.delete(pid);
+    }
+  })());
+}
+
+// تفاصيل المنتج: من Cache API إذا عمرها أقل من ساعة، وإلا من CJ
 // CJ يحدد عدد الطلبات بالثانية، فنستنى بين الطلبات، ونعيد المحاولة بوقت أطول
 async function getDetail(env, pid) {
-  const key = new Request("https://detail.internal/" + encodeURIComponent(pid));
-  const cache = caches.default;
-  const hit = await cache.match(key);
-  if (hit) return hit.json();
+  const c = await cachedDetail(pid);
+  if (c.d && !c.stale) return c.d;
+  const detail = await cjDetail(env, pid);
+  if (detail) await putDetail(pid, detail);
+  return detail || c.d;
+}
+async function cjDetail(env, pid) {
   let detail = null;
   for (let attempt = 0; attempt < 3 && !detail; attempt++) {
     await sleep(CJ_GAP_MS * (attempt + 1));
@@ -205,11 +240,6 @@ async function getDetail(env, pid) {
     } catch (e) {
       // نعيد المحاولة
     }
-  }
-  if (detail) {
-    await cache.put(key, new Response(JSON.stringify(detail), {
-      headers: { "Content-Type": "application/json", "Cache-Control": "max-age=" + DETAIL_CACHE_S },
-    }));
   }
   return detail;
 }
@@ -346,37 +376,52 @@ export async function fetchMyAll(env) {
   const seen = new Set();
   return all.filter((it) => { const k = String(it.productId || it.pid || ""); if (!k || seen.has(k)) return false; seen.add(k); return true; });
 }
-async function getMyList(env) {
-  const key = new Request("https://list.internal/raw");
-  const hit = await caches.default.match(key);
-  if (hit) return hit.json();
-  const list = await fetchMyAll(env);
-  await caches.default.put(key, new Response(JSON.stringify(list), {
-    headers: { "Content-Type": "application/json", "Cache-Control": "max-age=60" },
+const LIST_KEY = "https://list.internal/raw2";
+async function putList(list) {
+  await caches.default.put(new Request(LIST_KEY), new Response(JSON.stringify({ __at: Date.now(), list }), {
+    headers: { "Content-Type": "application/json", "Cache-Control": "max-age=" + KEEP_S },
   }));
+}
+async function getMyList(env, ctx) {
+  const hit = await caches.default.match(new Request(LIST_KEY));
+  const j = hit ? await hit.json().catch(() => null) : null;
+  if (j && Array.isArray(j.list)) {
+    if (Date.now() - j.__at >= LIST_FRESH_MS && ctx && ctx.waitUntil && !refreshing.has("__list")) {
+      refreshing.add("__list");
+      ctx.waitUntil(fetchMyAll(env).then(putList).catch(() => {}).finally(() => refreshing.delete("__list")));
+    }
+    return j.list;
+  }
+  const list = await fetchMyAll(env);
+  await putList(list);
   return list;
 }
 
-async function handleIds(env) {
-  const list = await getMyList(env);
+async function handleIds(env, ctx) {
+  const list = await getMyList(env, ctx);
   const pids = list.map((it) => it.productId || it.pid).filter(Boolean).map(String);
   return jsonResponse({ pids, count: pids.length });
 }
 
-async function handleDetails(env, pidsParam, raw = false) {
+async function handleDetails(env, pidsParam, raw = false, ctx = null) {
   const want = String(pidsParam || "").split(",").map((x) => x.trim()).filter(Boolean).slice(0, DETAILS_MAX);
   if (!want.length) return jsonResponse({ error: "missing pids" }, 400);
-  const list = await getMyList(env);
+  const list = await getMyList(env, ctx);
   const byPid = Object.fromEntries(list.map((it) => [String(it.productId || it.pid), it]));
   const ovs = raw ? {} : await loadOvMap(env);
   const products = [];
+  const stale = [];
   for (const pid of want) {
     const item = byPid[pid] || { pid };
-    const detail = await getDetail(env, pid);
+    // الأدمن ياخذ من CJ لو النسخة قديمة، والزائر ياخذ المحفوظ على طول وتتحدّث بالخلفية
+    const c = raw ? { d: null } : await cachedDetail(pid);
+    if (c.stale) stale.push(pid);
+    const detail = c.d || await getDetail(env, pid);
     const base = normalize(item, detail);
     const p = raw ? base : applyOv(base, ovs[pid]);
     if (p && p.variants.length > 0) products.push(p);
   }
+  refreshDetails(env, ctx, stale);
   return jsonResponse({ products, count: products.length });
 }
 
@@ -648,6 +693,8 @@ const SA_GAP_MS = 2500;
 const SA_ROUND_MS = 12 * 60 * 60 * 1000;
 const SA_LEASE_MS = 90 * 1000;
 const SA_MAP_CACHE_S = 300;
+// Cloudflare يسمح بـ 50 طلب فرعي بكل تشغيل (ومعها الكاش وSupabase)، فنوقف عند 30 ونخلّي الباقي لحفظ التقدم
+const SA_SUB_MAX = 30;
 
 async function sbSettings(env, keys) {
   const rows = await sbGet(env, "settings?select=key,value&key=in.(" + keys.map(encodeURIComponent).join(",") + ")");
@@ -681,20 +728,22 @@ async function shipAvailTick(env, budget) {
   const maps = {};
   SA_COUNTRIES.forEach((c) => { const v = s["ship_avail_" + c]; maps[c] = { done: !!(v && v.done), at: (v && v.at) || 0, m: (v && v.m) || {} }; });
   const touched = new Set();
-  let pi = job.pi || 0, k = job.k || 0, calls = 0;
+  let pi = job.pi || 0, k = job.k || 0, calls = 0, sub = 0;
   try {
-    while (calls < budget && pi < pids.length) {
+    while (calls < budget && sub < SA_SUB_MAX && pi < pids.length) {
+      sub += 4; // التفاصيل: كاش + CJ (مع إعادة) + حفظ
       const detail = await getDetail(env, pids[pi]);
       const vids = detail ? variantsOf(detail).map((v) => String(v.vid || "")).filter(Boolean) : [];
       const pairs = [];
       SA_COUNTRIES.forEach((c) => vids.forEach((v) => pairs.push([c, v])));
-      while (k < pairs.length && calls < budget) {
+      while (k < pairs.length && calls < budget && sub < SA_SUB_MAX) {
         const [c, v] = pairs[k];
         const info = {};
+        sub += 1;
         const val = (await availFor(env, c, v, info)) ? 1 : 0;
         if (maps[c].m[v] !== val) { maps[c].m[v] = val; touched.add(c); }
         k++;
-        if (info.cj) { calls++; await sleep(SA_GAP_MS); }
+        if (info.cj) { calls++; sub += 2; await sleep(SA_GAP_MS); }
       }
       if (k >= pairs.length) { pi++; k = 0; }
     }
@@ -884,6 +933,12 @@ async function couponFor(env, code, uid) {
   return c;
 }
 
+// سعر الشحن (بعملة دولة العنوان) بعملة التفضيلات: نرجعه للدولار بسعر CJ ثم بسعر المتجر، ونقرّب للأعلى (نفس اللي بالسلة)
+function shipInCur(price, fxRate, country, cur, dec) {
+  if (cur === country || !fxRate) return price;
+  return ceilTo((price / fxRate) * STORE_RATE[cur], dec);
+}
+
 async function handleOrder(request, env) {
   const user = await userFromRequest(request, env);
   if (!user) return jsonResponse({ error: "login" }, 401);
@@ -895,12 +950,15 @@ async function handleOrder(request, env) {
   const filled = (k) => String((prof && prof[k]) || "").trim() !== "";
   if (!prof || !["first_name", "last_name", "phone", "email"].every(filled)) return jsonResponse({ error: "incomplete" }, 403);
 
-  // العنوان لازم يكون للزبون نفسه، ودولته هي دولة الطلب
+  // العنوان لازم يكون للزبون نفسه، ودولته هي وين يتشحن الطلب
   const addr = (await sbGet(env, "addresses?select=*&id=eq." + encodeURIComponent(String(body.address_id || "")) + "&user_id=eq." + encodeURIComponent(user.id)))[0];
   if (!addr) return jsonResponse({ error: "address" }, 400);
   const country = String(addr.country || "").toUpperCase();
   if (!STORE_RATE[country]) return jsonResponse({ error: "unsupported country" }, 400);
-  const dec = CURRENCY_DECIMALS[COUNTRY_CURRENCY[country]] ?? 2;
+  // عملة الطلب من دولة التفضيلات (body.country)، والشحن يتحسب لدولة العنوان ويتحوّل لها
+  let cur = String(body.country || "").toUpperCase();
+  if (!STORE_RATE[cur]) cur = country;
+  const dec = CURRENCY_DECIMALS[COUNTRY_CURRENCY[cur]] ?? 2;
 
   const want = Array.isArray(body.items) ? body.items : [];
   if (!want.length || want.length > ORDER_MAX_LINES) return jsonResponse({ error: "bad items" }, 400);
@@ -954,10 +1012,10 @@ async function handleOrder(request, env) {
   }
   const subUSD = linesSum(lines);
   const discUSD = cpnDiscountUSD(cpn, lines);
-  const rate = STORE_RATE[country];
+  const rate = STORE_RATE[cur];
   const subtotal = roundTo(subUSD * rate, dec);
   const discount = roundTo(discUSD * rate, dec);
-  const free = (subUSD - discUSD) * rate >= FREE_SHIP_LOCAL[country] || cpnFreeShip(cpn, lines);
+  const free = (subUSD - discUSD) * rate >= FREE_SHIP_LOCAL[cur] || cpnFreeShip(cpn, lines);
 
   // الشحن: الطريقة اللي اختارها الزبون بسعرها من CJ
   let shipping = 0, method = null;
@@ -967,8 +1025,8 @@ async function handleOrder(request, env) {
     if (country === "SA" && q.body.taxInfo && q.body.taxInfo.status === "unavailable") return jsonResponse({ error: "shipping" }, 503);
     const m = q.body.methods.find((x) => x.carrier === String(body.carrier || ""));
     if (!m) return jsonResponse({ error: "shipping_method" }, 409);
-    shipping = m.price;
-    method = { carrier: m.carrier, aging: m.aging, price: m.price, currency: q.body.currency };
+    shipping = shipInCur(m.price, q.body.rate, country, cur, dec);
+    method = { carrier: m.carrier, aging: m.aging, price: shipping, currency: COUNTRY_CURRENCY[cur] };
   }
   const total = roundTo(subtotal - discount + shipping, dec);
 
@@ -982,7 +1040,8 @@ async function handleOrder(request, env) {
   const sa = body.shipping_address && typeof body.shipping_address === "object" ? body.shipping_address : {};
   const clip = (x, n) => String(x == null ? "" : x).slice(0, n);
   const row = {
-    customer_id: user.id, country, status: "test-not-sent-to-cj",
+    // country = عملة الطلب (التفضيلات)، ودولة التوصيل في shipping_address.country
+    customer_id: user.id, country: cur, status: "test-not-sent-to-cj",
     items: lines.map(({ onSale, ...l }) => l),
     shipping_address: {
       id: addr.id, label: addr.label || "", text: clip(sa.text, 600), fields: addr.fields || {},
@@ -1040,13 +1099,13 @@ export default {
       }
 
       const action = url.searchParams.get("action");
-      if (action === "ids") return await handleIds(env);
+      if (action === "ids") return await handleIds(env, ctx);
       if (action === "availmap") return await handleAvailMap(env, url.searchParams.get("country"), ctx);
       if (action === "details") {
         // بيانات CJ الأصلية (ومعها المخفية) للأدمن بس
         const raw = url.searchParams.get("raw") === "1";
         if (raw && !(await adminFromRequest(request, env))) return jsonResponse({ error: "admin only" }, 403);
-        return await handleDetails(env, url.searchParams.get("pids"), raw);
+        return await handleDetails(env, url.searchParams.get("pids"), raw, ctx);
       }
       if (action === "list") {
         // قائمة المنتجات تنحفظ 5 دقايق في Cache API: التحميل الثاني يكون فوري بدل ما يعيد كل طلبات التفاصيل من CJ

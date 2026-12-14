@@ -57,6 +57,20 @@ test("السعر يحسبه الوسيط: خصم 10% وشحن الحد الأد�
   assert.equal(inserted.contact.name, "Ali H");
 });
 
+test("التفضيلات السعودية وعنوان البحرين: الطلب بالريال والشحن للبحرين محوّل", async () => {
+  inserted = null;
+  // 18$ × 3.75 = 67.5 ر.س، والشحن للبحرين 2.2 د.ب ÷ 0.376 × 3.75 = 21.95 ر.س (للأعلى)
+  const r = await call("?action=order", order({ country: "SA", expected_total: 89.45 }), "good");
+  const d = await r.json();
+  assert.equal(r.status, 200, JSON.stringify(d));
+  assert.equal(inserted.country, "SA");
+  assert.equal(inserted.shipping_address.country, "BH");
+  assert.equal(inserted.subtotal, 67.5);
+  assert.equal(inserted.shipping, 21.95);
+  assert.equal(inserted.total, 89.45);
+  assert.equal(inserted.contact.shipping_method.currency, "SAR");
+});
+
 test("سعر مزوّر من المتصفح: ما ينحفظ", async () => {
   inserted = null;
   const r = await call("?action=order", order({ expected_total: 0.5 }), "good");
