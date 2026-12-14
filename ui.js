@@ -22,7 +22,7 @@
       tierLeft: "باقي {x} لمستوى الخصم", tierDone: "وصلت لمستوى الخصم",
       wish: "حفظ في المفضلة", remove: "حذف", addCart: "إضافة للسلة", details: "التفاصيل", coupon: "عندي كود خصم", apply: "تطبيق", couponBad: "الكود غير صحيح",
       productsVal: "قيمة المنتجات", saved: "وفّرت", discount: "الخصم", shipping: "الشحن",
-      shipLater: "يُحسب بعد اختيار العنوان", grand: "الإجمالي",
+      shipLater: "يُحسب بعد اختيار العنوان", pickShip: "اختر طريقة الشحن", grand: "الإجمالي",
       shipInfo: "رسوم التوصيل تُحسب حسب الوزن والدولة",
       suggest: "مقترحة لك", recent: "شاهدتها مؤخراً", add: "إضافة", lowStock: "باقي قطعة وحدة",
       mayLike: "منتجات قد تعجبك", bhd: "د.ب", choose: "اختر اللون والمقاس", fromPrice: "يبدأ من"
@@ -36,7 +36,7 @@
       tierLeft: "{x} more to reach the next tier", tierDone: "You reached the next tier",
       wish: "Save to wishlist", remove: "Remove", addCart: "Add to cart", details: "Details", coupon: "Have a discount code?", apply: "Apply", couponBad: "Invalid code",
       productsVal: "Products", saved: "You saved", discount: "Discount", shipping: "Shipping",
-      shipLater: "Calculated after choosing an address", grand: "Total",
+      shipLater: "Calculated after choosing an address", pickShip: "Choose a shipping method", grand: "Total",
       shipInfo: "Delivery fee depends on weight and country",
       suggest: "Suggested for you", recent: "Recently viewed", add: "Add", lowStock: "Only 1 left",
       mayLike: "You may also like", bhd: "BD", choose: "Choose color and size", fromPrice: "From"
@@ -423,7 +423,7 @@
     // ما نطلب الشحن قبل ما يخلص فحص التوفر (نفس السلة الأساسية)
     var wait = !free && !!addr && typeof noShipPending === "function" && noShipPending();
     var ship = free ? 0 : ((window.ShowbizShip && addr && !wait) ? ShowbizShip.amount(addr.country, uiShipLines()) : null);
-    return { sub: sub, disc: disc, ship: ship, free: free, wait: wait, total: sub - disc + (ship || 0) };
+    return { sub: sub, disc: disc, ship: ship, free: free, wait: wait, hasAddr: !!addr, total: sub - disc + (ship || 0) };
   }
   function totalsHTML() {
     var v = totalsValue();
@@ -435,7 +435,7 @@
       rows += '<div class="sd-row sd-ok"><span>' + tr("shipping") + '</span><span>' + tr("freeMsg") + '</span></div>';
     } else {
       rows += '<div class="sd-row"><span>' + tr("shipping") + '</span><span class="sd-muted">' +
-        (v.wait ? tr("shipWait") : v.ship === null ? tr("shipLater") : fmt(v.ship)) + '</span></div>';
+        (v.wait ? tr("shipWait") : v.ship === null ? tr(v.hasAddr ? "pickShip" : "shipLater") : fmt(v.ship)) + '</span></div>';
     }
     rows += '<div class="sd-row sd-total"><strong>' + tr("grand") + '</strong><strong>' + fmt(v.total) + '</strong></div>';
     if (!v.free && v.ship === null && !v.wait) rows += '<p class="sd-hint">' + tr("shipInfo") + '</p>';
@@ -464,6 +464,16 @@
     document.getElementById("sdFoot").innerHTML = "";
   }
 
+  // العنوان المختار (والشحن إذا انختار) فوق منتجات السلة الجانبية
+  function addrLineHTML() {
+    var a = typeof selectedAddr === "function" ? selectedAddr() : null;
+    if (!a) return "";
+    var c = typeof COUNTRIES !== "undefined" && COUNTRIES[a.country];
+    var cn = c && c.name ? (c.name[lang()] || c.name.ar) : a.country;
+    var pk = window.ShowbizShip && !isFree() ? ShowbizShip.status(a.country, uiShipLines()).pick : null;
+    return '<div class="sd-addr"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-6-5.5-6-11a6 6 0 0 1 12 0c0 5.5-6 11-6 11z"/><circle cx="12" cy="10" r="2"/></svg>' +
+      '<span class="sd-addr-t">' + esc(cn) + ' · ' + esc(a.label || "") + '</span>' + (pk ? '<span class="sd-addr-s">' + esc(pk.carrier) + '</span>' : '') + '</div>';
+  }
   function drawRender() {
     if (!openState || !document.getElementById("sd")) return;
     if (typeof syncNoShipSide === "function") syncNoShipSide();
@@ -485,7 +495,7 @@
       var allOn = okLines.every(function (l) { return sel.indexOf(l.vid) < 0; });
       var selCount = okLines.filter(function (l) { return sel.indexOf(l.vid) < 0; }).length;
       var canGo = selCount > 0 && !outN;
-      body = (outN ? '<div class="sd-alert">' + tr("someOut") + '</div>' : '') + progressHTML() +
+      body = (outN ? '<div class="sd-alert">' + tr("someOut") + '</div>' : '') + progressHTML() + addrLineHTML() +
         '<label class="sd-all"><input type="checkbox" data-ui="selAll" ' + (allOn ? "checked" : "") + '> ' + tr("all") + ' (' + okLines.length + ')</label>' +
         '<p class="sd-hint">' + tr("selHint") + '</p>' +
         groupHTML(lines) + couponHTML() + totalsHTML();
@@ -625,6 +635,10 @@
 CSS += "\n" + [
   "/* ===== v34: منتجات غير متوفرة في السلة ===== */",
   ".sd-out{opacity:.5;filter:grayscale(.6)}",
+  ".sd-addr{display:flex;align-items:center;gap:8px;font-size:12px;background:var(--sb-card);border:1px solid var(--sb-line);border-radius:12px;padding:8px 10px;margin:8px 0 4px}",
+  ".sd-addr svg{width:15px;height:15px;color:var(--sb-acc-soft);flex-shrink:0}",
+  ".sd-addr-t{flex:1;min-width:0;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}",
+  ".sd-addr-s{color:var(--sb-muted);white-space:nowrap}",
   ".sd-ns>:not(.sd-info),.sd-ns .sd-info>:not(.sd-ctl){opacity:.45;filter:grayscale(1)}",
   ".sd-oos{display:inline-block;margin-top:4px;padding:3px 10px;border-radius:999px;background:#ff5d6c;color:#fff;font-size:12px;font-weight:800}",
   ".sd-chk-off{width:18px;height:18px;flex-shrink:0;border:2px solid var(--sb-line-2);border-radius:4px;margin-top:4px;opacity:.5}",

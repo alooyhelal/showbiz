@@ -2,9 +2,9 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
-<!--sb-build--><script>window.SB_BUILD="v220";(function(){var h=document.documentElement,s=function(){h.style.visibility=""};try{h.style.visibility="hidden";setTimeout(s,1500);var u=new URL(location.href);if(u.searchParams.has("_v")){u.searchParams.delete("_v");history.replaceState(null,"",u.pathname+u.search+u.hash);}fetch("build.json?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.json():null}).then(function(j){var k="sb_build_reload";if(!j||!j.v||j.v===window.SB_BUILD||sessionStorage.getItem(k)===j.v)return s();sessionStorage.setItem(k,j.v);var n=new URL(location.href);n.searchParams.set("_v",j.v);location.replace(n.href);}).catch(s);}catch(e){s()}})();</script><!--/sb-build-->
+<!--sb-build--><script>window.SB_BUILD="v221";(function(){var h=document.documentElement,s=function(){h.style.visibility=""};try{h.style.visibility="hidden";setTimeout(s,1500);var u=new URL(location.href);if(u.searchParams.has("_v")){u.searchParams.delete("_v");history.replaceState(null,"",u.pathname+u.search+u.hash);}fetch("build.json?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.json():null}).then(function(j){var k="sb_build_reload";if(!j||!j.v||j.v===window.SB_BUILD||sessionStorage.getItem(k)===j.v)return s();sessionStorage.setItem(k,j.v);var n=new URL(location.href);n.searchParams.set("_v",j.v);location.replace(n.href);}).catch(s);}catch(e){s()}})();</script><!--/sb-build-->
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://unpkg.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; media-src 'self' blob: https:; connect-src 'self' https://fgfteqzwmtxiluqvtrak.supabase.co wss://fgfteqzwmtxiluqvtrak.supabase.co https://shrill-math-8abeshowbiz-api.alooyhelal.workers.dev; object-src 'none'; base-uri 'self'; form-action 'self'">
-<link rel="stylesheet" href="theme.css?v=v220">
+<link rel="stylesheet" href="theme.css?v=v221">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover, maximum-scale=1, user-scalable=no">
 <title>Showbiz — السلة والدفع</title>
 <style>
@@ -128,7 +128,30 @@
   .paddr .pa-flag { font-size:26px; line-height:1; }
   .paddr .ghostbtn { padding:5px 10px; font-size:12px; border-radius:10px; }
   .pay { display:flex; gap:10px; align-items:center; padding:13px 14px; border:1px solid var(--line); border-radius:14px; margin-bottom:8px; cursor:pointer; background:var(--card2); font-weight:700; }
-  .pay.on { border-color:var(--orange); }
+  .pay.on { border-color:var(--orange); background:color-mix(in srgb, var(--sb-acc) 8%, var(--card2)); }
+  .pay input { width:18px; height:18px; margin:0; accent-color:var(--sb-acc); flex-shrink:0; }
+  .pay .pay-l { flex:1; }
+  .pay .pay-i { display:inline-flex; color:var(--muted); }
+  .pay .pay-i svg { width:22px; height:22px; display:block; }
+  .pay.on .pay-i { color:var(--fg); }
+  .apill { display:inline-block; margin-top:6px; font-size:12px; font-weight:700; border-radius:999px; padding:3px 10px; }
+  .apill.ok { color:#7ee2a8; background:rgba(126,226,168,.1); }
+  .apill.bad { color:#ff8a94; background:rgba(255,93,108,.1); }
+  .nsbox { border:1px solid color-mix(in srgb, #ff5d6c 35%, transparent); background:rgba(255,93,108,.07); border-radius:16px; padding:12px 14px; margin-bottom:12px; }
+  .nsbox .ns-t { font-size:13px; font-weight:800; color:#ff8a94; }
+  .nsbox .ns-n { font-size:13px; margin-top:4px; line-height:1.7; }
+  .nsbox .ns-s { font-size:12px; color:var(--muted); margin-top:2px; }
+  .pa-head { display:flex; justify-content:space-between; align-items:center; font-size:13px; font-weight:700; color:var(--muted); margin-bottom:6px; }
+  .pa-name { display:flex; align-items:center; gap:8px; font-weight:800; font-size:14px; }
+  .pa-ship { display:flex; justify-content:space-between; align-items:center; gap:10px; border-top:1px solid var(--line); margin-top:10px; padding-top:10px; font-size:13px; font-weight:700; }
+  .pa-ship .okc { color:var(--ok); }
+  .pthumbs { display:flex; flex-wrap:wrap; gap:10px; padding-top:6px; }
+  .pth { position:relative; width:52px; height:52px; }
+  .pth img { width:52px; height:52px; border-radius:12px; object-fit:cover; background:var(--card2); display:block; }
+  .pth b { position:absolute; top:-6px; inset-inline-start:-6px; min-width:18px; height:18px; border-radius:9px; background:var(--sb-line-2); color:var(--fg); font-size:11px; display:flex; align-items:center; justify-content:center; padding:0 4px; box-sizing:border-box; }
+  .donebox { text-align:start; background:var(--card2); border:1px solid var(--line); border-radius:16px; padding:10px 14px; margin:16px 0 4px; }
+  .donebox .row { display:flex; justify-content:space-between; gap:10px; padding:6px 0; font-size:14px; }
+  .donebox .row.grand { border-top:1px solid var(--line); margin-top:6px; padding-top:10px; font-weight:800; font-size:16px; }
   .terms { display:flex; gap:8px; align-items:center; font-size:14px; line-height:1.6; margin:14px 0 6px; border-radius:8px; }
   .terms input { width:15px; height:15px; margin:0; flex:0 0 auto; accent-color:var(--orange); }
   .terms.bad { color:#ffb4bf; outline:1px solid #ff6b7a; outline-offset:6px; }
@@ -197,16 +220,16 @@
 </div>
 
 <!-- السكربتات بعد محتوى الصفحة: الصفحة تطلع قبل ما تخلص تنزل -->
-<script src="version.js?v=v220"></script>
-<script src="shared.js?v=v220"></script>
-<script src="auth-modal.js?v=v220"></script>
-<script src="flags.js?v=v220"></script>
-<script src="currency-logos.js?v=v220"></script>
-<script src="shipping.js?v=v220"></script>
-<script src="coupon.js?v=v220"></script>
-<script src="ui.js?v=v220"></script>
-<script src="locations.js?v=v220"></script>
-<script src="addr-fields.js?v=v220"></script>
+<script src="version.js?v=v221"></script>
+<script src="shared.js?v=v221"></script>
+<script src="auth-modal.js?v=v221"></script>
+<script src="flags.js?v=v221"></script>
+<script src="currency-logos.js?v=v221"></script>
+<script src="shipping.js?v=v221"></script>
+<script src="coupon.js?v=v221"></script>
+<script src="ui.js?v=v221"></script>
+<script src="locations.js?v=v221"></script>
+<script src="addr-fields.js?v=v221"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.50.0/dist/umd/supabase.js" integrity="sha384-K0oxqktRvaThvYgGL4G+OK2Ih6VS6Uyu7j3+7WJgp/uWM0Yv6Xi4YEiw0BB+mPfi" crossorigin="anonymous" onerror="document.write('<script src=\'https://unpkg.com/@supabase/supabase-js@2.50.0/dist/umd/supabase.js\' integrity=\'sha384-K0oxqktRvaThvYgGL4G+OK2Ih6VS6Uyu7j3+7WJgp/uWM0Yv6Xi4YEiw0BB+mPfi\' crossorigin=\'anonymous\'><\/script>')"></script>
 <script>
   const SUPABASE_URL = "https://fgfteqzwmtxiluqvtrak.supabase.co";
@@ -237,6 +260,7 @@
       payTitle:"طريقة الدفع", pay_apple:"Apple Pay", pay_cash:"الكاش عند الاستلام", pay_benefit:"Benefit", pay_card:"بطاقة ائتمان",
       termsA:"أوافق على", termsLink:"الشروط والأحكام", send:"تأكيد وإرسال الطلب", sending:"جاري الإرسال...",
       needTerms:"وافق على الشروط والأحكام عشان نكمل", needPay:"اختر طريقة الدفع",
+      allShip:"كل المنتجات تتشحن", ns1:"منتج واحد ما يتشحن", ns2:"منتجين ما يتشحنون", nsN:"{n} منتجات ما تتشحن", noShipTo:"غير قابلة للشحن إلى {c}", noShipKeep:"تبقى في سلتك ولا تدخل في هذا الطلب", deliverTo:"التوصيل إلى", change:"تغيير", edit:"تعديل", itemsN:"المنتجات ({n})", orderNo:"رقم الطلب",
       doneTitle:"تم استلام طلبك", doneMsg:"شكراً لك. تقدر تتابع حالة طلبك من صفحة طلباتي.",
       myOrders:"طلباتي", home:"الصفحة الرئيسية", savedLocal:"تم حفظ الطلب على هذا الجهاز مؤقتاً لأن الحفظ على السيرفر تعذر.",
       pickAddrErr:"اختر عنوان أولاً", loading:"جاري التحميل...", needLogin:"سجّل دخولك عشان تكمل الطلب",
@@ -259,6 +283,7 @@
       payTitle:"Payment method", pay_apple:"Apple Pay", pay_cash:"Cash on delivery", pay_benefit:"Benefit", pay_card:"Credit card",
       termsA:"I agree to the", termsLink:"Terms and conditions", send:"Confirm and send order", sending:"Sending...",
       needTerms:"Accept the terms to continue", needPay:"Choose a payment method",
+      allShip:"All items can be shipped", ns1:"1 item can't be shipped", ns2:"2 items can't be shipped", nsN:"{n} items can't be shipped", noShipTo:"Can't be shipped to {c}", noShipKeep:"They stay in your cart and aren't part of this order", deliverTo:"Deliver to", change:"Change", edit:"Edit", itemsN:"Items ({n})", orderNo:"Order no.",
       doneTitle:"Order received", doneMsg:"Thank you. You can follow your order from My orders.",
       myOrders:"My orders", home:"Home page", savedLocal:"The order was saved on this device for now because the server could not be reached.",
       pickAddrErr:"Choose an address first", loading:"Loading...", needLogin:"Sign in to complete your order",
@@ -283,7 +308,7 @@
   if (!COUNTRIES[state.country]) state.country = "BH";
   function save() { try { localStorage.setItem("showbiz_state", JSON.stringify(state)); } catch (e) {} }
 
-  let me = null, profile = null, ready = false, step = "cart", busy = false, doneLocal = false, orderErr = false, orderErrKey = "orderFail", addrs = [];
+  let me = null, profile = null, ready = false, step = "cart", busy = false, doneLocal = false, orderErr = false, orderErrKey = "orderFail", addrs = [], doneInfo = null;
   let payMethod = null, termsOk = false, termsErr = false, catalogList = [];
   let folds = { cpn: false, note: false };
   let am = null; // حالة نافذة إضافة العنوان
@@ -350,6 +375,23 @@
   }
   const isNoShip = (l) => !l.v.unavailable && !!noShipC && noShipC === noShipCountry() && noShipSet.has(l.vid);
   const noShipPending = () => noShipDone !== noShipKey;
+  // كم منتج ما يتشحن لكل دولة من دول العناوين (العلامة تحت كل عنوان). n = null: لسا، و -1: تعذّر الفحص
+  const addrAvail = {};
+  function syncAddrAvail() {
+    const vids = cartLines().filter(l => !l.v.unavailable && isSelected(l)).map(l => l.vid).sort();
+    const key = vids.join(",");
+    [...new Set(addrs.map(a => a.country))].forEach(c => {
+      if (addrAvail[c] && addrAvail[c].key === key) return;
+      addrAvail[c] = { key, n: vids.length ? null : 0 };
+      if (!vids.length) return;
+      ShowbizShip.available(c, vids).then(map => {
+        if (!addrAvail[c] || addrAvail[c].key !== key) return;
+        addrAvail[c].n = map ? vids.filter(v => map[v] === false).length : -1;
+        if (step === "address") render();
+      });
+    });
+  }
+  const nsCountTxt = (n) => n === 1 ? t("ns1") : n === 2 ? t("ns2") : t("nsN").replace("{n}", n);
   const selLines = () => cartLines().filter(l => isSelected(l) && !l.v.unavailable && !isNoShip(l));
   const hasOut = () => cartLines().some(l => l.v.unavailable);
   const subtotalUSD = () => selLines().reduce((s, l) => s + l.v.price * l.qty, 0);
@@ -674,6 +716,15 @@
       if (e === "price_changed" || e === "coupon") { state.coupon = null; state.cpn = null; save(); }
       busy = false; orderErr = true; setStep("payment"); return;
     }
+    // ملخص الطلب لشاشة تم الطلب (قبل ما ننظف السلة)
+    const cnD = COUNTRIES[addr.country] ? COUNTRIES[addr.country].name[state.lang] : "";
+    doneInfo = {
+      no: res.id ? String(res.id).slice(0, 8) : "",
+      to: cnD + " · " + (addr.label || ""),
+      ship: free ? t("freeMsg") : (shipPick ? shipPick.carrier : ""),
+      pay: t({ apple_pay: "pay_apple", cash: "pay_cash", benefit: "pay_benefit", card: "pay_card" }[payMethod] || "pay_card"),
+      total: expected
+    };
     // الطلب تم بنجاح: نحذف المنتجات اللي انطلبت بس، وغير المحددة تبقى في السلة
     const doneVids = lines.map(l => l.vid);
     state.cart = state.cart.filter(i => !doneVids.includes(i.vid));
@@ -788,9 +839,10 @@
   function noShipHTML() {
     const ls = cartLines().filter(l => isSelected(l) && isNoShip(l));
     if (!ls.length) return "";
-    return `<div class="panel noship"><div class="sect-title">${t("noShipTitle")}</div><p class="muted noship-n">${t("noShipNote")}</p>` + ls.map(l => `
-      <div class="line off out"><span class="chkoff" aria-hidden="true"></span><img src="${esc(l.v.image || l.p.image)}" alt="">
-        <div class="info"><div class="name">${esc(pName(l.p))}</div>${l.v.key ? `<div class="var">${esc(variantLabel(l.v))}</div>` : ""}</div></div>`).join("") + `</div>`;
+    const cn = COUNTRIES[noShipC] ? COUNTRIES[noShipC].name[state.lang] : "";
+    return `<div class="nsbox"><div class="ns-t">${esc(t("noShipTo").replace("{c}", cn))}</div>
+      <div class="ns-n">${ls.map(l => esc(pName(l.p))).join(state.lang === "ar" ? "، " : ", ")}</div>
+      <div class="ns-s">${t("noShipKeep")}</div></div>`;
   }
   function emptyHTML(msg) {
     return `<div class="panel empty"><div class="big">🛒</div><p>${msg}</p>
@@ -843,6 +895,11 @@
       <button class="primary" data-a="login">${t("goLogin")}</button></div>`;
 
     const sel = selectedAddr();
+    syncAddrAvail();
+    const pill = (a) => {
+      const av = addrAvail[a.country], n = av ? av.n : null;
+      return n === 0 ? `<span class="apill ok">${t("allShip")}</span>` : n > 0 ? `<span class="apill bad">${nsCountTxt(n)}</span>` : "";
+    };
     const pref = addrs.filter(a => a.country === state.country);
     const other = addrs.filter(a => a.country !== state.country);
     const card = (a, isPref) => `
@@ -852,6 +909,7 @@
           <div class="ac-top"><span class="flag">${flagImg(a.country)}</span><span>${esc(a.label)}</span>${isPref ? `<span class="tag">${t("addrSelected")}</span>` : ""}</div>
           <div class="ac-txt">${esc(addrText(a))}</div>
           <div class="ac-txt ltr">${esc(a.phone || "")}</div>
+          ${pill(a)}
         </div>
       </label>`;
     let list = "";
@@ -887,23 +945,33 @@
       { k: "benefit", label: t("pay_benefit") },
       { k: "card", label: t("pay_card") }
     ];
+    const icons = {
+      apple_pay: `<svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M16.4 12.6c0-2.4 2-3.5 2-3.6-1.1-1.6-2.8-1.8-3.4-1.8-1.4-.1-2.8.9-3.5.9-.7 0-1.8-.8-3-.8-1.5 0-3 .9-3.8 2.3-1.6 2.8-.4 6.9 1.2 9.2.8 1.1 1.7 2.3 2.9 2.3 1.2 0 1.6-.7 3-.7s1.8.7 3 .7c1.3 0 2.1-1.1 2.9-2.3.9-1.3 1.3-2.6 1.3-2.7 0 0-2.5-1-2.5-3.9zM14.1 5.5c.6-.8 1.1-1.9 1-3-.9 0-2.1.6-2.7 1.4-.6.7-1.1 1.8-1 2.9 1 .1 2.1-.5 2.7-1.3z"/></svg>`,
+      cash: `<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><rect x="3" y="6" width="18" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/><path d="M6 9v.01M18 15v.01"/></svg>`,
+      benefit: `<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><rect x="6" y="3" width="12" height="18" rx="2.5"/><path d="M10 18h4"/></svg>`,
+      card: `<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><rect x="3" y="6" width="18" height="12" rx="2"/><path d="M3 10h18M7 15h3"/></svg>`
+    };
     const opts = methods.map(m => `
-      <label class="pay ${payMethod === m.k ? "on" : ""}"><input type="radio" name="pay" data-paym="${m.k}" ${payMethod === m.k ? "checked" : ""}>${esc(m.label)}</label>`).join("");
+      <label class="pay ${payMethod === m.k ? "on" : ""}"><input type="radio" name="pay" data-paym="${m.k}" ${payMethod === m.k ? "checked" : ""}><span class="pay-l">${esc(m.label)}</span><span class="pay-i">${icons[m.k] || ""}</span></label>`).join("");
     const sel = selectedAddr();
+    const cn = COUNTRIES[sel.country] ? COUNTRIES[sel.country].name[state.lang] : "";
+    const free = ShowbizUI.isFree();
+    const pk = free ? null : ShowbizShip.status(sel.country, shipLines()).pick;
+    const shipRow = free ? `<span>${t("shipping")}</span><span class="okc">${t("freeMsg")}</span>`
+      : pk ? `<span>${esc(pk.carrier)}</span><span class="muted">${esc(pk.aging || "")}</span>` : "";
+    const ls = selLines();
+    const qty = ls.reduce((s, l) => s + l.qty, 0);
     return stepsHTML() + `
       <div class="panel">
-        <div class="sect-title">${t("addrTitle")}</div>
-        <div class="paddr">
-          <div class="pa-txt">
-            <div class="ac-top">${esc(sel.label)}</div>
-            <div class="ac-txt">${esc(addrText(sel))}</div>
-            <div class="ac-txt ltr">${esc(sel.phone || "")}</div>
-          </div>
-          <div class="pa-side">
-            <span class="pa-flag">${flagImg(sel.country)}</span>
-            <button class="ghostbtn" data-a="backAddr">${t("back2")}</button>
-          </div>
-        </div>
+        <div class="pa-head"><span>${t("deliverTo")}</span><button class="linkbtn" data-a="backAddr">${t("change")}</button></div>
+        <div class="pa-name"><span class="flag">${flagImg(sel.country)}</span><span>${esc(cn)} · ${esc(sel.label)}</span></div>
+        <div class="ac-txt">${esc(addrText(sel))}</div>
+        <div class="ac-txt ltr">${esc(sel.phone || "")}</div>
+        ${shipRow ? `<div class="pa-ship">${shipRow}</div>` : ""}
+      </div>
+      <div class="panel">
+        <div class="pa-head"><span>${t("itemsN").replace("{n}", qty)}</span><button class="linkbtn" data-a="backCart">${t("edit")}</button></div>
+        <div class="pthumbs">${ls.map(l => `<span class="pth"><img src="${esc(l.v.image || l.p.image)}" alt="${esc(pName(l.p))}"><b>${l.qty}</b></span>`).join("")}</div>
       </div>
       ${noShipHTML()}
       <div class="panel">
@@ -925,6 +993,13 @@
     const bits = Array.from({ length: 14 }, (_, i) => `<i class="cf" style="--a:${i * 25.7}deg;--d:${(i % 3) * 6 + 40}px;--cl:${["var(--sb-acc)","var(--sb-acc)","#7ee2a8","#ff6b8a","#ffd166"][i % 5]}"></i>`).join("");
     return `<div class="panel done"><div class="okanim" aria-hidden="true"><svg viewBox="0 0 120 120"><circle class="ok-ring" cx="60" cy="60" r="52" pathLength="1"/><path class="ok-tick" d="M34 62 L52 80 L87 44" pathLength="1"/></svg>${bits}</div><h2>${t("doneTitle")}</h2><p class="muted">${t("doneMsg")}</p>
       ${doneLocal ? `<p class="muted">${t("savedLocal")}</p>` : ""}
+      ${doneInfo ? `<div class="donebox">
+        ${doneInfo.no ? `<div class="row"><span class="muted">${t("orderNo")}</span><span dir="ltr">#${esc(doneInfo.no)}</span></div>` : ""}
+        <div class="row"><span class="muted">${t("deliverTo")}</span><span>${esc(doneInfo.to)}</span></div>
+        ${doneInfo.ship ? `<div class="row"><span class="muted">${t("shipping")}</span><span>${esc(doneInfo.ship)}</span></div>` : ""}
+        <div class="row"><span class="muted">${t("payTitle")}</span><span>${esc(doneInfo.pay)}</span></div>
+        <div class="row grand"><span>${t("grand")}</span><span>${fmt(doneInfo.total)}</span></div>
+      </div>` : ""}
       <div class="btnrow" style="margin-top:14px"><a class="ghostbtn" href="orders.html">${t("myOrders")}</a><a class="primary" href="index.html" style="text-align:center;text-decoration:none;display:block;padding:13px">${t("home")}</a></div></div>`;
   }
 

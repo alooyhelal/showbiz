@@ -1059,14 +1059,17 @@ async function handleOrder(request, env) {
   };
   const r = await fetch(env.SUPABASE_URL + "/rest/v1/orders", {
     method: "POST",
-    headers: sbHeaders(env, { "Content-Type": "application/json", Prefer: "return=minimal" }),
+    headers: sbHeaders(env, { "Content-Type": "application/json", Prefer: "return=representation" }),
     body: JSON.stringify(row),
   });
   if (!r.ok) {
     console.log("order insert failed " + r.status + " " + (await r.text()).slice(0, 300));
     return jsonResponse({ error: "save" }, 502);
   }
-  return jsonResponse({ ok: true, subtotal, discount, shipping, total });
+  // رقم الطلب لشاشة تم الطلب
+  const saved = await r.json().catch(() => null);
+  const id = Array.isArray(saved) && saved[0] ? saved[0].id : null;
+  return jsonResponse({ ok: true, id, subtotal, discount, shipping, total });
 }
 
 export default {
