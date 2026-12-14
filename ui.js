@@ -16,7 +16,7 @@
     ar: {
       outOfStock: "غير متوفر", someOut: "بعض المنتجات في سلتك غير متوفرة، أزلها للمتابعة إلى الدفع",
       cart: "السلة", close: "إغلاق", keep: "متابعة التسوق", checkout: "إتمام الطلب", empty: "سلتك فارغة حالياً", emptyHint: "أضف منتجات من الموقع", browse: "تصفح المنتجات",
-      all: "الكل", otherItems:"منتجات أخرى لم يتم اختيارها", selHint: "المنتجات غير المحددة تبقى في السلة ولا تنحذف",
+      all: "الكل", otherItems:"منتجات أخرى لم يتم اختيارها", nsGroup:"غير قابلة للشحن للعنوان المختار", nsGroupC:"غير قابلة للشحن لدولتك", shipWait:"جاري حساب الشحن...", selHint: "المنتجات غير المحددة تبقى في السلة ولا تنحذف",
       remaining: "باقي {x} للتوصيل المجاني", freeDone: "وصلت للتوصيل المجاني",
       freeMsg: "مبروك، شحنك مجاني لهذا الطلب", freeIn: "التوصيل المجاني",
       tierLeft: "باقي {x} لمستوى الخصم", tierDone: "وصلت لمستوى الخصم",
@@ -30,7 +30,7 @@
     en: {
       outOfStock: "Out of stock", someOut: "Some items in your cart are out of stock. Remove them to continue to checkout",
       cart: "Cart", close: "Close", keep: "Keep shopping", checkout: "Checkout", empty: "Your cart is empty", emptyHint: "Add products from the store", browse: "Browse products",
-      all: "All", otherItems:"Other items (not selected)", selHint: "Unselected items stay in your cart",
+      all: "All", otherItems:"Other items (not selected)", nsGroup:"Can't be shipped to the selected address", nsGroupC:"Can't be shipped to your country", shipWait:"Calculating shipping...", selHint: "Unselected items stay in your cart",
       remaining: "{x} more for free delivery", freeDone: "You reached free delivery",
       freeMsg: "Congrats, your shipping is free on this order", freeIn: "Free delivery",
       tierLeft: "{x} more to reach the next tier", tierDone: "You reached the next tier",
@@ -365,25 +365,31 @@
   function trashSVG() { return ShowbizCore.icon("trash"); }
 
   // المنتجات المحددة فوق، وغير المحددة (وغير المتوفرة) تحتها بعنوان
+  // المنتجات اللي ما تتشحن (من الصفحة: isNoShip)، تطلع باهتة بمجموعة لحالها مثل السلة الأساسية
+  function nsOf(l) { return typeof isNoShip === "function" && isNoShip(l); }
   function groupHTML(lines) {
     var sel = st().unsel || [];
-    var on = lines.filter(function (l) { return !l.v.unavailable && sel.indexOf(l.vid) < 0; });
-    var off = lines.filter(function (l) { return l.v.unavailable || sel.indexOf(l.vid) >= 0; });
+    var on = lines.filter(function (l) { return !l.v.unavailable && !nsOf(l) && sel.indexOf(l.vid) < 0; });
+    var off = lines.filter(function (l) { return l.v.unavailable || (!nsOf(l) && sel.indexOf(l.vid) >= 0); });
+    var ns = lines.filter(nsOf);
+    var addr = typeof selectedAddr === "function" ? selectedAddr() : null;
     return on.map(lineHTML).join("") +
-      (off.length ? '<div style="margin:14px 0 6px;font-size:13px;color:var(--muted);font-weight:700">' + tr("otherItems") + '</div>' + off.map(lineHTML).join("") : "");
+      (off.length ? '<div style="margin:14px 0 6px;font-size:13px;color:var(--muted);font-weight:700">' + tr("otherItems") + '</div>' + off.map(lineHTML).join("") : "") +
+      (ns.length ? '<div style="margin:14px 0 6px;font-size:13px;color:#ff5d6c;font-weight:700">' + tr(addr ? "nsGroup" : "nsGroupC") + '</div>' + ns.map(lineHTML).join("") : "");
   }
   function lineHTML(l) {
-    var out = !!l.v.unavailable;
+    var ns = nsOf(l);
+    var out = !!l.v.unavailable || ns;
     var on = (st().unsel || []).indexOf(l.vid) < 0;
     var wished = wishedPids().indexOf(String(l.p.pid)) >= 0;
     var si = window.ShowbizCoupon ? ShowbizCoupon.saleInfo(l) : { name: "", old: 0 };
-    return '<div class="sd-line' + (out ? ' sd-out' : '') + '">' +
+    return '<div class="sd-line' + (ns ? ' sd-ns' : out ? ' sd-out' : '') + '">' +
       (out ? '<span class="sd-chk-off" aria-hidden="true"></span>'
            : '<input type="checkbox" class="sd-chk" data-ui="sel" data-vid="' + esc(l.vid) + '" ' + (on ? "checked" : "") + '>') +
       '<img src="' + esc(l.v.image || l.p.image) + '" alt="">' +
       '<div class="sd-info"><div class="sd-name">' + esc(pName(l.p)) + '</div>' +
       (l.v.key ? '<div class="sd-var">' + esc(variantLabel(l.v)) + '</div>' : '') +
-      (out ? '<div class="sd-oos">' + tr("outOfStock") + '</div>'
+      (ns ? '' : out ? '<div class="sd-oos">' + tr("outOfStock") + '</div>'
            : '<div class="sd-price">' + fmt(localPrice(l.v.price)) + (si.old ? ' <s class="sd-old">' + fmt(localPrice(si.old)) + '</s>' : '') + '</div>' +
              (si.name ? '<div class="sd-dname">' + esc(si.name) + '</div>' : '') + '<div class="sd-days">' + CFG.days[lang()] + '</div>') +
       '<div class="sd-ctl">' +
@@ -414,8 +420,10 @@
     var sub = localPrice(subtotalUSD()), disc = localPrice(discountUSD());
     var free = isFree();
     var addr = selectedAddr();
-    var ship = free ? 0 : ((window.ShowbizShip && addr) ? ShowbizShip.amount(addr.country, uiShipLines()) : null);
-    return { sub: sub, disc: disc, ship: ship, free: free, total: sub - disc + (ship || 0) };
+    // ما نطلب الشحن قبل ما يخلص فحص التوفر (نفس السلة الأساسية)
+    var wait = !free && !!addr && typeof noShipPending === "function" && noShipPending();
+    var ship = free ? 0 : ((window.ShowbizShip && addr && !wait) ? ShowbizShip.amount(addr.country, uiShipLines()) : null);
+    return { sub: sub, disc: disc, ship: ship, free: free, wait: wait, total: sub - disc + (ship || 0) };
   }
   function totalsHTML() {
     var v = totalsValue();
@@ -427,12 +435,12 @@
       rows += '<div class="sd-row sd-ok"><span>' + tr("shipping") + '</span><span>' + tr("freeMsg") + '</span></div>';
     } else {
       rows += '<div class="sd-row"><span>' + tr("shipping") + '</span><span class="sd-muted">' +
-        (v.ship === null ? tr("shipLater") : fmt(v.ship)) + '</span></div>';
+        (v.wait ? tr("shipWait") : v.ship === null ? tr("shipLater") : fmt(v.ship)) + '</span></div>';
     }
     rows += '<div class="sd-row sd-total"><strong>' + tr("grand") + '</strong><strong>' + fmt(v.total) + '</strong></div>';
-    if (!v.free) rows += '<p class="sd-hint">' + tr("shipInfo") + '</p>';
+    if (!v.free && v.ship === null && !v.wait) rows += '<p class="sd-hint">' + tr("shipInfo") + '</p>';
     var addrM = selectedAddr();
-    var methods = (!v.free && window.ShowbizShip && addrM) ? ShowbizShip.html(addrM.country, uiShipLines()) : '';
+    var methods = (!v.free && !v.wait && window.ShowbizShip && addrM) ? ShowbizShip.html(addrM.country, uiShipLines()) : '';
     return '<div class="sd-totals">' + rows + '</div>' + methods;
   }
   function wishHTML() {
@@ -458,6 +466,7 @@
 
   function drawRender() {
     if (!openState || !document.getElementById("sd")) return;
+    if (typeof syncNoShipSide === "function") syncNoShipSide();
     if (mode === "wish") { wishHTML(); return; }
     var s = st(), lines = cartLines(), sel = s.unsel || [];
     var n = (s.cart || []).reduce(function (a, l) { return a + l.qty; }, 0);
@@ -472,11 +481,12 @@
         '<p class="sd-emp-t">' + tr("empty") + '</p><p class="sd-emp-s">' + tr("emptyHint") + '</p>' +
         '<a class="sd-go" href="index.html">' + tr("browse") + '</a></div>' + recentBlock();
     } else {
-      var allOn = lines.every(function (l) { return sel.indexOf(l.vid) < 0; });
-      var selCount = lines.filter(function (l) { return sel.indexOf(l.vid) < 0 && !l.v.unavailable; }).length;
+      var okLines = lines.filter(function (l) { return !l.v.unavailable && !nsOf(l); });
+      var allOn = okLines.every(function (l) { return sel.indexOf(l.vid) < 0; });
+      var selCount = okLines.filter(function (l) { return sel.indexOf(l.vid) < 0; }).length;
       var canGo = selCount > 0 && !outN;
       body = (outN ? '<div class="sd-alert">' + tr("someOut") + '</div>' : '') + progressHTML() +
-        '<label class="sd-all"><input type="checkbox" data-ui="selAll" ' + (allOn ? "checked" : "") + '> ' + tr("all") + ' (' + lines.length + ')</label>' +
+        '<label class="sd-all"><input type="checkbox" data-ui="selAll" ' + (allOn ? "checked" : "") + '> ' + tr("all") + ' (' + okLines.length + ')</label>' +
         '<p class="sd-hint">' + tr("selHint") + '</p>' +
         groupHTML(lines) + couponHTML() + totalsHTML();
       var tv = totalsValue();
@@ -615,6 +625,7 @@
 CSS += "\n" + [
   "/* ===== v34: منتجات غير متوفرة في السلة ===== */",
   ".sd-out{opacity:.5;filter:grayscale(.6)}",
+  ".sd-ns>:not(.sd-info),.sd-ns .sd-info>:not(.sd-ctl){opacity:.45;filter:grayscale(1)}",
   ".sd-oos{display:inline-block;margin-top:4px;padding:3px 10px;border-radius:999px;background:#ff5d6c;color:#fff;font-size:12px;font-weight:800}",
   ".sd-chk-off{width:18px;height:18px;flex-shrink:0;border:2px solid var(--sb-line-2);border-radius:4px;margin-top:4px;opacity:.5}",
   ".sd-alert{background:#3b1d24;border:1px solid #ff5d6c;color:#ffd0d6;border-radius:12px;padding:10px 12px;font-size:13px;font-weight:700;margin-bottom:10px}",
@@ -695,6 +706,7 @@ html[dir=rtl] #sortSel{padding:0 12px 0 26px;background-position:left 10px cente
     syncFree: syncFree,
     open: open,
     close: close,
+    redraw: drawRender,
     wishedPids: wishedPids,
     findEntryByPid: findEntryByPid,
     entryOf: entryOf,
