@@ -415,6 +415,12 @@ window.ShowbizSbLock = (function () {
       var g = tg.closest(".ct-grp"), on = !g.classList.contains("open");
       if (on) side.querySelectorAll(".ct-grp.open").forEach(function (x) { if (!x.contains(g)) x.classList.remove("open"); });
       g.classList.toggle("open", on);
+      // تنزل القائمة لحالها لين تبين آخر فئة فرعية (وعنوان القسم يبقى ظاهر)
+      if (on && side.scrollHeight > side.clientHeight) requestAnimationFrame(function () {
+        var br = side.getBoundingClientRect(), gr = g.getBoundingClientRect();
+        var d = Math.min(gr.bottom - (br.bottom - 16), gr.top - br.top - 8);
+        if (d > 0) side.scrollBy({ top: d, behavior: "smooth" });
+      });
     });
 
     // اللغة والعملة: نفس نافذة الرئيسية
