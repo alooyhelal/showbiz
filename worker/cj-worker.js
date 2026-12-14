@@ -551,11 +551,12 @@ const AVAIL_TTL_S = 6 * 60 * 60;
 const AVAIL_MAX_VIDS = 10;
 const CJ_GAP_MS = 1100; // فاصل بين نداءات CJ (حد الطلبات بالثانية)
 
-async function availFor(env, country, vid) {
+async function availFor(env, country, vid, info) {
   const cacheKey = new Request("https://avail.internal/" + country + "/" + encodeURIComponent(vid));
   const cache = caches.default;
   const hit = await cache.match(cacheKey);
   if (hit) return (await hit.json()).ok;
+  if (info) info.cj = true;
 
   const origin = env.CJ_ORIGIN || "CN";
   const d = await cjPost(env, "/logistic/freightCalculate", {
@@ -635,6 +636,100 @@ async function handleAvail(request, env) {
     available[vids[i]] = await availFor(env, country, vids[i]);
   }
   return jsonResponse({ country, available });
+}
+
+// ===== توفر الشحن لكل المتجر: الوسيط يفحصه بالخلفية شوي شوي، ويحفظه بجدول settings =====
+// كل دولة لها سطر (ship_avail_BH ...) فيه الخيارات اللي انفحصت، والمتجر يقرا بس اللي ما تتشحن.
+// الفحص أبطأ من حد CJ عشان طلبات الزوار (الشحن والطلب) ما تنرفض، وجولة كاملة جديدة كل 12 ساعة.
+const SA_COUNTRIES = Object.keys(COUNTRY_CURRENCY);
+const SA_TICK_CALLS = 20; // نداءات CJ بكل دورة (الدورة كل دقيقة من Cron)
+const SA_FETCH_CALLS = 4; // دورة صغيرة مع طلبات الزوار (إذا ما فيه Cron)
+const SA_GAP_MS = 2500;
+const SA_ROUND_MS = 12 * 60 * 60 * 1000;
+const SA_LEASE_MS = 90 * 1000;
+const SA_MAP_CACHE_S = 300;
+
+async function sbSettings(env, keys) {
+  const rows = await sbGet(env, "settings?select=key,value&key=in.(" + keys.map(encodeURIComponent).join(",") + ")");
+  return Object.fromEntries((rows || []).map((r) => [r.key, r.value]));
+}
+async function sbSetSetting(env, key, value) {
+  const r = await fetch(env.SUPABASE_URL + "/rest/v1/settings?on_conflict=key", {
+    method: "POST",
+    headers: sbHeaders(env, { "Content-Type": "application/json", Prefer: "resolution=merge-duplicates,return=minimal" }),
+    body: JSON.stringify({ key, value, updated_at: new Date().toISOString() }),
+  });
+  if (!r.ok) throw new Error("supabase " + r.status);
+}
+
+let saLastTry = 0;
+async function shipAvailTick(env, budget) {
+  const now = Date.now();
+  if (now - saLastTry < 50 * 1000) return;
+  saLastTry = now;
+  let job = (await sbSettings(env, ["ship_avail_job"])).ship_avail_job || { pi: 0, k: 0, started: now, finished: false };
+  if (job.lease && job.lease > now) return;
+  if (job.finished) {
+    if (now - (job.started || 0) < SA_ROUND_MS) return;
+    job = { pi: 0, k: 0, started: now, finished: false };
+  }
+  job.lease = now + SA_LEASE_MS;
+  await sbSetSetting(env, "ship_avail_job", job);
+  const s = await sbSettings(env, SA_COUNTRIES.map((c) => "ship_avail_" + c));
+
+  const pids = (await getMyList(env)).map((it) => String(it.productId || it.pid || "")).filter(Boolean);
+  const maps = {};
+  SA_COUNTRIES.forEach((c) => { const v = s["ship_avail_" + c]; maps[c] = { done: !!(v && v.done), at: (v && v.at) || 0, m: (v && v.m) || {} }; });
+  const touched = new Set();
+  let pi = job.pi || 0, k = job.k || 0, calls = 0;
+  try {
+    while (calls < budget && pi < pids.length) {
+      const detail = await getDetail(env, pids[pi]);
+      const vids = detail ? variantsOf(detail).map((v) => String(v.vid || "")).filter(Boolean) : [];
+      const pairs = [];
+      SA_COUNTRIES.forEach((c) => vids.forEach((v) => pairs.push([c, v])));
+      while (k < pairs.length && calls < budget) {
+        const [c, v] = pairs[k];
+        const info = {};
+        const val = (await availFor(env, c, v, info)) ? 1 : 0;
+        if (maps[c].m[v] !== val) { maps[c].m[v] = val; touched.add(c); }
+        k++;
+        if (info.cj) { calls++; await sleep(SA_GAP_MS); }
+      }
+      if (k >= pairs.length) { pi++; k = 0; }
+    }
+  } catch (e) {
+    // CJ رفض (حد الطلبات أو خطأ): نوقف هالدورة ونكمل من نفس المكان بالدورة الجاية
+    console.log("ship avail stop " + String(e.message || e));
+  }
+  const finished = pi >= pids.length;
+  for (const c of SA_COUNTRIES) {
+    if (!touched.has(c) && !(finished && !maps[c].done)) continue;
+    if (finished) { maps[c].done = true; maps[c].at = now; }
+    await sbSetSetting(env, "ship_avail_" + c, maps[c]);
+  }
+  await sbSetSetting(env, "ship_avail_job", finished
+    ? { pi: 0, k: 0, started: job.started, finished: true }
+    : { pi, k, started: job.started, finished: false });
+}
+
+// المتجر يقرا الخيارات اللي ما تتشحن للدولة (تنحفظ 5 دقايق)
+async function handleAvailMap(env, countryIn, ctx) {
+  const country = String(countryIn || "").toUpperCase();
+  if (!COUNTRY_CURRENCY[country]) return jsonResponse({ error: "unsupported country" }, 400);
+  if (ctx) ctx.waitUntil(shipAvailTick(env, SA_FETCH_CALLS).catch((e) => console.log("ship avail " + String(e.message || e))));
+  const key = new Request("https://availmap.internal/" + country);
+  const hit = await caches.default.match(key);
+  if (hit) return hit;
+  const s = await sbSettings(env, ["ship_avail_" + country]);
+  const v = s["ship_avail_" + country] || {};
+  const m = v.m || {};
+  const body = { country, done: !!v.done, at: v.at || 0, checked: Object.keys(m).length, no: Object.keys(m).filter((vid) => !m[vid]) };
+  const res = new Response(JSON.stringify(body), {
+    headers: { ...corsHeaders(), "Content-Type": "application/json", "Cache-Control": "max-age=" + SA_MAP_CACHE_S },
+  });
+  await caches.default.put(key, res.clone());
+  return res;
 }
 
 // ===== Supabase من الوسيط (مفتاح service_role من Secrets) =====
@@ -916,7 +1011,11 @@ async function handleOrder(request, env) {
 }
 
 export default {
-  async fetch(request, env) {
+  // Cron (كل دقيقة): يكمل فحص توفر الشحن لكل المتجر
+  async scheduled(event, env, ctx) {
+    ctx.waitUntil(shipAvailTick(env, SA_TICK_CALLS).catch((e) => console.log("ship avail " + String(e.message || e))));
+  },
+  async fetch(request, env, ctx) {
     if (request.method === "OPTIONS") {
       return new Response(null, { headers: corsHeaders() });
     }
@@ -942,6 +1041,7 @@ export default {
 
       const action = url.searchParams.get("action");
       if (action === "ids") return await handleIds(env);
+      if (action === "availmap") return await handleAvailMap(env, url.searchParams.get("country"), ctx);
       if (action === "details") {
         // بيانات CJ الأصلية (ومعها المخفية) للأدمن بس
         const raw = url.searchParams.get("raw") === "1";
