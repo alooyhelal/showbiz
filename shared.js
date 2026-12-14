@@ -454,6 +454,9 @@ window.ShowbizSbLock = (function () {
       ".xside .ct-arrow{margin-inline-start:auto;color:var(--sb-muted)}.xside .ct-arrow::after{content:'▸'}.xside .ct-grp.open>.ct-row .ct-arrow::after{content:'▾'}" +
       ".xside .ct-kids{display:none}.xside .ct-grp.open>.ct-kids{display:block}" +
       ".xside .ct-sep{height:1px;background:var(--sb-line);margin:10px 6px}" +
+      ".xside .dart{display:block;width:30px;height:30px;flex-shrink:0;border-radius:9px;background:radial-gradient(120% 90% at 50% 0%,#2a2b30 0%,#18191c 70%);box-shadow:inset 0 0 0 1px rgba(255,255,255,.07)}" +
+      ".xside .dart svg{display:block;width:100%;height:100%;padding:8%;box-sizing:border-box;overflow:visible;fill:none;stroke:#f2eee8;stroke-width:5.5;stroke-linecap:round;stroke-linejoin:round}" +
+      ".xside .dart .ac{stroke:var(--sb-acc)}.xside .dart .acf{fill:var(--sb-acc);stroke:none}" +
       ".xside .cico{display:block;align-self:center;width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0}" +
       ".xside-build{margin-top:14px;font:12px monospace;color:var(--sb-muted);text-align:center;line-height:1.7;direction:ltr;background:var(--sb-bg-2);padding:6px}" +
       ".xside-foot{margin-top:18px;text-align:center;color:var(--sb-muted);font-size:12px}" +
