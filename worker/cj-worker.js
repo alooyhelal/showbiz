@@ -221,6 +221,84 @@ function refreshDetails(env, ctx, pids) {
   })());
 }
 
+// ===== نسخة مشتركة من تفاصيل المنتجات (Cloudflare KV) =====
+// Cache API ينحفظ بكل مركز Cloudflare لحاله، فالزائر من منطقة ثانية كان ينتظر CJ منتج منتج.
+// الحين الـ Cron يحدّث التفاصيل بالخلفية ويحفظها بـ KV (مشترك لكل المناطق)، والزائر ياخذها على طول.
+// مقسّمة على أجزاء عشان ما توصل حد حجم المفتاح، وكل دورة تكتب بس الأجزاء اللي تغيّرت (حد الكتابة اليومي).
+const DS_SHARDS = 4;
+const DS_TICK_CRON = "*/10 * * * *";
+const DS_TICK_MAX = 20; // منتجات بكل دورة
+const DS_SUB_MAX = 40; // حد الطلبات الفرعية (50 بكل تشغيل)
+const DS_MEM_MS = 60 * 1000;
+const DS_MAX_AGE_MS = 6 * 60 * 60 * 1000; // أقدم من كذا (الـ Cron واقف): نرجع للطريقة القديمة
+const dsMem = {}; // { shard: { at, m } }
+function dsShard(pid) {
+  let h = 0;
+  for (const ch of String(pid)) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
+  return h % DS_SHARDS;
+}
+// الحقول اللي يحتاجها normalize بس (أصغر)
+function dsTrim(d) {
+  if (!d) return null;
+  return {
+    pid: d.pid, productImage: d.productImage, bigImage: d.bigImage, productSku: d.productSku,
+    productNameEn: d.productNameEn, productWeight: d.productWeight, sellPrice: d.sellPrice,
+    description: d.description, productKeyEnSet: d.productKeyEnSet,
+    variants: (Array.isArray(d.variants) ? d.variants : []).map((v) => ({
+      vid: v.vid, variantKey: v.variantKey, variantNameEn: v.variantNameEn, variantSku: v.variantSku,
+      variantSellPrice: v.variantSellPrice, variantImage: v.variantImage, variantWeight: v.variantWeight,
+      variantLength: v.variantLength, variantWidth: v.variantWidth, variantHeight: v.variantHeight,
+    })),
+  };
+}
+async function dsRead(env, i, fresh = false) {
+  if (!env.DETAILS_KV) return {};
+  const mem = dsMem[i];
+  if (!fresh && mem && Date.now() - mem.at < DS_MEM_MS) return mem.m;
+  const m = (await env.DETAILS_KV.get("details_" + i, "json").catch(() => null)) || {};
+  dsMem[i] = { at: Date.now(), m };
+  return m;
+}
+// { pid: { at, d } } للمنتجات المطلوبة اللي موجودة بالنسخة المشتركة
+async function dsGet(env, pids) {
+  const out = {};
+  if (!env.DETAILS_KV) return out;
+  const shards = [...new Set(pids.map(dsShard))];
+  const maps = await Promise.all(shards.map((i) => dsRead(env, i).catch(() => ({}))));
+  shards.forEach((i, n) => pids.forEach((pid) => { if (dsShard(pid) === i && maps[n][pid]) out[pid] = maps[n][pid]; }));
+  return out;
+}
+// دورة الـ Cron: الأقدم (والجديد اللي ما انحفظ) أول، وكل الأجزاء تنقرا مرة وحدة
+export async function detailsTick(env) {
+  if (!env.DETAILS_KV) return;
+  const list = await getMyList(env);
+  const pids = list.map((it) => String(it.productId || it.pid || "")).filter(Boolean);
+  const maps = [];
+  for (let i = 0; i < DS_SHARDS; i++) maps.push(await dsRead(env, i, true));
+  const keep = new Set(pids);
+  const touched = new Set();
+  // المنتجات اللي انشالت من القائمة تنشال من النسخة
+  maps.forEach((m, i) => Object.keys(m).forEach((pid) => { if (!keep.has(pid)) { delete m[pid]; touched.add(i); } }));
+  const age = (pid) => { const e = maps[dsShard(pid)][pid]; return e ? e.at : 0; };
+  const todo = pids.filter((pid) => Date.now() - age(pid) >= DETAIL_TTL).sort((a, b) => age(a) - age(b)).slice(0, DS_TICK_MAX);
+  let sub = 2 + DS_SHARDS;
+  for (const pid of todo) {
+    if (sub + 3 > DS_SUB_MAX - DS_SHARDS) break;
+    sub += 3; // CJ (ومعها إعادة) + حفظ بالكاش
+    let d = null;
+    try { d = await cjDetail(env, pid); } catch (e) { /* الدورة الجاية */ }
+    if (!d) continue;
+    try { await putDetail(pid, d); } catch (e) { /* الكاش اختياري */ }
+    maps[dsShard(pid)][pid] = { at: Date.now(), d: dsTrim(d) };
+    touched.add(dsShard(pid));
+  }
+  for (const i of touched) {
+    await env.DETAILS_KV.put("details_" + i, JSON.stringify(maps[i]));
+    dsMem[i] = { at: Date.now(), m: maps[i] };
+  }
+  return { refreshed: todo.length, touched: touched.size };
+}
+
 // تفاصيل المنتج: من Cache API إذا عمرها أقل من ساعة، وإلا من CJ
 // CJ يحدد عدد الطلبات بالثانية، فنستنى بين الطلبات، ونعيد المحاولة بوقت أطول
 async function getDetail(env, pid) {
@@ -403,7 +481,7 @@ async function handleIds(env, ctx) {
   return jsonResponse({ pids, count: pids.length });
 }
 
-async function handleDetails(env, pidsParam, raw = false, ctx = null) {
+export async function handleDetails(env, pidsParam, raw = false, ctx = null) {
   const want = String(pidsParam || "").split(",").map((x) => x.trim()).filter(Boolean).slice(0, DETAILS_MAX);
   if (!want.length) return jsonResponse({ error: "missing pids" }, 400);
   const list = await getMyList(env, ctx);
@@ -411,10 +489,12 @@ async function handleDetails(env, pidsParam, raw = false, ctx = null) {
   const ovs = raw ? {} : await loadOvMap(env);
   const products = [];
   const stale = [];
+  // النسخة المشتركة أول (الـ Cron يحدّثها)، وإذا المنتج مو فيها نرجع للطريقة القديمة
+  const shared = raw ? {} : await dsGet(env, want).catch(() => ({}));
   for (const pid of want) {
     const item = byPid[pid] || { pid };
     // الأدمن ياخذ من CJ لو النسخة قديمة، والزائر ياخذ المحفوظ على طول وتتحدّث بالخلفية
-    const c = raw ? { d: null } : await cachedDetail(pid);
+    const c = raw ? { d: null } : shared[pid] && Date.now() - shared[pid].at < DS_MAX_AGE_MS ? { d: shared[pid].d, stale: false } : await cachedDetail(pid);
     if (c.stale) stale.push(pid);
     const detail = c.d || await getDetail(env, pid);
     const base = normalize(item, detail);
@@ -1075,6 +1155,12 @@ async function handleOrder(request, env) {
 export default {
   // Cron (كل دقيقة): يكمل فحص توفر الشحن لكل المتجر
   async scheduled(event, env, ctx) {
+    // كل 10 دقايق: تحديث التفاصيل المشتركة، وبهالدقيقة فحص الشحن يرتاح عشان ما يتزاحمون على حد CJ
+    if (event.cron === DS_TICK_CRON) {
+      ctx.waitUntil(detailsTick(env).catch((e) => console.log("details tick " + String(e.message || e))));
+      return;
+    }
+    if (new Date(event.scheduledTime || Date.now()).getUTCMinutes() % 10 === 0 && env.DETAILS_KV) return;
     ctx.waitUntil(shipAvailTick(env, SA_TICK_CALLS).catch((e) => console.log("ship avail " + String(e.message || e))));
   },
   async fetch(request, env, ctx) {
